@@ -1,0 +1,11 @@
+# Railway configuration.
+# Railway auto-detects the build from pyproject.toml + uv.lock (it installs
+# dependencies with uv). We only override the start command so Streamlit binds
+# to the port and address Railway expects:
+#   - $PORT is injected by Railway at runtime and must be used.
+#   - 0.0.0.0 makes the server reachable from outside the container.
+#   - --server.headless true stops Streamlit prompting for an email / opening a
+#     browser on boot.
+
+[deploy]
+startCommand = "uv run streamlit run app.py --server.port $PORT --server.address 0.0.0.0 --server.headless true"
