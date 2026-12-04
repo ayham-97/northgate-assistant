@@ -30,4 +30,5 @@ coworking/business centre called Northgate Workspace. Portfolio project, public 
 
 ## Status
 
-Day 1 done (accounts, tools, repo). Next: Day 2 walking skeleton.
+Walking skeleton works locally (ingest → retrieval → Haiku answer with rule-ID
+citation → Streamlit chat). Next: Day 2 Part C — Railway deploy + keep-alive.
