@@ -30,5 +30,5 @@ coworking/business centre called Northgate Workspace. Portfolio project, public 
 
 ## Status
 
-Walking skeleton works locally (ingest → retrieval → Haiku answer with rule-ID
-citation → Streamlit chat). Next: Day 2 Part C — Railway deploy + keep-alive.
+Day 2 done — app live on Railway, daily Supabase keep-alive workflow running.
+Next: Phase 2 — writing the handbook.
