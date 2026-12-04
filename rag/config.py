@@ -65,6 +65,8 @@ CHUNK_OVERLAP = 150
 # Upper bound on tokens in a generated answer.
 MAX_ANSWER_TOKENS = 1024
 
-# Sampling temperature for answers. Low, so answers stay grounded in the
-# retrieved handbook text.
-TEMPERATURE = 0.0
+# Reasoning effort for answers. Current Claude models no longer accept a
+# sampling temperature (it was removed from the Messages API); effort is the
+# lever that replaces it. "low" keeps answers fast, cheap and terse, which
+# suits short answers grounded in a single handbook rule.
+ANSWER_EFFORT = "low"
