@@ -66,7 +66,10 @@ def answer_question(question: str) -> dict:
     )
 
     return {
-        "answer": message.content[0].text,
+        # The response may start with a thinking block, so keep only text blocks.
+        "answer": "".join(
+            block.text for block in message.content if block.type == "text"
+        ),
         "rule_id": top["rule_id"],
         "title": top["title"],
         "similarity": top["similarity"],
