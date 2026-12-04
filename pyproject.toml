@@ -1,0 +1,13 @@
+[project]
+name = "northgate-assistant"
+version = "0.1.0"
+description = "Internal staff knowledge assistant (RAG) for Northgate Workspace."
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "streamlit",
+    "anthropic",
+    "voyageai",
+    "supabase",
+    "python-dotenv",
+]

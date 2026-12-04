@@ -1,0 +1,33 @@
+# CLAUDE.md
+
+Read this file at the start of every session.
+
+## Project
+
+Northgate Assistant — an internal staff knowledge assistant (RAG) for a fictional
+coworking/business centre called Northgate Workspace. Portfolio project, public demo.
+
+## Stack
+
+- Python 3.12, managed with uv
+- Streamlit chat UI
+- Claude Haiku 5.5 (`claude-haiku-5-5`) for answers
+- Voyage `voyage-4-lite` for embeddings
+- Supabase (Postgres + pgvector + full-text search) for chunks and logs
+- Hosted on Railway
+- Code on GitHub
+
+## Rules
+
+- Secrets only in `.env` (gitignored) and Railway Variables. Never print, log or commit keys.
+- The Anthropic key is read from `NORTHGATE_ANTHROPIC_KEY`. Never use the name
+  `ANTHROPIC_API_KEY` anywhere.
+- All model names, thresholds and limits live in `rag/config.py`.
+- Handbook rules live in `handbook/*.md`, one rule per `## ID Title` heading; the
+  assistant always cites rule IDs.
+- Explain what you built in plain English at the end of each task, so the owner can
+  understand it.
+
+## Status
+
+Day 1 done (accounts, tools, repo). Next: Day 2 walking skeleton.
