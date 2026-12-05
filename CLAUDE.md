@@ -75,5 +75,11 @@ that contains an approval step is "answer". Dev re-run 2026-12-05 18:59: 14/15 (
 p50 3.7s / p95 19.3s). Only failure: D12 escalates correctly but doesn't cite AP-1.4
 (AP-1.4 isn't retrieved for it). Calibration not re-run: all 8 fall below the cut-off,
 so this change can't affect them.
-Next: decide whether escalations should always cite CO-5.2 / AP-1.4; then the owner
-runs the test set.
+Grading fix (owner's decision: escalations are NOT forced to cite CO-5.2 / AP-1.4):
+`expected_rule_ids` accepts alternatives "A|B" (citing either counts; also used for the
+retrieval hit). Only D12 in `eval/dev_set.csv` changed, to "CO-3.3; CO-5.2|AP-1.4";
+test set untouched. `run_eval.py --note "..."` puts a note at the top of the summary.
+Dev re-run 2026-12-05 19:22 (grading change only, no assistant change): 15/15; D12 cited
+both IDs this time, so part of the gain is run-to-run variation. Retrieval hit still
+11/12 (D12 retrieves neither CO-5.2 nor AP-1.4). Total latency p50 3.6s / p95 5.7s.
+Next: the owner decides when to run the test set (`--final`).

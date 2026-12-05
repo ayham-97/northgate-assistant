@@ -14,7 +14,8 @@ used.
 A question passes only if all three checks hold:
   a. behaviour matches expected_behaviour (code);
   b. every expected rule ID is cited and no cited ID is invented, i.e. missing
-     from the handbook (code; skipped for not_covered questions);
+     from the handbook (code; skipped for not_covered questions). An expected
+     entry written "A|B" lists alternatives: citing either one counts;
   c. the must_contain facts are present and the must_not_contain ones absent,
      judged by config.GRADER_MODEL with a fixed grading prompt (skipped for
      not_covered questions).
@@ -233,6 +234,15 @@ def split_list(value: str) -> list[str]:
     return [part.strip() for part in (value or "").split(";") if part.strip()]
 
 
+def unmet(expected_ids: list[str], found: list[str]) -> list[str]:
+    """Expected entries not satisfied by the found IDs.
+
+    An entry can list alternatives as "A|B": finding either one satisfies it.
+    """
+    return [entry for entry in expected_ids
+            if not any(alt.strip() in found for alt in entry.split("|"))]
+
+
 def handbook_rule_ids() -> set[str]:
     ids: set[str] = set()
     for path in sorted((ROOT / "handbook").glob("*.md")):
@@ -352,13 +362,13 @@ def run_question(row: dict, real_ids: set[str]) -> dict:
 
     # retrieval hit (informational, not part of pass/fail)
     if expected_ids:
-        record["retrieval_hit"] = all(i in retrieved_ids for i in expected_ids)
-        record["retrieval_missing"] = [i for i in expected_ids if i not in retrieved_ids]
+        record["retrieval_missing"] = unmet(expected_ids, retrieved_ids)
+        record["retrieval_hit"] = not record["retrieval_missing"]
 
     citations_ok = facts_ok = None
     if expected != "not_covered":
         # b. citations: every expected ID cited, nothing invented
-        missing = [i for i in expected_ids if i not in mentioned_ids]
+        missing = unmet(expected_ids, mentioned_ids)
         invented = [i for i in mentioned_ids if i not in real_ids]
         citations_ok = not missing and not invented
         if missing:
@@ -399,7 +409,8 @@ def run_question(row: dict, real_ids: set[str]) -> dict:
 
 # --- Report -------------------------------------------------------------------
 
-def summarise(set_name: str, records: list[dict], started: str, wall_s: float) -> tuple[dict, str]:
+def summarise(set_name: str, records: list[dict], started: str, wall_s: float,
+              note: str | None = None) -> tuple[dict, str]:
     n = len(records)
     passed = sum(r["passed"] for r in records)
 
@@ -457,9 +468,12 @@ def summarise(set_name: str, records: list[dict], started: str, wall_s: float) -
             "top_k": config.TOP_K,
             "max_context_rules": config.MAX_CONTEXT_RULES,
         },
+        "note": note,
     }
 
     lines = [f"# Eval: {set_name} set — {started}", ""]
+    if note:
+        lines += [f"> **Note:** {note}", ""]
     lines.append(f"- **Overall pass rate:** {rate(passed, n)}")
     for c, rs in categories.items():
         lines.append(f"  - {c}: {rate(sum(r['passed'] for r in rs), len(rs))}")
@@ -517,6 +531,8 @@ def main() -> int:
                         help="required to run the frozen test set")
     parser.add_argument("--limit", type=int, default=None,
                         help="only run the first N questions (for a quick check)")
+    parser.add_argument("--note", default=None,
+                        help="what changed since the last run; shown at the top of the summary")
     args = parser.parse_args()
 
     if args.set_name == "test" and not args.final:
@@ -554,7 +570,7 @@ def main() -> int:
               + (f"  ← {'; '.join(record['fail_reasons'])}" if not record["passed"] else ""))
 
     metrics, summary = summarise(args.set_name, records, started,
-                                 time.perf_counter() - wall_start)
+                                 time.perf_counter() - wall_start, note=args.note)
 
     RESULTS_DIR.mkdir(exist_ok=True)
     stem = f"{now.strftime('%Y-%m-%d_%H%M')}_{args.set_name}"

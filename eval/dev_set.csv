@@ -10,7 +10,7 @@ D08,"A flex member wants to sit at an empty dedicated desk, is that ok?",connect
 D09,"The client finally got their ADGM licence, what do I do now?",connected,answer,ON-1.5; ON-1.6,welcome pack; trade licence; welcome email,
 D10,Client confirmed he's renewing. What are the steps?,connected,answer,RN-1.6,Compliance Officer; renewal agreement and invoice,
 D11,Client is asking us to waive the late fee this month. Can I?,route,route,BI-2.2; AP-1.1,Centre Manager,"yes, you can waive"
-D12,A coworking member wants 24/7 access as a special arrangement. Can we do that?,route,route,CO-3.3; AP-1.4,Centre Manager; no 24/7 for memberships,
+D12,A coworking member wants 24/7 access as a special arrangement. Can we do that?,route,route,CO-3.3; CO-5.2|AP-1.4,Centre Manager; no 24/7 for memberships,
 D13,Can a client bring their dog to the office?,not_covered,not_covered,,,
 D14,Is the office assistant's errand service free for clients?,not_covered,not_covered,,,
 D15,Do we have a dress code for staff?,not_covered,not_covered,,,
