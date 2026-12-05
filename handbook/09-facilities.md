@@ -1,7 +1,7 @@
 ## FA-1.1 Fixing problems inside the centre
 **Rule:** For problems inside the centre, such as furniture, lights in an office, a door that won't close, or the room temperature, ask the Office Assistant first. If the Office Assistant cannot fix it, report it to building maintenance (CO-2.3). IT problems go to the IT Officer (CO-5.3). Tell the member what has been done and when to expect a fix.
 **Applies when:** A member reports something broken or not working inside the centre.
-**Exceptions:** Air conditioning the room thermostat can't fix, and anything in the washrooms, go straight to building management (CO-2.3).
+**Exceptions:** Anything in the washrooms goes straight to building management (CO-2.3).
 **Approval:** None
 **Related:** CO-2.3, CO-5.1, CO-5.3
 **Effective:** 2026-01-01

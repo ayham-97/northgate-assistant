@@ -62,7 +62,7 @@ To call an outside number from a centre phone, dial 9 first, then the full mobil
 
 ## CO-2.3 Building management and security
 **Rule:** Harbour Point Tower is managed by a separate company, Harbour Point Facilities, not by Northgate. Contact them for:
-- Air conditioning that is too hot or too cold when the room thermostat can't fix it
+- Air conditioning that is too hot or too cold, when the Office Assistant can't fix it (FA-1.1)
 - Washrooms: anything broken, blocked or not cleaned
 - Lobby access, visitor passes at the building entrance, and parking
 - Building-wide maintenance outside the centre
@@ -70,11 +70,11 @@ Contacts:
 - Building management: bm@harbourpoint-facilities.ae, 02 000 3100
 - Lobby desk: lobby@harbourpoint-facilities.ae, 02 000 3101
 - Building security (24/7): 02 000 3102
-Problems inside the Northgate centre itself, such as furniture, Wi-Fi or access cards, go to Northgate reception.
+Problems inside the Northgate centre itself, such as furniture or room temperature, go to the Office Assistant first (FA-1.1); Wi-Fi and IT go to the IT Officer (CO-5.3).
 **Applies when:** Something concerns the tower, air conditioning, washrooms, lobby, parking or building security rather than the centre.
 **Exceptions:** In an emergency, call building security first, then inform the Centre Manager.
 **Approval:** None
-**Related:** CO-1.3, CO-2.1, CO-5.2
+**Related:** CO-1.3, CO-2.1, CO-5.2, FA-1.1
 **Effective:** 2026-01-01
 
 ## CO-3.1 Private offices
@@ -160,7 +160,7 @@ All include complimentary drinks, Wi-Fi, a smart screen with video conferencing,
 - Receptionists: front desk, visitors, calls, mail and day-to-day member requests.
 - Guest Relations: also at the front desk; support sales and run client onboarding when assigned by the Centre Manager.
 - Compliance Officer: reviews KYC documents and approves or rejects new clients.
-- Office Assistant: supports the team with administrative tasks.
+- Office Assistant: supports the team with administrative tasks and small fixes inside the centre, such as furniture or room temperature.
 - IT Officer: basic IT support for staff and members.
 - Café staff: run the café on each floor.
 - Cleaners: an outsourced company cleans the centre. Washrooms are cleaned by building management (CO-2.3).
