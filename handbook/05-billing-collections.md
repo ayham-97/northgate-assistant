@@ -69,11 +69,10 @@ Log every reminder and the client's reply in the collections tracker.
 ## BI-3.2 When to escalate a collections case
 **Rule:** Escalate to the Centre Manager if the client:
 - disputes the invoice amount,
-- says they have already paid but the payment is not on Finance's list of payments received,
 - asks for a payment plan or an extension, or
 - has not replied after two contact attempts.
 **Applies when:** A collections case is not moving forward through the normal reminders.
-**Exceptions:** None
+**Exceptions:** If a client says they have already paid but the payment is not on Finance's list of payments received, ask the client for their proof of payment and check with Finance first. Escalate to the Centre Manager only if Finance still cannot find the payment.
 **Approval:** Centre Manager.
 **Related:** BI-2.1, BI-3.1, ON-1.4
 **Effective:** 2026-01-01
