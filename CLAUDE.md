@@ -65,4 +65,15 @@ labelled it "answer". Similarities: covered questions 0.428–0.620; not-covered
 except D13 (0.449) — no raw cut-off separates them cleanly. Retrieval hit 11/12 (D12
 missed AP-1.4). Pipeline ≈ $0.0004/question, grading ≈ $0.003. Latency numbers are
 inflated by Voyage rate-limit waits and a flaky network during the run.
-Next: Phase 6 — tune behaviour labels and the cut-off on dev/calibration only.
+Phase 6 part A done — labelling fix (prompt + reply schema in `rag/answer.py`; cut-off
+still 0.4 as the first filter): the model can now return "not_covered" when the
+retrieved rules don't answer the question; the label must match the answer text
+(bottom line = escalate / get approval → "route"); "route" = staff asking whether THEY
+can do or agree to something that is someone else's decision, while explaining a process
+that contains an approval step is "answer". Dev re-run 2026-12-05 18:59: 14/15 (93%, was
+11/15), correct refusals 3/3, no wrong refusals, clean network (search p50 1.3s, total
+p50 3.7s / p95 19.3s). Only failure: D12 escalates correctly but doesn't cite AP-1.4
+(AP-1.4 isn't retrieved for it). Calibration not re-run: all 8 fall below the cut-off,
+so this change can't affect them.
+Next: decide whether escalations should always cite CO-5.2 / AP-1.4; then the owner
+runs the test set.

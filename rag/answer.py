@@ -13,8 +13,10 @@
 3. Otherwise add the rules named in those rules' "Related:" lines, remove
    duplicates, and keep at most MAX_CONTEXT_RULES.
 4. Ask Claude Haiku to advise the staff member using only those rules, citing
-   every rule ID it uses. Its reply is structured: a behaviour ("answer" or
-   "route") plus the answer text.
+   every rule ID it uses. Its reply is structured: a behaviour ("answer",
+   "route" or "not_covered") plus the answer text. So "not_covered" has two
+   sources: the similarity cut-off (no model call) and the model deciding the
+   retrieved rules don't actually answer the question.
 
 The result is an AnswerResult with three main fields: behaviour ("answer",
 "route" or "not_covered"), answer (the text) and cited_ids.
@@ -49,10 +51,12 @@ class AnswerResult:
 class ModelReply(BaseModel):
     """The structured reply the answer model must return."""
 
-    behaviour: Literal["answer", "route"] = Field(
+    behaviour: Behaviour = Field(
         description=(
-            '"route" if the staff member must pass this to someone with '
-            'authority (an approval role or an escalation), otherwise "answer".'
+            '"not_covered" if the provided rules don\'t answer the question; '
+            '"route" if the bottom line is that the staff member can\'t do or '
+            "agree to what they asked without someone else's decision; "
+            'otherwise "answer". Must match what the answer text says.'
         )
     )
     answer: str = Field(description="The advice for the staff member, with rule IDs cited.")
@@ -83,16 +87,29 @@ supports, e.g. [RN-1.5]. Cite only rule IDs that appear in the provided rules or
 - Be short and practical: lead with the answer, then the steps. Plain text or a \
 short list; no headings.
 
-Choosing the behaviour:
-- "route" when the staff member asks whether they can or should do something and \
-the rule that governs it names an approval role (its **Approval:** line is not \
-"None"), e.g. waiving a fee or giving a discount. Tell them they can't decide it \
-themselves, who decides, and what to tell the client meanwhile.
-- "route" also when the handbook says to escalate the situation, or when the rules \
-don't cover the question or the next step (escalate to the Centre Manager, \
-{ESCALATION}).
-- "answer" for everything else: facts, prices, hours, and steps the staff member \
-can carry out themselves.
+Choosing the behaviour (pick exactly one):
+- "not_covered" when the provided rules don't actually answer the question: they \
+may be on a nearby topic, but none of them says anything about what was asked. \
+Say plainly that the handbook doesn't cover it and tell them to escalate to the \
+Centre Manager ({ESCALATION}). Don't stretch a loosely related rule into an answer.
+- "route" when the staff member asks whether THEY can do, allow or agree to \
+something, and that is someone else's decision: the governing rule names an \
+approval role (its **Approval:** line is not "None"), the request is an exception \
+to what the rules allow, or the handbook says to escalate the situation. Tell them \
+they can't decide it themselves, who decides, and what to tell the client meanwhile.
+- "answer" for facts, prices, hours, and explaining how a process works, \
+including a process that has an approval or sign-off step done by someone else: \
+describe that step as one of the steps. Steps the staff member can carry out \
+themselves are "answer" too.
+
+The behaviour must match what your answer text says:
+- If the answer says the handbook doesn't cover the question, the behaviour is \
+"not_covered".
+- If the bottom line of the answer is that the staff member must escalate, or \
+get someone's approval or decision before they can do what they asked, the \
+behaviour is "route". An approval step listed inside a process you are explaining \
+does not make it "route".
+- Otherwise the behaviour is "answer".
 """
 
 REWRITE_PROMPT = """\
