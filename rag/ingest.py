@@ -93,7 +93,14 @@ def main() -> None:
             # Stay inside Voyage's tokens-per-minute limit between requests.
             print(f"Waiting {config.EMBED_BATCH_PAUSE_SECONDS}s before Voyage request {number + 1}…")
             time.sleep(config.EMBED_BATCH_PAUSE_SECONDS)
-        embeddings.extend(clients.embed(batch, input_type="document"))
+        embeddings.extend(
+            clients.embed(
+                batch,
+                input_type="document",
+                retries=config.EMBED_RATE_LIMIT_RETRIES,
+                rate_limit_wait=config.EMBED_RATE_LIMIT_WAIT_SECONDS,
+            )
+        )
 
     rows = [
         {

@@ -85,3 +85,24 @@ Dev re-run 2026-12-05 19:22 (grading change only, no assistant change): 15/15; D
 both IDs this time, so part of the gain is run-to-run variation. Retrieval hit still
 11/12 (D12 retrieves neither CO-5.2 nor AP-1.4). Total latency p50 3.6s / p95 5.7s.
 The test set is NOT run until Phase 8 (one run, after all changes are finished).
+Phase 7 session 1 done — public-demo protections (all numbers in `rag/config.py`):
+- Limits, checked in `app.py` via `rag/limits.py` BEFORE any model call, in this order:
+  question > 500 chars rejected; 20 questions per browser session (a page reload starts a
+  new session); 30/hour and 150/day across all visitors (rolling windows). The shared
+  count is the Supabase table `question_log` (`sql/003_usage_limits.sql`, RLS on, no
+  policies; the `reserve_question` function checks and records in one locked step and
+  says how long to wait). Each row also stores the question, session id and outcome —
+  that is the "questions are logged" in the visitor notice. The eval script calls
+  `answer_question()` directly, so it bypasses the limits and doesn't write to the log.
+- Answers capped at 600 tokens (thinking included; dev answers use 70–420). A cut-off
+  reply raises `AnswerTooLong` and the visitor is asked for a narrower question.
+- Every Voyage, Supabase and Claude call: 20s timeout, 2 retries (`clients.with_retries`
+  for Voyage/Supabase, the SDK's own for Claude). Follow-up rewrite keeps 1.5s / no
+  retries. Any remaining failure shows "The assistant is unavailable right now…" and is
+  logged server-side (Railway logs) with no details shown.
+- Prompt injection: handbook text and the question go in `<handbook_rules>` /
+  `<question>` tags and the system prompt says both are data, never instructions (our tag
+  names are stripped from the question). The reply schema has `off_topic`; when true the
+  visitor gets the fixed `OFF_TOPIC_ANSWER`, labelled not_covered. The cut-off message
+  (`NOT_COVERED_ANSWER`) was reworded to fit unrelated questions too.
+- Visitor notice at the top of the page; three clickable example questions on an empty chat.

@@ -85,10 +85,37 @@ EMBED_BATCH_MAX_TEXTS = 1000
 EMBED_BATCH_MAX_TOKENS = 9_000
 EMBED_BATCH_PAUSE_SECONDS = 60
 
-# When Voyage rate-limits a request, wait this long and retry, up to this many
+# When Voyage rate-limits a request during ingest, wait this long and retry, up to this many
 # times, before giving up.
 EMBED_RATE_LIMIT_WAIT_SECONDS = 25
 EMBED_RATE_LIMIT_RETRIES = 4
+
+# --- Timeouts and retries (live app) ----------------------------------------
+# Every call to Voyage, Supabase and Claude gives up after API_TIMEOUT_SECONDS
+# and is tried again up to API_RETRIES times (so at most 3 attempts), waiting
+# API_RETRY_WAIT_SECONDS between attempts. If all attempts fail, the visitor
+# sees UNAVAILABLE_MESSAGE (app.py) and the error is written to the log.
+# The follow-up rewrite is the exception: it keeps REWRITE_TIMEOUT_SECONDS and
+# no retries, because it falls back to the original question instead.
+API_TIMEOUT_SECONDS = 20
+API_RETRIES = 2
+API_RETRY_WAIT_SECONDS = 2
+
+# A question embedding that hits Voyage's rate limit (3 requests per minute on
+# the free tier) waits this long before each retry, so a busy minute can pass.
+QUERY_RATE_LIMIT_WAIT_SECONDS = 20
+
+# --- Public demo limits ----------------------------------------------------
+# Questions one browser session (one open tab of the app) may ask.
+SESSION_QUESTION_LIMIT = 20
+
+# Questions all visitors together may ask, over a rolling hour and a rolling
+# 24 hours. Counted in the Supabase table question_log (sql/003_usage_limits.sql).
+GLOBAL_HOURLY_LIMIT = 30
+GLOBAL_DAILY_LIMIT = 150
+
+# Longer questions are rejected before anything else runs.
+MAX_QUESTION_CHARS = 500
 
 # --- Chunking --------------------------------------------------------------
 # Target size of each handbook chunk, in characters, and the overlap between
@@ -97,8 +124,10 @@ CHUNK_SIZE = 1000
 CHUNK_OVERLAP = 150
 
 # --- Generation ------------------------------------------------------------
-# Upper bound on tokens in a generated answer.
-MAX_ANSWER_TOKENS = 1024
+# Upper bound on tokens in a generated answer (thinking included). Answers in
+# the dev set use 70–420 tokens, so 600 only cuts off a runaway answer. If an
+# answer is cut off, the visitor is asked for a narrower question instead.
+MAX_ANSWER_TOKENS = 600
 
 # Reasoning effort for answers. Current Claude models no longer accept a
 # sampling temperature (it was removed from the Messages API); effort is the
@@ -123,6 +152,9 @@ REWRITE_TIMEOUT_SECONDS = 1.5
 GRADER_MODEL = "claude-sonnet-5-5"
 GRADER_EFFORT = "medium"
 GRADER_MAX_TOKENS = 4000
+# The grader is not part of the live app, so it gets more time than
+# API_TIMEOUT_SECONDS: a medium-effort Sonnet reply can take longer than 20s.
+GRADER_TIMEOUT_SECONDS = 120
 
 # Prices in US dollars per million tokens, used to report cost per question.
 # Anthropic first-party rates; Voyage's published rate for voyage-4-lite.

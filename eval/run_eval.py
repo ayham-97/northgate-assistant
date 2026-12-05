@@ -208,7 +208,9 @@ def grade_facts(question: str, answer_text: str, must: list[str], must_not: list
         f"<required_facts>\n{listing(must)}\n</required_facts>\n\n"
         f"<forbidden_statements>\n{listing(must_not)}\n</forbidden_statements>"
     )
-    message = _real_anthropic().beta.messages.parse(
+    message = _real_anthropic().with_options(
+        timeout=config.GRADER_TIMEOUT_SECONDS
+    ).beta.messages.parse(
         model=config.GRADER_MODEL,
         max_tokens=config.GRADER_MAX_TOKENS,
         output_config={"effort": config.GRADER_EFFORT},
