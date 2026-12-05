@@ -3,10 +3,15 @@
 Usage:
     uv run python eval/run_eval.py dev
     uv run python eval/run_eval.py calibration
+    uv run python eval/run_eval.py followup         # follow-up questions with history
     uv run python eval/run_eval.py test --final     # frozen test set: owner only
 
 Each question goes through the SAME pipeline as the live app
 (rag.answer.answer_question), as the first question of a chat (no history).
+The followup set is the exception: each row has one earlier turn
+(history_question / history_answer), passed as history exactly as the chat page
+passes it, so the follow-up rewrite runs for real. Only the final question is
+answered live and graded. The rewritten question is saved with each result.
 The pipeline code is not changed: this script wraps the clients it calls, from
 the outside, to time each stage and record what was retrieved and the tokens
 used.
@@ -52,6 +57,7 @@ SETS = {
     "dev": ROOT / "eval" / "dev_set.csv",
     "calibration": ROOT / "eval" / "calibration_set.csv",
     "test": ROOT / "eval" / "test_set.csv",
+    "followup": ROOT / "eval" / "followup_set.csv",
 }
 RESULTS_DIR = ROOT / "results"
 HEADING = re.compile(r"(?m)^## ([A-Z]{2}-\d+\.\d+)\b")
@@ -78,10 +84,14 @@ def _reset_trace() -> None:
         embed_attempts=[],      # (start, rate_limited) per Voyage request
         rate_limit_wait_s=0.0,
         rate_limit_hits=0,
+        rewrite_usage=None,
+        rewrite_error=None,
+        rewrite_in_time=False,
     )
 
 
 _real_standalone = answer.standalone_question
+_real_call_rewrite = answer._call_rewrite
 _real_embed = clients.embed
 _real_supabase = clients.supabase
 _real_anthropic = clients.anthropic_client
@@ -94,6 +104,21 @@ def _timed_standalone(question, history, **kwargs):
         return _real_standalone(question, history, **kwargs)
     finally:
         _trace["rewrite_s"] += time.perf_counter() - start
+        # A timed-out rewrite can still finish later in its thread; only a
+        # reply that arrived before the pipeline moved on counts.
+        _trace["rewrite_in_time"] = _trace["rewrite_usage"] is not None
+
+
+def _traced_call_rewrite(question, history):
+    """Records the rewrite's token usage, or its error (the pipeline then falls
+    back to the original question)."""
+    try:
+        text, usage = _real_call_rewrite(question, history)
+    except Exception as exc:
+        _trace["rewrite_error"] = f"{type(exc).__name__}: {exc}"
+        raise
+    _trace["rewrite_usage"] = usage.model_dump()
+    return text, usage
 
 
 def _timed_embed(texts, input_type):
@@ -201,6 +226,7 @@ class _AnthropicProxy:
 
 def install_instrumentation() -> None:
     answer.standalone_question = _timed_standalone
+    answer._call_rewrite = _traced_call_rewrite
     clients.embed = _timed_embed
     voyage_proxy = _VoyageProxy(_real_voyage())
     clients.voyage = lambda: voyage_proxy
@@ -352,9 +378,15 @@ def run_question(row: dict, real_ids: set[str]) -> dict:
     must = split_list(row["must_contain"])
     must_not = split_list(row["must_not_contain"])
 
+    # Followup rows carry one earlier turn, shaped like the chat page's history.
+    history = None
+    if (row.get("history_question") or "").strip():
+        history = [{"question": row["history_question"], "answer": row["history_answer"]}]
+
     record: dict = {
         "id": row["id"],
         "question": row["question"],
+        "history": history,
         "category": row["category"],
         "expected_behaviour": expected,
         "expected_rule_ids": expected_ids,
@@ -369,7 +401,7 @@ def run_question(row: dict, real_ids: set[str]) -> dict:
         _reset_trace()
         start = time.perf_counter()
         try:
-            result = answer.answer_question(row["question"], history=None)
+            result = answer.answer_question(row["question"], history=history)
             break
         except Exception as exc:
             errors.append(f"{type(exc).__name__}: {exc}")
@@ -387,6 +419,17 @@ def run_question(row: dict, real_ids: set[str]) -> dict:
     mentioned_ids = list(dict.fromkeys(answer.RULE_ID_PATTERN.findall(result.answer)))
     embed_cost = _trace["embed_tokens"] * config.PRICES_PER_MTOK[config.EMBEDDING_MODEL]["input"] / 1e6
     answer_cost = cost_of(_trace["answer_usage"], _trace["answer_model"])
+    rewrite_cost = cost_of(_trace["rewrite_usage"], config.REWRITE_MODEL)
+    if history is None:
+        rewrite = None
+    elif _trace["rewrite_in_time"] and result.search_query != row["question"]:
+        rewrite = {"status": "rewritten", "question": result.search_query}
+    elif _trace["rewrite_in_time"]:
+        rewrite = {"status": "unchanged", "question": result.search_query}
+    else:  # timed out or errored: the original question was searched
+        rewrite = {"status": "fell back to original", "question": result.search_query,
+                   "error": _trace["rewrite_error"] or
+                   f"no reply within {config.REWRITE_TIMEOUT_SECONDS}s"}
 
     record.update(
         behaviour=result.behaviour,
@@ -398,6 +441,7 @@ def run_question(row: dict, real_ids: set[str]) -> dict:
         retrieved=_trace["retrieved"],
         best_similarity=result.similarity,
         search_query=result.search_query,
+        rewrite=rewrite,
         latency={
             "rewrite_s": _trace["rewrite_s"],
             "search_s": _trace["search_s"],
@@ -411,9 +455,11 @@ def run_question(row: dict, real_ids: set[str]) -> dict:
         tokens={
             "embedding": _trace["embed_tokens"],
             "answer": _trace["answer_usage"],
+            "rewrite": _trace["rewrite_usage"],
         },
         answer_model=_trace["answer_model"],
-        cost_usd={"embedding": embed_cost, "answer": answer_cost, "pipeline": embed_cost + answer_cost},
+        cost_usd={"embedding": embed_cost, "rewrite": rewrite_cost, "answer": answer_cost,
+                  "pipeline": embed_cost + rewrite_cost + answer_cost},
     )
 
     reasons: list[str] = []
@@ -591,7 +637,7 @@ def summarise(set_name: str, records: list[dict], started: str, wall_s: float,
         lat = latencies[stage]
         lines.append(f"| {label} | {fmt_s(lat['p50'])} | {fmt_s(lat['p95'])} | {lat['n']} |")
     lines.append("")
-    lines.append("Rewrite is skipped on a chat's first question, so it is ~0 here. "
+    lines.append("Rewrite runs only on follow-ups (it is ~0 for a chat's first question). "
                  "Retrieval = query embedding + hybrid search. A rate-limit wait is the "
                  "time from a rate-limited Voyage request to the next attempt; the "
                  "\"excl.\" rows subtract it. Answer = the Haiku call (not made for "
@@ -605,12 +651,34 @@ def summarise(set_name: str, records: list[dict], started: str, wall_s: float,
         lines.append(f"| {r['id']} | {'—' if sim is None else f'{sim:.3f}'} | "
                      f"{r['expected_behaviour']} | {r.get('behaviour', 'error')} | {r['question']} |")
 
+    followups = [r for r in records if r.get("history")]
+    if followups:
+        lines += ["", "## Follow-up rewrites", "",
+                  "Earlier turn → follow-up → the question actually searched. If a row "
+                  "fails, compare the rewrite with the expected rules to see whether the "
+                  "rewrite or the answer went wrong.", "",
+                  "| ID | Result | Earlier question | Follow-up | Rewritten (searched) | Rewrite | RR |",
+                  "|---|---|---|---|---|---|---|"]
+        for r in followups:
+            rw = r.get("rewrite") or {}
+            rr = r.get("reciprocal_rank")
+            rewrite_s = r.get("latency", {}).get("rewrite_s")
+            lines.append(
+                f"| {r['id']} | {'PASS' if r['passed'] else 'FAIL'} | "
+                f"{r['history'][-1]['question']} | {r['question']} | "
+                f"{rw.get('question', '—')} | {rw.get('status', 'error')}"
+                f"{'' if rewrite_s is None else f' ({rewrite_s:.2f}s)'} | "
+                f"{'—' if rr is None else f'{rr:.2f}'} |")
+
     failed = [r for r in records if not r["passed"]]
     lines += ["", f"## Failed questions ({len(failed)})", ""]
     if not failed:
         lines.append("None.")
     for r in failed:
         lines.append(f"- **{r['id']}** ({r['category']}) {r['question']}")
+        if r.get("rewrite"):
+            lines.append(f"  - searched as: {r['rewrite']['question']} "
+                         f"({r['rewrite']['status']})")
         for reason in r["fail_reasons"]:
             lines.append(f"  - {reason}")
     lines.append("")
@@ -678,6 +746,7 @@ def main() -> int:
         print(f"[{i}/{len(rows)}] {record['id']} {'PASS' if record['passed'] else 'FAIL'} "
               f"expected={record['expected_behaviour']} got={record.get('behaviour', 'error')} "
               f"sim={'—' if sim is None else f'{sim:.3f}'}"
+              + (f"  searched: {record['rewrite']['question']!r}" if record.get("rewrite") else "")
               + (f"  ← {'; '.join(record['fail_reasons'])}" if not record["passed"] else ""))
 
     metrics, summary = summarise(args.set_name, records, started,

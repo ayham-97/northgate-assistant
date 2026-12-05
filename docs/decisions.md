@@ -5,7 +5,8 @@ Keep rule (also in CLAUDE.md): kept if, averaged over two dev runs, (a) the 30-q
 dev pass rate doesn't drop, (b) it improves retrieval hit rate or MRR, or fixes D24 — or it
 reduces latency or cost with no quality loss — and (c) total p95 latency excluding
 rate-limit waits rises by at most 1 s (unless quality improves and p95 stays under 8 s).
-The "Applies when" removal is kept if quality holds steady.
+The "Applies when" removal is kept if quality holds steady. An experiment must also not
+lower the follow-up pass rate (`eval/followup_set.csv`, reported separately).
 
 Dev set only (30 questions); the test set is not run until Phase 8.
 
@@ -37,3 +38,29 @@ MRR recomputed from their saved retrievals) and `_0129_dev` ("Phase 6 baseline v
   ≈ 5.6 s (mean of the two measured clean runs, 0030 and 0129).
 - Run 0040 started straight after 0030 and stayed rate-limited for most of the run; the
   eval now pauses 60 s after the previous run and reports latency without the waits.
+
+## Follow-up baseline (2026-12-06, no assistant change)
+
+`eval/followup_set.csv`: 6 questions, each asked after one earlier turn passed as chat
+history, so the follow-up rewrite runs for real. Runs: `results/2026-12-06_0144_followup`
+and `_0147_followup`. Not part of the 30-question dev pass rate.
+
+| | 0144 | 0147 | Average |
+|---|---|---|---|
+| Pass rate | 6/6 | 5/6 | 5.5/6 (92%) |
+| Retrieval hit | 5/5 | 4/5 | 4.5/5 |
+| MRR | 0.800 | 0.500 | 0.650 |
+| Rewrite p50 / p95 | 1.20 s / 1.42 s | 1.25 s / 1.45 s | |
+| Total p50 / p95 excl. rate-limit waits | 4.49 s / 7.24 s | 4.64 s / 5.70 s | p95 6.47 s |
+| Pipeline cost / question (incl. rewrite) | $0.00055 | $0.00047 | |
+
+- Rewrites were good every time they arrived, e.g. F01 "And for the whole day?" →
+  "What is the rate for the Boardroom (20 people) for a whole day?"; F05 (topic change)
+  → "How long does Northgate Workspace keep lost property?".
+- Only failure: F01 in run 0147. The rewrite took longer than REWRITE_TIMEOUT_SECONDS
+  (1.5 s), so "And for the whole day?" was searched as typed (similarity 0.261, below the
+  cut-off) and refused. A rewrite problem, not an answer problem: in run 0144 the same
+  rewrite took 1.44 s and passed. Rewrite p95 (≈ 1.45 s) sits right at the 1.5 s cap.
+- Below rank 1: F02 (CO-3.5 above CO-3.2), F06 (MR-1.1 above MR-1.4), F03 in run 0147
+  (BI-2.2 above BI-3.1).
+- F04 (dishwasher) passed the cut-off at 0.507 after rewriting; the model said not covered.

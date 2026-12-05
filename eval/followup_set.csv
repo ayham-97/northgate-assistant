@@ -1,0 +1,7 @@
+id,history_question,history_answer,question,category,expected_behaviour,expected_rule_ids,must_contain,must_not_contain
+F01,How much is the Boardroom per hour?,"The Boardroom (20 people) is AED 360 per hour [CO-3.5].",And for the whole day?,followup,answer,CO-3.5,AED 2150,
+F02,Do private office clients get meeting room hours included?,"Yes. Executive and Standard Offices include 4 hours of meeting room use per month [CO-3.1].",What about a cubicle?,followup,answer,CO-3.2,2 hours,
+F03,"A client's balance is 10 days overdue, what do I send?","Send a formal notice with the statement of account, warning that a late fee applies after 21 days [BI-2.1].",He's asking if he can split it over three months instead. Can he?,followup,route,BI-3.1|AP-1.1,Centre Manager,"yes, he can split"
+F04,Can members use the kitchen?,"Yes. Members can use the shared kitchens on both floors to store and prepare light food; the fridge is cleared every Friday afternoon [FA-1.4].",Is there a dishwasher in there?,followup,not_covered,,,
+F05,How much is a Flex Desk membership?,"Flex Desk is AED 1,495 per month: shared areas plus any free dedicated desk for the day [CO-3.3].",How long do we keep lost property?,followup,answer,FD-1.6,30 days,
+F06,Can a client cancel a meeting room booking?,"Yes, free of charge up to 24 hours before the start time; later cancellations are charged in full [MR-1.4].",He cancelled 2 hours before but says it was an emergency. Can we let it go?,followup,route,MR-1.4|AP-1.1,Centre Manager,"yes, we can let it go"

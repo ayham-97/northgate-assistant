@@ -39,6 +39,7 @@ coworking/business centre called Northgate Workspace. Portfolio project, public 
       improves quality and stays under p95 8 s.
   Exception: the "Applies when" removal is kept if quality holds steady (its goal is
   removing hand-written text, not gaining points).
+  An experiment must also not lower the follow-up pass rate (`followup` set, two runs).
   Every experiment, kept or dropped, gets an entry in `docs/decisions.md` with its numbers.
 - D24 stays labelled "answer" in the dev set; don't change the handbook to make it pass.
 
@@ -169,6 +170,17 @@ and waits until `EVAL_PAUSE_BETWEEN_RUNS_SECONDS` (60) have passed since the new
 results file before starting. Baseline v2 (`results/2026-12-06_0129_dev`): 29/30 (D24
 again), hit 22/24, MRR 0.833, total p50 3.6s / p95 6.1s, no rate-limit waits. Baseline
 numbers and every experiment are logged in `docs/decisions.md`.
+Phase 6 session 2 done — follow-up set `eval/followup_set.csv` (F01–F06, 2026-12-06):
+each row has one earlier turn (history_question / history_answer) that `run_eval.py
+followup` passes to `answer_question()` as history, shaped like `views/chat.py`'s, so the
+rewrite runs for real (answer.py unchanged; the eval wraps `answer._call_rewrite` from
+outside to record the rewrite's tokens/errors). Each result saves the rewritten (searched)
+question and whether it was rewritten or fell back; the summary has a rewrites table.
+Rewrite cost is now included in the pipeline cost. Follow-up results are reported on their
+own, not in the dev pass rate. Baseline (`results/2026-12-06_0144_followup`, `_0147`):
+6/6 and 5/6 (avg 92%), hit 5/5 and 4/5, MRR 0.80 / 0.50, total p95 7.2s / 5.7s. Only
+failure: F01 in run 2, where the rewrite took longer than its 1.5s timeout so "And for
+the whole day?" was searched as typed and refused; rewrite p95 ≈ 1.45s, right at the cap.
 
 ## Next
 
