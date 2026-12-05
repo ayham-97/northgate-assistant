@@ -29,6 +29,8 @@ coworking/business centre called Northgate Workspace. Portfolio project, public 
   understand it.
 - `eval/test_set.csv` is frozen: never edit it and never run it until the owner says so.
   Only `eval/dev_set.csv` and `eval/calibration_set.csv` are used for tuning.
+- The test set runs exactly once, in Phase 8, after all changes are finished. Don't run
+  it before then, and don't suggest running it.
 
 ## Status
 
@@ -82,4 +84,4 @@ test set untouched. `run_eval.py --note "..."` puts a note at the top of the sum
 Dev re-run 2026-12-05 19:22 (grading change only, no assistant change): 15/15; D12 cited
 both IDs this time, so part of the gain is run-to-run variation. Retrieval hit still
 11/12 (D12 retrieves neither CO-5.2 nor AP-1.4). Total latency p50 3.6s / p95 5.7s.
-Next: the owner decides when to run the test set (`--final`).
+The test set is NOT run until Phase 8 (one run, after all changes are finished).
