@@ -76,9 +76,9 @@ def batch_texts(texts: list[str]) -> list[list[str]]:
 def main() -> None:
     rules = load_rules()
     if not rules:
-        # Stop here rather than deleting every row from the table.
-        print(f"No rules found in {HANDBOOK_GLOB}. Nothing to ingest.")
-        return
+        # Stop here rather than deleting every row from the table. Exit with an
+        # error so an automated (GitHub Actions) run shows as failed.
+        raise SystemExit(f"No rules found in {HANDBOOK_GLOB}. Nothing ingested.")
 
     ids = [rule["rule_id"] for rule in rules]
     duplicates = sorted({i for i in ids if ids.count(i) > 1})

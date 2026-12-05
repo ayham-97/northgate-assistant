@@ -1,0 +1,52 @@
+name: Handbook ingest
+
+# Re-embeds the handbook and updates the live Supabase `chunks` table whenever
+# a file in handbook/ changes on main. Runs the same script as a local ingest
+# (uv run python -m rag.ingest), so it also deletes rules that were removed
+# from the handbook, and uses the same Voyage batching, pauses and retries from
+# rag/config.py (2 requests with a 60s pause on the free-tier rate limit).
+#
+# If the ingest fails, the script exits with an error, the job goes red and
+# GitHub emails the repository owner about the failed run.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "handbook/**"
+  # Allow manual runs from the Actions tab.
+  workflow_dispatch:
+
+# Never run two ingests at once: they would share Voyage's per-minute limit and
+# could hit it. A newer push waits for the running ingest instead of cancelling
+# it, so the last handbook version always wins.
+concurrency:
+  group: handbook-ingest
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  ingest:
+    runs-on: ubuntu-latest
+    # Normal run ≈ 1–2 minutes; worst case with every retry ≈ 5 minutes.
+    timeout-minutes: 15
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v5
+
+      - name: Install uv (and Python from .python-version)
+        uses: astral-sh/setup-uv@v6
+
+      - name: Install dependencies from uv.lock
+        run: uv sync --locked
+
+      - name: Ingest the handbook into Supabase
+        env:
+          VOYAGE_API_KEY: ${{ secrets.VOYAGE_API_KEY }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          # Print output immediately so the "Waiting 60s…" lines show live.
+          PYTHONUNBUFFERED: "1"
+        run: uv run python -m rag.ingest
