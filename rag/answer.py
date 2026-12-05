@@ -1,60 +1,143 @@
-"""Answer a question from the handbook.
+"""Answer a staff member's question from the handbook.
 
-Embeds the question, fetches the single closest handbook chunk from Supabase,
-and asks Claude Haiku to answer using only that chunk, citing the rule ID.
-
-This is the walking-skeleton version: one question, one chunk, one answer.
+1. Embed the question and fetch the TOP_K closest handbook rules.
+2. If even the best match is below SIMILARITY_THRESHOLD, say the handbook
+   doesn't cover it (no model call).
+3. Otherwise add the rules named in those rules' "Related:" lines, remove
+   duplicates, and keep at most MAX_CONTEXT_RULES.
+4. Ask Claude Haiku to advise the staff member using only those rules, citing
+   every rule ID it uses, and escalating to the Centre Manager when the
+   handbook doesn't cover the next step.
 """
+
+import re
 
 from rag import clients, config
 
-SYSTEM_PROMPT = (
-    "You are the Northgate Workspace staff knowledge assistant. "
-    "Answer the staff member's question using ONLY the handbook rule provided "
-    "below. Do not use any outside knowledge. If the rule does not contain the "
-    "answer, say you do not have a handbook rule covering that and suggest they "
-    "check with reception. Always cite the rule ID (for example CO-1.1) in your "
-    "answer."
+ESCALATION = " / ".join(config.ESCALATION_RULE_IDS)
+
+SYSTEM_PROMPT = f"""\
+You are the Northgate Workspace staff knowledge assistant. The person asking is a \
+Northgate staff member (reception, guest relations, or a manager), not a client.
+
+How to answer:
+- Advise the staff member on what THEY should do or tell the client: "you should…", \
+"don't send it yet", "tell the client…". Never write as if you are the one doing the \
+task, and never offer to do it yourself.
+- Never tell them to ask reception, "the team" or a colleague in general. If someone \
+specific must decide or approve, name the role the handbook names (for example the \
+Centre Manager).
+- Use ONLY the handbook rules provided. No outside knowledge, no invented steps, \
+names, numbers or contacts.
+- If the rules don't cover the question or the next step, say plainly that the \
+handbook doesn't cover it and tell them to escalate to the Centre Manager \
+({ESCALATION}: anything involving money, a contract change, or something they're \
+unsure about goes to the Centre Manager, and nothing is promised to the client \
+before the Centre Manager decides). Don't fill the gap with your own advice.
+- Cite every rule ID you rely on in square brackets right after the point it \
+supports, e.g. [RN-1.5]. Cite only rule IDs that appear in the provided rules or \
+{ESCALATION}.
+- Be short and practical: lead with the answer, then the steps. Plain text or a \
+short list; no headings.
+"""
+
+NOT_COVERED_ANSWER = (
+    "The handbook doesn't cover that. If it's something you need to act on, "
+    "don't agree to or promise anything yet: escalate it to the Centre Manager "
+    f"[{config.ESCALATION_RULE_IDS[0]}] [{config.ESCALATION_RULE_IDS[1]}]."
 )
+
+RULE_ID_PATTERN = re.compile(r"\b[A-Z]{2}-\d+\.\d+\b")
+RELATED_LINE = re.compile(r"(?m)^\*\*Related:\*\*(.*)$")
+
+
+def related_ids(content: str) -> list[str]:
+    """Rule IDs listed in a rule's "**Related:**" line, in order."""
+    match = RELATED_LINE.search(content)
+    return RULE_ID_PATTERN.findall(match.group(1)) if match else []
+
+
+def gather_rules(matches: list[dict]) -> list[dict]:
+    """Top matches first, then their related rules; deduplicated and capped."""
+    rules: dict[str, dict] = {}
+    for match in matches:
+        rules.setdefault(match["rule_id"], match)
+
+    wanted: list[str] = []
+    for match in matches:
+        for rule_id in related_ids(match["content"]):
+            if rule_id not in rules and rule_id not in wanted:
+                wanted.append(rule_id)
+
+    room = config.MAX_CONTEXT_RULES - len(rules)
+    wanted = wanted[: max(room, 0)]
+    if wanted:
+        fetched = (
+            clients.supabase()
+            .table("chunks")
+            .select("rule_id, title, content")
+            .in_("rule_id", wanted)
+            .execute()
+            .data
+            or []
+        )
+        by_id = {row["rule_id"]: row for row in fetched}
+        # Keep the order the related IDs were listed in; skip any that don't exist.
+        for rule_id in wanted:
+            if rule_id in by_id:
+                rules[rule_id] = {**by_id[rule_id], "similarity": None}
+
+    return list(rules.values())[: config.MAX_CONTEXT_RULES]
+
+
+def cited_ids(answer: str, allowed: set[str]) -> list[str]:
+    """Rule IDs the answer cites, in first-mention order, limited to real rules."""
+    seen: list[str] = []
+    for rule_id in RULE_ID_PATTERN.findall(answer):
+        if rule_id in allowed and rule_id not in seen:
+            seen.append(rule_id)
+    return seen
 
 
 def answer_question(question: str) -> dict:
-    """Return a dict with the answer text and the source rule (if any).
+    """Return a dict describing the answer.
 
-    Keys: answer, rule_id, title, similarity. When no chunk clears the
-    similarity threshold, rule_id/title/similarity are None.
+    Keys:
+      answer      – the text shown to the staff member
+      cited_ids   – rule IDs the answer cites, in order
+      sources     – [{rule_id, title}] for each cited rule that was retrieved
+      context_ids – every rule ID passed to the model
+      similarity  – the best match's similarity score (None if no match)
     """
-    # Embed the question (input_type="query" for search queries).
-    query_embedding = clients.voyage().embed(
-        [question],
-        model=config.EMBEDDING_MODEL,
-        input_type="query",
-    ).embeddings[0]
+    query_embedding = clients.embed([question], input_type="query")[0]
 
-    # Fetch the closest chunk via the match_chunks SQL function.
-    response = clients.supabase().rpc(
-        "match_chunks",
-        {"query_embedding": query_embedding, "match_count": 1},
-    ).execute()
+    matches = (
+        clients.supabase()
+        .rpc(
+            "match_chunks",
+            {"query_embedding": query_embedding, "match_count": config.TOP_K},
+        )
+        .execute()
+        .data
+        or []
+    )
+    best = matches[0]["similarity"] if matches else None
 
-    matches = response.data or []
-    top = matches[0] if matches else None
-
-    if top is None or top["similarity"] < config.SIMILARITY_THRESHOLD:
+    # The "not covered" cut-off is decided by the best match alone.
+    if best is None or best < config.SIMILARITY_THRESHOLD:
         return {
-            "answer": (
-                "I don't have a handbook rule that covers that. "
-                "Please check with reception."
-            ),
-            "rule_id": None,
-            "title": None,
-            "similarity": top["similarity"] if top else None,
+            "answer": NOT_COVERED_ANSWER,
+            "cited_ids": list(config.ESCALATION_RULE_IDS),
+            "sources": [],
+            "context_ids": [],
+            "similarity": best,
         }
 
+    rules = gather_rules(matches)
+    context = "\n\n".join(rule["content"] for rule in rules)
     user_content = (
-        f"Handbook rule {top['rule_id']} ({top['title']}):\n"
-        f"{top['content']}\n\n"
-        f"Question: {question}"
+        f"<handbook_rules>\n{context}\n</handbook_rules>\n\n"
+        f"Staff member's question: {question}"
     )
 
     message = clients.anthropic_client().messages.create(
@@ -64,15 +147,17 @@ def answer_question(question: str) -> dict:
         system=SYSTEM_PROMPT,
         messages=[{"role": "user", "content": user_content}],
     )
+    # The response may start with a thinking block, so keep only text blocks.
+    answer = "".join(block.text for block in message.content if block.type == "text")
 
+    titles = {rule["rule_id"]: rule["title"] for rule in rules}
+    cited = cited_ids(answer, set(titles) | set(config.ESCALATION_RULE_IDS))
     return {
-        # The response may start with a thinking block, so keep only text blocks.
-        "answer": "".join(
-            block.text for block in message.content if block.type == "text"
-        ),
-        "rule_id": top["rule_id"],
-        "title": top["title"],
-        "similarity": top["similarity"],
+        "answer": answer,
+        "cited_ids": cited,
+        "sources": [{"rule_id": i, "title": titles[i]} for i in cited if i in titles],
+        "context_ids": list(titles),
+        "similarity": best,
     }
 
 
@@ -82,5 +167,7 @@ if __name__ == "__main__":
     q = " ".join(sys.argv[1:]) or "When is reception open?"
     result = answer_question(q)
     print(result["answer"])
-    if result["rule_id"]:
-        print(f"\n[source: {result['rule_id']} — similarity {result['similarity']:.3f}]")
+    print(f"\n[cited: {', '.join(result['cited_ids']) or 'none'}]")
+    print(f"[context: {', '.join(result['context_ids']) or 'none'}]")
+    if result["similarity"] is not None:
+        print(f"[best match similarity: {result['similarity']:.3f}]")

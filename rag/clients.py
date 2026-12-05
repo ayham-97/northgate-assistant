@@ -34,3 +34,26 @@ def supabase() -> Client:
 def anthropic_client() -> anthropic.Anthropic:
     """Anthropic client for answer generation."""
     return anthropic.Anthropic(api_key=config.get_secret(config.ANTHROPIC_KEY_ENV))
+
+
+def embed(texts: list[str], input_type: str) -> list[list[float]]:
+    """Embed texts with Voyage in ONE request, waiting and retrying if rate-limited.
+
+    input_type is "document" for stored handbook text, "query" for questions.
+    """
+    import time
+
+    import voyageai.error
+
+    for attempt in range(config.EMBED_RATE_LIMIT_RETRIES + 1):
+        try:
+            return voyage().embed(
+                texts, model=config.EMBEDDING_MODEL, input_type=input_type
+            ).embeddings
+        except voyageai.error.RateLimitError:
+            if attempt == config.EMBED_RATE_LIMIT_RETRIES:
+                raise
+            wait = config.EMBED_RATE_LIMIT_WAIT_SECONDS
+            print(f"Voyage rate limit hit; waiting {wait}s before retrying…")
+            time.sleep(wait)
+    raise AssertionError("unreachable")

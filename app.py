@@ -28,8 +28,8 @@ if prompt := st.chat_input("Ask a question about the handbook…"):
         with st.spinner("Checking the handbook…"):
             result = answer_question(prompt)
         st.markdown(result["answer"])
-        if result["rule_id"]:
-            st.caption(f"Source: {result['rule_id']} · {result['title']}")
+        if result["cited_ids"]:
+            st.caption("Rules cited: " + ", ".join(result["cited_ids"]))
 
     st.session_state.messages.append(
         {"role": "assistant", "content": result["answer"]}

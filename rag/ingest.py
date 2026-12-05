@@ -1,14 +1,17 @@
 """Ingest the handbook into Supabase.
 
 Reads every handbook/*.md file, splits it into rules at each "## " heading,
-embeds each rule with Voyage, and upserts the results into the `chunks` table
-(keyed on rule_id, so re-running updates rules in place).
+embeds the rules with Voyage in as few requests as the rate limits allow, and
+upserts them into the `chunks` table (keyed on rule_id, so re-running updates
+rules in place). Rows whose rule_id is no longer in the handbook are deleted,
+so retired rules stop being answered.
 
 Run with:  uv run python -m rag.ingest
 """
 
 import glob
 import re
+import time
 
 from rag import clients, config
 
@@ -51,18 +54,46 @@ def load_rules() -> list[dict]:
     return rules
 
 
+def batch_texts(texts: list[str]) -> list[list[str]]:
+    """Group texts into as few batches as fit the per-request token cap."""
+    voyage = clients.voyage()
+    batches: list[list[str]] = [[]]
+    tokens = 0
+    for text in texts:
+        size = voyage.count_tokens([text], model=config.EMBEDDING_MODEL)
+        current = batches[-1]
+        if current and (
+            len(current) >= config.EMBED_BATCH_MAX_TEXTS
+            or tokens + size > config.EMBED_BATCH_MAX_TOKENS
+        ):
+            batches.append([])
+            tokens = 0
+        batches[-1].append(text)
+        tokens += size
+    return batches
+
+
 def main() -> None:
     rules = load_rules()
     if not rules:
+        # Stop here rather than deleting every row from the table.
         print(f"No rules found in {HANDBOOK_GLOB}. Nothing to ingest.")
         return
 
-    # Embed all rule bodies in one batch (input_type="document" for stored text).
-    embeddings = clients.voyage().embed(
-        [rule["content"] for rule in rules],
-        model=config.EMBEDDING_MODEL,
-        input_type="document",
-    ).embeddings
+    ids = [rule["rule_id"] for rule in rules]
+    duplicates = sorted({i for i in ids if ids.count(i) > 1})
+    if duplicates:
+        raise SystemExit(f"Duplicate rule IDs in the handbook: {', '.join(duplicates)}")
+
+    # Embed all rule bodies (input_type="document" for stored text).
+    batches = batch_texts([rule["content"] for rule in rules])
+    embeddings: list[list[float]] = []
+    for number, batch in enumerate(batches):
+        if number:
+            # Stay inside Voyage's tokens-per-minute limit between requests.
+            print(f"Waiting {config.EMBED_BATCH_PAUSE_SECONDS}s before Voyage request {number + 1}…")
+            time.sleep(config.EMBED_BATCH_PAUSE_SECONDS)
+        embeddings.extend(clients.embed(batch, input_type="document"))
 
     rows = [
         {
@@ -71,13 +102,23 @@ def main() -> None:
             "content": rule["content"],
             "embedding": embedding,
         }
-        for rule, embedding in zip(rules, embeddings)
+        for rule, embedding in zip(rules, embeddings, strict=True)
     ]
 
-    clients.supabase().table("chunks").upsert(rows, on_conflict="rule_id").execute()
+    db = clients.supabase()
+    db.table("chunks").upsert(rows, on_conflict="rule_id").execute()
 
-    ids = ", ".join(row["rule_id"] for row in rows)
-    print(f"Ingested {len(rows)} rule(s): {ids}")
+    # Remove retired rules: anything in the table that the handbook no longer has.
+    existing = db.table("chunks").select("rule_id").execute().data or []
+    stale = sorted({row["rule_id"] for row in existing} - set(ids))
+    if stale:
+        db.table("chunks").delete().in_("rule_id", stale).execute()
+
+    print(
+        f"Ingested {len(rows)} rule(s) in {len(batches)} Voyage request(s). "
+        f"Deleted {len(stale)} retired rule(s)"
+        + (f": {', '.join(stale)}" if stale else ".")
+    )
 
 
 if __name__ == "__main__":

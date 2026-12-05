@@ -31,4 +31,9 @@ coworking/business centre called Northgate Workspace. Portfolio project, public 
 ## Status
 
 Day 2 done — app live on Railway, daily Supabase keep-alive workflow running.
-Next: Phase 2 — writing the handbook.
+Phase 2 done — handbook complete: 11 files (01-company.md to 11-approvals.md), 76 rules.
+Answer fixes done — advisor tone for staff, top-5 retrieval plus "Related" rules (max 8),
+escalation to the Centre Manager (CO-5.2 / AP-1.4) when the handbook doesn't cover the
+next step, every rule ID cited. Ingest deletes retired rules; Voyage free tier (10K TPM)
+means ingest takes 2 requests with a 60s pause.
+Next: Phase 3 — writing the 45 test questions.

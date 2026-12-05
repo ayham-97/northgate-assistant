@@ -81,7 +81,7 @@ Problems inside the Northgate centre itself, such as furniture, Wi-Fi or access 
 **Rule:** Private offices are lockable rooms on annual contracts, with 24/7 access. Two types:
 - Executive Office: from 12 sqm, from AED 11,500 per month
 - Standard Office: from 8 sqm, from AED 9,900 per month
-Both include: registered office address, secure Wi-Fi, a dedicated landline answered by reception, 24/7 voicemail, 4 hours of meeting room use per month, member discounts, and access to networking events. Extra cost: mail handling and P.O. box, café purchases, and support services.
+Both include: registered office address, secure Wi-Fi, a dedicated landline, 24/7 voicemail, 4 hours of meeting room use per month, member discounts, and access to networking events. Extra cost: P.O. box, call answering package, café purchases, and support services.
 **Applies when:** A client asks about private offices, their prices or what is included.
 **Exceptions:** Final prices depend on the specific office and contract length; quotes come from the sales team.
 **Approval:** Discounts on listed prices require the Centre Manager.
@@ -93,7 +93,7 @@ Both include: registered office address, secure Wi-Fi, a dedicated landline answ
 - Booth (enclosed semi-private workstation): from AED 4,200 per month, 4 hours of meeting room use per month
 - Cubicle (partitioned workstation): from AED 4,000 per month, 2 hours of meeting room use per month
 - Dedicated Desk (own desk in a shared area): from AED 3,700 per month, 2 hours of meeting room use per month
-All include: registered office address, secure Wi-Fi, member discounts, and networking events. Extra cost: dedicated landline, voicemail, mail handling and P.O. box, café purchases, and support services.
+All include: registered office address, secure Wi-Fi, member discounts, and networking events. Extra cost: dedicated landline, voicemail, P.O. box, call answering package, café purchases, and support services.
 **Applies when:** A client asks about booths, cubicles or dedicated desks.
 **Exceptions:** None
 **Approval:** Discounts on listed prices require the Centre Manager.
@@ -125,7 +125,7 @@ All include secure Wi-Fi and 2 complimentary coffees. Pay at reception; photo ID
 
 ## CO-3.5 Meeting rooms and event space
 **Rule:** Five rooms can be booked by the hour or by the day:
-- Majlis (lounge seating, 6 people): AED 220 per hour, AED 1,300 per day
+- Lounge Room (lounge seating, 6 people): AED 220 per hour, AED 1,300 per day
 - Meeting rooms 1 to 3 (10 people each): AED 180 per hour, AED 1,080 per day
 - Boardroom (20 people): AED 360 per hour, AED 2,150 per day
 All include complimentary drinks, Wi-Fi, a smart screen with video conferencing, a whiteboard and a flipchart. Catering costs extra. The event space holds up to 70 guests; it is quoted per event. Members use their monthly included hours first.
@@ -136,7 +136,7 @@ All include complimentary drinks, Wi-Fi, a smart screen with video conferencing,
 **Effective:** 2026-01-01
 
 ## CO-3.6 Add-ons and extras
-**Rule:** Items marked as extra cost are billed monthly on top of the package: mail handling and P.O. box, dedicated landline (where not included), private storage, café purchases, printing and PRO support services. Items that need prior reservation, such as meeting rooms and access to partner locations, must be booked through reception before use.
+**Rule:** Items marked as extra cost are billed monthly on top of the package: P.O. box, dedicated landline (where not included), call answering package (AED 400 per month, FD-1.5), private storage, café purchases, printing and PRO support services. Items that need prior reservation, such as meeting rooms and access to partner locations, must be booked through reception before use.
 **Applies when:** A member asks whether something is included in their package or costs extra.
 **Exceptions:** None
 **Approval:** None

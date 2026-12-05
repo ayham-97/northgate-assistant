@@ -48,12 +48,36 @@ EMBEDDING_MODEL = "voyage-4-lite"
 EMBEDDING_DIM = 1024
 
 # --- Retrieval thresholds and limits ---------------------------------------
-# Number of chunks to retrieve from the vector / full-text search.
-TOP_K = 6
+# Number of closest rules fetched from the vector search for each question.
+TOP_K = 5
 
-# Minimum cosine similarity for a chunk to be considered relevant. Chunks below
-# this are dropped before being passed to the model.
+# Maximum rules passed to the model: the TOP_K matches plus the rules named in
+# their "Related:" lines (duplicates removed), cut off at this many.
+MAX_CONTEXT_RULES = 8
+
+# Minimum cosine similarity of the BEST match for the question to count as
+# covered by the handbook. If even the best match is below this, the assistant
+# says the handbook doesn't cover it instead of calling the model.
 SIMILARITY_THRESHOLD = 0.4
+
+# Rules the assistant points to when the handbook doesn't cover the next step.
+ESCALATION_RULE_IDS = ("CO-5.2", "AP-1.4")
+
+# --- Embedding requests ----------------------------------------------------
+# Ingest packs rules into as few Voyage requests as possible. A request is
+# capped by token count (measured with Voyage's own tokenizer). The Voyage
+# account has no payment method yet, so it is limited to 3 requests and 10K
+# tokens per minute: the full handbook (~13.6K tokens) can't go in one request,
+# so it is sent as 2 requests with a pause between them. With a payment method
+# added, raise EMBED_BATCH_MAX_TOKENS to 100_000 and it becomes 1 request.
+EMBED_BATCH_MAX_TEXTS = 1000
+EMBED_BATCH_MAX_TOKENS = 9_000
+EMBED_BATCH_PAUSE_SECONDS = 60
+
+# When Voyage rate-limits a request, wait this long and retry, up to this many
+# times, before giving up.
+EMBED_RATE_LIMIT_WAIT_SECONDS = 25
+EMBED_RATE_LIMIT_RETRIES = 4
 
 # --- Chunking --------------------------------------------------------------
 # Target size of each handbook chunk, in characters, and the overlap between
