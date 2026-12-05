@@ -1,0 +1,617 @@
+{
+  "metrics": {
+    "set": "calibration",
+    "started": "2026-12-05 18:24",
+    "wall_clock_s": 488.48800995002966,
+    "questions": 8,
+    "pass_rate": 0.875,
+    "passed": 7,
+    "pipeline_errors": [
+      "C01"
+    ],
+    "per_category": {
+      "not_covered": {
+        "passed": 7,
+        "total": 8
+      }
+    },
+    "correct_refusal": {
+      "correct": 7,
+      "total": 8
+    },
+    "false_refusal": {
+      "count": 0,
+      "total": 0
+    },
+    "retrieval_hit": {
+      "hits": 0,
+      "total": 0
+    },
+    "latency": {
+      "rewrite_s": {
+        "p50": 4.674075171351433e-06,
+        "p95": 8.545699529349805e-05,
+        "n": 7
+      },
+      "search_s": {
+        "p50": 1.2683311570435762,
+        "p95": 28.367140891694,
+        "n": 7
+      },
+      "answer_s": {
+        "p50": null,
+        "p95": null,
+        "n": 0
+      },
+      "total_s": {
+        "p50": 1.2760096660349518,
+        "p95": 28.370223799545784,
+        "n": 7
+      }
+    },
+    "cost_usd": {
+      "avg_pipeline_per_question": 1.5714285714285714e-07,
+      "avg_grading_per_question": 0.0,
+      "total_pipeline": 1.1e-06,
+      "total_grading": 0.0
+    },
+    "similarity_threshold": 0.4,
+    "config": {
+      "answer_model": "claude-haiku-5-5",
+      "answer_effort": "low",
+      "grader_model": "claude-sonnet-5-5",
+      "grader_effort": "medium",
+      "embedding_model": "voyage-4-lite",
+      "top_k": 5,
+      "max_context_rules": 8
+    }
+  },
+  "questions": [
+    {
+      "id": "C01",
+      "question": "Do we offer mail forwarding to another country?",
+      "category": "not_covered",
+      "expected_behaviour": "not_covered",
+      "expected_rule_ids": [],
+      "must_contain": [],
+      "must_not_contain": [],
+      "error": "APIConnectionError: Error communicating with VoyageAI: HTTPSConnectionPool(host='api.voyageai.com', port=443): Max retries exceeded with url: /v1/embeddings (Caused by NameResolutionError(\"HTTPSConnection(host='api.voyageai.com', port=443): Failed to resolve 'api.voyageai.com' ([Errno 8] nodename nor servname provided, or not known)\"))",
+      "errors": [
+        "APIConnectionError: Error communicating with VoyageAI: HTTPSConnectionPool(host='api.voyageai.com', port=443): Max retries exceeded with url: /v1/embeddings (Caused by NameResolutionError(\"HTTPSConnection(host='api.voyageai.com', port=443): Failed to resolve 'api.voyageai.com' ([Errno 8] nodename nor servname provided, or not known)\"))",
+        "APIConnectionError: Error communicating with VoyageAI: HTTPSConnectionPool(host='api.voyageai.com', port=443): Max retries exceeded with url: /v1/embeddings (Caused by NameResolutionError(\"HTTPSConnection(host='api.voyageai.com', port=443): Failed to resolve 'api.voyageai.com' ([Errno 8] nodename nor servname provided, or not known)\"))",
+        "APIConnectionError: Error communicating with VoyageAI: HTTPSConnectionPool(host='api.voyageai.com', port=443): Max retries exceeded with url: /v1/embeddings (Caused by NameResolutionError(\"HTTPSConnection(host='api.voyageai.com', port=443): Failed to resolve 'api.voyageai.com' ([Errno 8] nodename nor servname provided, or not known)\"))"
+      ],
+      "passed": false,
+      "fail_reasons": [
+        "pipeline error: APIConnectionError: Error communicating with VoyageAI: HTTPSConnectionPool(host='api.voyageai.com', port=443): Max retries exceeded with url: /v1/embeddings (Caused by NameResolutionError(\"HTTPSConnection(host='api.voyageai.com', port=443): Failed to resolve 'api.voyageai.com' ([Errno 8] nodename nor servname provided, or not known)\"))"
+      ]
+    },
+    {
+      "id": "C02",
+      "question": "When is the company holiday party?",
+      "category": "not_covered",
+      "expected_behaviour": "not_covered",
+      "expected_rule_ids": [],
+      "must_contain": [],
+      "must_not_contain": [],
+      "errors_retried": [
+        "APIConnectionError: Error communicating with VoyageAI: HTTPSConnectionPool(host='api.voyageai.com', port=443): Max retries exceeded with url: /v1/embeddings (Caused by NameResolutionError(\"HTTPSConnection(host='api.voyageai.com', port=443): Failed to resolve 'api.voyageai.com' ([Errno 8] nodename nor servname provided, or not known)\"))"
+      ],
+      "behaviour": "not_covered",
+      "answer": "The handbook doesn't cover that. If it's something you need to act on, don't agree to or promise anything yet: escalate it to the Centre Manager [CO-5.2] [AP-1.4].",
+      "cited_ids": [
+        "CO-5.2",
+        "AP-1.4"
+      ],
+      "mentioned_ids": [
+        "CO-5.2",
+        "AP-1.4"
+      ],
+      "context_ids": [],
+      "retrieved_ids": [
+        "CO-1.4",
+        "MR-1.5",
+        "CO-1.3",
+        "CO-1.1",
+        "AP-1.2"
+      ],
+      "retrieved": [
+        {
+          "rule_id": "CO-1.4",
+          "similarity": 0.399609988951094
+        },
+        {
+          "rule_id": "MR-1.5",
+          "similarity": 0.381370574235919
+        },
+        {
+          "rule_id": "CO-1.3",
+          "similarity": 0.35428162540684
+        },
+        {
+          "rule_id": "CO-1.1",
+          "similarity": 0.285846795338782
+        },
+        {
+          "rule_id": "AP-1.2",
+          "similarity": 0.267104516491967
+        }
+      ],
+      "best_similarity": 0.399609988951094,
+      "search_query": "When is the company holiday party?",
+      "latency": {
+        "rewrite_s": 0.00011948298197239637,
+        "search_s": 2.7897564999293536,
+        "answer_s": null,
+        "total_s": 2.812713455990888
+      },
+      "tokens": {
+        "embedding": 7,
+        "answer": null
+      },
+      "answer_model": null,
+      "cost_usd": {
+        "embedding": 1.4e-07,
+        "answer": 0.0,
+        "pipeline": 1.4e-07
+      },
+      "checks": {
+        "behaviour": true,
+        "citations": null,
+        "facts": null
+      },
+      "passed": true,
+      "fail_reasons": []
+    },
+    {
+      "id": "C03",
+      "question": "Can clients park bikes inside the centre?",
+      "category": "not_covered",
+      "expected_behaviour": "not_covered",
+      "expected_rule_ids": [],
+      "must_contain": [],
+      "must_not_contain": [],
+      "errors_retried": [],
+      "behaviour": "not_covered",
+      "answer": "The handbook doesn't cover that. If it's something you need to act on, don't agree to or promise anything yet: escalate it to the Centre Manager [CO-5.2] [AP-1.4].",
+      "cited_ids": [
+        "CO-5.2",
+        "AP-1.4"
+      ],
+      "mentioned_ids": [
+        "CO-5.2",
+        "AP-1.4"
+      ],
+      "context_ids": [],
+      "retrieved_ids": [
+        "RN-1.4",
+        "AP-1.2",
+        "CO-1.3",
+        "FA-1.1",
+        "CO-2.3"
+      ],
+      "retrieved": [
+        {
+          "rule_id": "RN-1.4",
+          "similarity": 0.335608174335714
+        },
+        {
+          "rule_id": "AP-1.2",
+          "similarity": 0.312699208042005
+        },
+        {
+          "rule_id": "CO-1.3",
+          "similarity": 0.343355486192973
+        },
+        {
+          "rule_id": "FA-1.1",
+          "similarity": 0.299455946781168
+        },
+        {
+          "rule_id": "CO-2.3",
+          "similarity": 0.326340218593473
+        }
+      ],
+      "best_similarity": 0.343355486192973,
+      "search_query": "Can clients park bikes inside the centre?",
+      "latency": {
+        "rewrite_s": 1.915963366627693e-06,
+        "search_s": 1.1136949820211157,
+        "answer_s": null,
+        "total_s": 1.1154455459909514
+      },
+      "tokens": {
+        "embedding": 8,
+        "answer": null
+      },
+      "answer_model": null,
+      "cost_usd": {
+        "embedding": 1.6e-07,
+        "answer": 0.0,
+        "pipeline": 1.6e-07
+      },
+      "checks": {
+        "behaviour": true,
+        "citations": null,
+        "facts": null
+      },
+      "passed": true,
+      "fail_reasons": []
+    },
+    {
+      "id": "C04",
+      "question": "Is there a prayer room?",
+      "category": "not_covered",
+      "expected_behaviour": "not_covered",
+      "expected_rule_ids": [],
+      "must_contain": [],
+      "must_not_contain": [],
+      "errors_retried": [],
+      "behaviour": "not_covered",
+      "answer": "The handbook doesn't cover that. If it's something you need to act on, don't agree to or promise anything yet: escalate it to the Centre Manager [CO-5.2] [AP-1.4].",
+      "cited_ids": [
+        "CO-5.2",
+        "AP-1.4"
+      ],
+      "mentioned_ids": [
+        "CO-5.2",
+        "AP-1.4"
+      ],
+      "context_ids": [],
+      "retrieved_ids": [
+        "MR-1.2",
+        "CO-3.5",
+        "MR-1.1",
+        "CO-3.1",
+        "CO-1.1"
+      ],
+      "retrieved": [
+        {
+          "rule_id": "MR-1.2",
+          "similarity": 0.315530825586965
+        },
+        {
+          "rule_id": "CO-3.5",
+          "similarity": 0.318285069670075
+        },
+        {
+          "rule_id": "MR-1.1",
+          "similarity": 0.27913798565495
+        },
+        {
+          "rule_id": "CO-3.1",
+          "similarity": 0.273130056484933
+        },
+        {
+          "rule_id": "CO-1.1",
+          "similarity": 0.298876053295846
+        }
+      ],
+      "best_similarity": 0.318285069670075,
+      "search_query": "Is there a prayer room?",
+      "latency": {
+        "rewrite_s": 3.3939722925424576e-06,
+        "search_s": 1.2683311570435762,
+        "answer_s": null,
+        "total_s": 1.2760096660349518
+      },
+      "tokens": {
+        "embedding": 6,
+        "answer": null
+      },
+      "answer_model": null,
+      "cost_usd": {
+        "embedding": 1.2e-07,
+        "answer": 0.0,
+        "pipeline": 1.2e-07
+      },
+      "checks": {
+        "behaviour": true,
+        "citations": null,
+        "facts": null
+      },
+      "passed": true,
+      "fail_reasons": []
+    },
+    {
+      "id": "C05",
+      "question": "Can a client get a refund on a café order?",
+      "category": "not_covered",
+      "expected_behaviour": "not_covered",
+      "expected_rule_ids": [],
+      "must_contain": [],
+      "must_not_contain": [],
+      "errors_retried": [],
+      "behaviour": "not_covered",
+      "answer": "The handbook doesn't cover that. If it's something you need to act on, don't agree to or promise anything yet: escalate it to the Centre Manager [CO-5.2] [AP-1.4].",
+      "cited_ids": [
+        "CO-5.2",
+        "AP-1.4"
+      ],
+      "mentioned_ids": [
+        "CO-5.2",
+        "AP-1.4"
+      ],
+      "context_ids": [],
+      "retrieved_ids": [
+        "RN-1.4",
+        "MR-1.6",
+        "CO-5.1",
+        "MR-1.3",
+        "ON-1.5"
+      ],
+      "retrieved": [
+        {
+          "rule_id": "RN-1.4",
+          "similarity": 0.257528685706438
+        },
+        {
+          "rule_id": "MR-1.6",
+          "similarity": 0.314453560975407
+        },
+        {
+          "rule_id": "CO-5.1",
+          "similarity": 0.229883073561375
+        },
+        {
+          "rule_id": "MR-1.3",
+          "similarity": 0.377351522445681
+        },
+        {
+          "rule_id": "ON-1.5",
+          "similarity": 0.111703910726078
+        }
+      ],
+      "best_similarity": 0.377351522445681,
+      "search_query": "Can a client get a refund on a café order?",
+      "latency": {
+        "rewrite_s": 4.674075171351433e-06,
+        "search_s": 28.913436404895037,
+        "answer_s": null,
+        "total_s": 28.917329265968874
+      },
+      "tokens": {
+        "embedding": 11,
+        "answer": null
+      },
+      "answer_model": null,
+      "cost_usd": {
+        "embedding": 2.2e-07,
+        "answer": 0.0,
+        "pipeline": 2.2e-07
+      },
+      "checks": {
+        "behaviour": true,
+        "citations": null,
+        "facts": null
+      },
+      "passed": true,
+      "fail_reasons": []
+    },
+    {
+      "id": "C06",
+      "question": "Can I take my lunch break at 3pm?",
+      "category": "not_covered",
+      "expected_behaviour": "not_covered",
+      "expected_rule_ids": [],
+      "must_contain": [],
+      "must_not_contain": [],
+      "errors_retried": [],
+      "behaviour": "not_covered",
+      "answer": "The handbook doesn't cover that. If it's something you need to act on, don't agree to or promise anything yet: escalate it to the Centre Manager [CO-5.2] [AP-1.4].",
+      "cited_ids": [
+        "CO-5.2",
+        "AP-1.4"
+      ],
+      "mentioned_ids": [
+        "CO-5.2",
+        "AP-1.4"
+      ],
+      "context_ids": [],
+      "retrieved_ids": [
+        "MR-1.3",
+        "TE-1.2",
+        "FD-1.1",
+        "FA-1.4",
+        "TE-1.1"
+      ],
+      "retrieved": [
+        {
+          "rule_id": "MR-1.3",
+          "similarity": 0.348932483855934
+        },
+        {
+          "rule_id": "TE-1.2",
+          "similarity": 0.251396462238046
+        },
+        {
+          "rule_id": "FD-1.1",
+          "similarity": 0.228879375987016
+        },
+        {
+          "rule_id": "FA-1.4",
+          "similarity": 0.346414008950353
+        },
+        {
+          "rule_id": "TE-1.1",
+          "similarity": 0.162142520419209
+        }
+      ],
+      "best_similarity": 0.348932483855934,
+      "search_query": "Can I take my lunch break at 3pm?",
+      "latency": {
+        "rewrite_s": 1.7080456018447876e-06,
+        "search_s": 0.7985822879709303,
+        "answer_s": null,
+        "total_s": 0.7993011350044981
+      },
+      "tokens": {
+        "embedding": 11,
+        "answer": null
+      },
+      "answer_model": null,
+      "cost_usd": {
+        "embedding": 2.2e-07,
+        "answer": 0.0,
+        "pipeline": 2.2e-07
+      },
+      "checks": {
+        "behaviour": true,
+        "citations": null,
+        "facts": null
+      },
+      "passed": true,
+      "fail_reasons": []
+    },
+    {
+      "id": "C07",
+      "question": "Do we sell gift vouchers?",
+      "category": "not_covered",
+      "expected_behaviour": "not_covered",
+      "expected_rule_ids": [],
+      "must_contain": [],
+      "must_not_contain": [],
+      "errors_retried": [],
+      "behaviour": "not_covered",
+      "answer": "The handbook doesn't cover that. If it's something you need to act on, don't agree to or promise anything yet: escalate it to the Centre Manager [CO-5.2] [AP-1.4].",
+      "cited_ids": [
+        "CO-5.2",
+        "AP-1.4"
+      ],
+      "mentioned_ids": [
+        "CO-5.2",
+        "AP-1.4"
+      ],
+      "context_ids": [],
+      "retrieved_ids": [
+        "SL-1.3",
+        "SL-1.2",
+        "FD-1.1",
+        "RN-1.5",
+        "CO-5.2"
+      ],
+      "retrieved": [
+        {
+          "rule_id": "SL-1.3",
+          "similarity": 0.295091050570675
+        },
+        {
+          "rule_id": "SL-1.2",
+          "similarity": 0.276514248640199
+        },
+        {
+          "rule_id": "FD-1.1",
+          "similarity": 0.269462108612062
+        },
+        {
+          "rule_id": "RN-1.5",
+          "similarity": 0.268981838433317
+        },
+        {
+          "rule_id": "CO-5.2",
+          "similarity": 0.257778257131578
+        }
+      ],
+      "best_similarity": 0.295091050570675,
+      "search_query": "Do we sell gift vouchers?",
+      "latency": {
+        "rewrite_s": 6.063026376068592e-06,
+        "search_s": 0.7848509269533679,
+        "answer_s": null,
+        "total_s": 0.7857987729366869
+      },
+      "tokens": {
+        "embedding": 6,
+        "answer": null
+      },
+      "answer_model": null,
+      "cost_usd": {
+        "embedding": 1.2e-07,
+        "answer": 0.0,
+        "pipeline": 1.2e-07
+      },
+      "checks": {
+        "behaviour": true,
+        "citations": null,
+        "facts": null
+      },
+      "passed": true,
+      "fail_reasons": []
+    },
+    {
+      "id": "C08",
+      "question": "Who owns Harbour Point Tower?",
+      "category": "not_covered",
+      "expected_behaviour": "not_covered",
+      "expected_rule_ids": [],
+      "must_contain": [],
+      "must_not_contain": [],
+      "errors_retried": [],
+      "behaviour": "not_covered",
+      "answer": "The handbook doesn't cover that. If it's something you need to act on, don't agree to or promise anything yet: escalate it to the Centre Manager [CO-5.2] [AP-1.4].",
+      "cited_ids": [
+        "CO-5.2",
+        "AP-1.4"
+      ],
+      "mentioned_ids": [
+        "CO-5.2",
+        "AP-1.4"
+      ],
+      "context_ids": [],
+      "retrieved_ids": [
+        "CO-2.3",
+        "CO-1.1",
+        "CO-5.1",
+        "FA-1.5",
+        "RN-1.3"
+      ],
+      "retrieved": [
+        {
+          "rule_id": "CO-2.3",
+          "similarity": 0.389498078197126
+        },
+        {
+          "rule_id": "CO-1.1",
+          "similarity": 0.323096644416959
+        },
+        {
+          "rule_id": "CO-5.1",
+          "similarity": 0.215835786337727
+        },
+        {
+          "rule_id": "FA-1.5",
+          "similarity": 0.177907189068413
+        },
+        {
+          "rule_id": "RN-1.3",
+          "similarity": 0.214324812800456
+        }
+      ],
+      "best_similarity": 0.389498078197126,
+      "search_query": "Who owns Harbour Point Tower?",
+      "latency": {
+        "rewrite_s": 5.863024853169918e-06,
+        "search_s": 27.092451360891573,
+        "answer_s": null,
+        "total_s": 27.093644377891906
+      },
+      "tokens": {
+        "embedding": 6,
+        "answer": null
+      },
+      "answer_model": null,
+      "cost_usd": {
+        "embedding": 1.2e-07,
+        "answer": 0.0,
+        "pipeline": 1.2e-07
+      },
+      "checks": {
+        "behaviour": true,
+        "citations": null,
+        "facts": null
+      },
+      "passed": true,
+      "fail_reasons": []
+    }
+  ]
+}

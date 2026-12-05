@@ -49,4 +49,20 @@ is structured output. "route" = the rule has an Approval role or the handbook sa
 escalate; "not_covered" comes from the cut-off, no model call. Follow-ups: last 3 turns
 are kept and a follow-up is rewritten into a standalone question with Haiku (skipped on
 a chat's first question; falls back to the original after 1.5s or on error).
-Next: Phase 5 — the eval script.
+Phase 5 done — eval script `eval/run_eval.py` (`uv run python eval/run_eval.py dev` or
+`calibration`; the test set needs `--final` and is only run by the owner). Runs each
+question through the live pipeline as a first question, wrapping the clients from outside
+to time stages and record retrieved rules/tokens (answer.py unchanged). Pass = behaviour
+matches + expected IDs cited/none invented + must_contain/must_not_contain judged by
+Sonnet 5.5 (`GRADER_MODEL`). Paces questions 21s apart for Voyage's 3 RPM; retries a
+question twice after network errors. Results in `results/<date>_<time>_<set>.json` +
+`_summary.md`.
+Baseline (2026-12-05, cut-off 0.4, nothing tuned): dev 11/15 (73%), calibration 7/8;
+1 question per set hit a network error (D15, C01; both refused correctly in an earlier
+run). Real failures: D10 labelled "route" (expected answer), D12 labelled "answer" though
+it escalates, D13 (dog) passed the cut-off at 0.449 and the model said "not covered" but
+labelled it "answer". Similarities: covered questions 0.428–0.620; not-covered ≤ 0.400
+except D13 (0.449) — no raw cut-off separates them cleanly. Retrieval hit 11/12 (D12
+missed AP-1.4). Pipeline ≈ $0.0004/question, grading ≈ $0.003. Latency numbers are
+inflated by Voyage rate-limit waits and a flaky network during the run.
+Next: Phase 6 — tune behaviour labels and the cut-off on dev/calibration only.

@@ -116,3 +116,31 @@ HISTORY_TURNS = 3
 REWRITE_MODEL = "claude-haiku-5-5"
 REWRITE_MAX_TOKENS = 200
 REWRITE_TIMEOUT_SECONDS = 1.5
+
+# --- Evaluation (eval/run_eval.py) ------------------------------------------
+# Model that grades whether an answer contains the must_contain facts and
+# avoids the must_not_contain ones. A stronger model than the one answering.
+GRADER_MODEL = "claude-sonnet-5-5"
+GRADER_EFFORT = "medium"
+GRADER_MAX_TOKENS = 4000
+
+# Prices in US dollars per million tokens, used to report cost per question.
+# Anthropic first-party rates; Voyage's published rate for voyage-4-lite.
+PRICES_PER_MTOK = {
+    "claude-haiku-5-5": {"input": 0.10, "output": 0.50},
+    "claude-sonnet-5-5": {"input": 2.00, "output": 10.00},
+    "claude-sonnet-5": {"input": 2.00, "output": 10.00},  # grader refusal fallback
+    "voyage-4-lite": {"input": 0.02, "output": 0.0},
+}
+
+# The Voyage account allows 3 requests per minute without a payment method.
+# Each eval question makes one embedding request, so questions are spaced at
+# least this many seconds apart (start to start). clients.embed still waits
+# and retries if a rate limit is hit anyway.
+EVAL_MIN_SECONDS_PER_QUESTION = 21
+
+# If a question fails with an error (e.g. a dropped network connection), the
+# eval waits and runs it again from the start, up to this many extra times.
+# A question that still errors is reported as an error, not a quality failure.
+EVAL_ERROR_RETRIES = 2
+EVAL_ERROR_WAIT_SECONDS = 30
