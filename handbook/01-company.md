@@ -1,5 +1,5 @@
 ## CO-1.1 About Northgate Workspace
-**Rule:** Northgate Workspace is a business centre in ADGM, Al Maryah Island, Abu Dhabi, on levels 18 and 19 of Harbour Point Tower. It has 100 private offices, 90 desks (60 on level 18, 30 on level 19), 5 meeting rooms, an event space for up to 70 guests, and a café on each floor. Clients are companies licensed in ADGM or in the process of licensing, plus individual members.
+**Rule:** Northgate Workspace is a business centre in ADGM, Al Maryah Island, Abu Dhabi, on levels 18 and 19 of Harbour Point Tower. It has 100 private offices, 90 desks (60 on level 18, 30 on level 19), 5 meeting rooms, an event space for up to 70 guests, and a café on each of the two floors. Clients are companies licensed in ADGM or in the process of licensing, plus individual members.
 **Applies when:** Someone asks what Northgate is, where it is, or how big it is.
 **Exceptions:** None
 **Approval:** None
