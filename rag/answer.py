@@ -1,22 +1,61 @@
 """Answer a staff member's question from the handbook.
 
+0. If this is a follow-up in a chat, rewrite it into a standalone question with
+   Claude Haiku (skipped on a chat's first question; if the rewrite fails or
+   takes longer than REWRITE_TIMEOUT_SECONDS, the original question is used).
 1. Embed the question and run hybrid search (vector + keyword, merged with
    Reciprocal Rank Fusion) to fetch the TOP_K best handbook rules.
 2. If the question names real rule IDs (e.g. "What does BI-3.2 say?"), put
    those rules first and treat the question as covered. Otherwise, if even
    the best RAW vector similarity among the matches is below
-   SIMILARITY_THRESHOLD, say the handbook doesn't cover it (no model call).
+   SIMILARITY_THRESHOLD, return behaviour "not_covered" (no model call).
    The fused score is only used for ordering, never for this cut-off.
 3. Otherwise add the rules named in those rules' "Related:" lines, remove
    duplicates, and keep at most MAX_CONTEXT_RULES.
 4. Ask Claude Haiku to advise the staff member using only those rules, citing
-   every rule ID it uses, and escalating to the Centre Manager when the
-   handbook doesn't cover the next step.
+   every rule ID it uses. Its reply is structured: a behaviour ("answer" or
+   "route") plus the answer text.
+
+The result is an AnswerResult with three main fields: behaviour ("answer",
+"route" or "not_covered"), answer (the text) and cited_ids.
 """
 
+import concurrent.futures
 import re
+from dataclasses import dataclass, field
+from typing import Literal
+
+from pydantic import BaseModel, Field
 
 from rag import clients, config
+
+Behaviour = Literal["answer", "route", "not_covered"]
+
+
+@dataclass
+class AnswerResult:
+    """What the assistant returns for one question."""
+
+    behaviour: Behaviour  # "answer", "route" or "not_covered"
+    answer: str  # the text shown to the staff member
+    cited_ids: list[str]  # rule IDs the answer cites, in order
+    # Extra detail for the app and the eval script.
+    sources: list[dict] = field(default_factory=list)  # [{rule_id, title}]
+    context_ids: list[str] = field(default_factory=list)  # rules given to the model
+    similarity: float | None = None  # best raw vector similarity
+    search_query: str = ""  # the question actually searched (after any rewrite)
+
+
+class ModelReply(BaseModel):
+    """The structured reply the answer model must return."""
+
+    behaviour: Literal["answer", "route"] = Field(
+        description=(
+            '"route" if the staff member must pass this to someone with '
+            'authority (an approval role or an escalation), otherwise "answer".'
+        )
+    )
+    answer: str = Field(description="The advice for the staff member, with rule IDs cited.")
 
 ESCALATION = " / ".join(config.ESCALATION_RULE_IDS)
 
@@ -43,6 +82,26 @@ supports, e.g. [RN-1.5]. Cite only rule IDs that appear in the provided rules or
 {ESCALATION}.
 - Be short and practical: lead with the answer, then the steps. Plain text or a \
 short list; no headings.
+
+Choosing the behaviour:
+- "route" when the staff member asks whether they can or should do something and \
+the rule that governs it names an approval role (its **Approval:** line is not \
+"None"), e.g. waiving a fee or giving a discount. Tell them they can't decide it \
+themselves, who decides, and what to tell the client meanwhile.
+- "route" also when the handbook says to escalate the situation, or when the rules \
+don't cover the question or the next step (escalate to the Centre Manager, \
+{ESCALATION}).
+- "answer" for everything else: facts, prices, hours, and steps the staff member \
+can carry out themselves.
+"""
+
+REWRITE_PROMPT = """\
+You rewrite a staff member's latest message in a chat about the Northgate Workspace \
+staff handbook into ONE standalone question that can be understood without the chat. \
+Use the earlier turns only to fill in what the latest message leaves out (e.g. \
+"and the deposit?" after a question about late fees becomes "What is the security \
+deposit?"). If the latest message already stands on its own, return it unchanged. \
+Do not answer it. Reply with the question only.\
 """
 
 NOT_COVERED_ANSWER = (
@@ -124,16 +183,67 @@ def cited_ids(answer: str, allowed: set[str]) -> list[str]:
     return seen
 
 
-def answer_question(question: str) -> dict:
-    """Return a dict describing the answer.
+# One background thread for rewrites, so a slow rewrite can be abandoned after
+# REWRITE_TIMEOUT_SECONDS without blocking the answer.
+_rewrite_pool = concurrent.futures.ThreadPoolExecutor(max_workers=2)
 
-    Keys:
-      answer      – the text shown to the staff member
-      cited_ids   – rule IDs the answer cites, in order
-      sources     – [{rule_id, title}] for each cited rule that was retrieved
-      context_ids – every rule ID passed to the model
-      similarity  – the best match's similarity score (None if no match)
+
+def _call_rewrite(question: str, history: list[dict]) -> str:
+    transcript = "\n\n".join(
+        f"Staff member: {turn['question']}\nAssistant: {turn['answer']}"
+        for turn in history
+    )
+    message = (
+        clients.anthropic_client()
+        .with_options(timeout=config.REWRITE_TIMEOUT_SECONDS, max_retries=0)
+        .messages.create(
+            model=config.REWRITE_MODEL,
+            max_tokens=config.REWRITE_MAX_TOKENS,
+            # A short, mechanical task: no thinking, for speed.
+            thinking={"type": "disabled"},
+            output_config={"effort": "low"},
+            system=REWRITE_PROMPT,
+            messages=[
+                {
+                    "role": "user",
+                    "content": (
+                        f"<earlier_turns>\n{transcript}\n</earlier_turns>\n\n"
+                        f"Latest message: {question}"
+                    ),
+                }
+            ],
+        )
+    )
+    text = "".join(b.text for b in message.content if b.type == "text").strip()
+    if not text:
+        raise ValueError("empty rewrite")
+    return text
+
+
+def standalone_question(question: str, history: list[dict] | None) -> str:
+    """Turn a follow-up into a standalone question, using the last few turns.
+
+    history is a list of {"question", "answer"} dicts, oldest first. With no
+    history (the first question of a chat) the question is returned as is. If
+    the rewrite fails or takes too long, the original question is returned.
     """
+    turns = (history or [])[-config.HISTORY_TURNS :]
+    if not turns:
+        return question
+    future = _rewrite_pool.submit(_call_rewrite, question, turns)
+    try:
+        return future.result(timeout=config.REWRITE_TIMEOUT_SECONDS)
+    except Exception:  # timeout or any API/parse error: fall back
+        return question
+
+
+def answer_question(question: str, history: list[dict] | None = None) -> AnswerResult:
+    """Answer a question, optionally as a follow-up in a chat.
+
+    history: earlier turns of this chat as {"question", "answer"} dicts, oldest
+    first. Only the last HISTORY_TURNS are used.
+    """
+    question = standalone_question(question, history)
     query_embedding = clients.embed([question], input_type="query")[0]
 
     matches = (
@@ -167,13 +277,13 @@ def answer_question(question: str) -> dict:
 
     # The "not covered" cut-off uses raw vector similarity, not the fused score.
     if not named and (best is None or best < config.SIMILARITY_THRESHOLD):
-        return {
-            "answer": NOT_COVERED_ANSWER,
-            "cited_ids": list(config.ESCALATION_RULE_IDS),
-            "sources": [],
-            "context_ids": [],
-            "similarity": best,
-        }
+        return AnswerResult(
+            behaviour="not_covered",
+            answer=NOT_COVERED_ANSWER,
+            cited_ids=list(config.ESCALATION_RULE_IDS),
+            similarity=best,
+            search_query=question,
+        )
 
     rules = gather_rules(matches)
     context = "\n\n".join(rule["content"] for rule in rules)
@@ -182,34 +292,50 @@ def answer_question(question: str) -> dict:
         f"Staff member's question: {question}"
     )
 
-    message = clients.anthropic_client().messages.create(
+    message = clients.anthropic_client().messages.parse(
         model=config.ANSWER_MODEL,
         max_tokens=config.MAX_ANSWER_TOKENS,
         output_config={"effort": config.ANSWER_EFFORT},
         system=SYSTEM_PROMPT,
         messages=[{"role": "user", "content": user_content}],
+        output_format=ModelReply,
     )
-    # The response may start with a thinking block, so keep only text blocks.
-    answer = "".join(block.text for block in message.content if block.type == "text")
+    reply = message.parsed_output
+    if reply is None:
+        # Shouldn't happen with structured outputs; if it does, show the raw
+        # text and treat it as a plain answer.
+        text = "".join(b.text for b in message.content if b.type == "text")
+        reply = ModelReply(behaviour="answer", answer=text)
 
     titles = {rule["rule_id"]: rule["title"] for rule in rules}
-    cited = cited_ids(answer, set(titles) | set(config.ESCALATION_RULE_IDS))
-    return {
-        "answer": answer,
-        "cited_ids": cited,
-        "sources": [{"rule_id": i, "title": titles[i]} for i in cited if i in titles],
-        "context_ids": list(titles),
-        "similarity": best,
-    }
+    cited = cited_ids(reply.answer, set(titles) | set(config.ESCALATION_RULE_IDS))
+    return AnswerResult(
+        behaviour=reply.behaviour,
+        answer=reply.answer,
+        cited_ids=cited,
+        sources=[{"rule_id": i, "title": titles[i]} for i in cited if i in titles],
+        context_ids=list(titles),
+        similarity=best,
+        search_query=question,
+    )
 
 
 if __name__ == "__main__":
     import sys
 
-    q = " ".join(sys.argv[1:]) or "When is reception open?"
-    result = answer_question(q)
-    print(result["answer"])
-    print(f"\n[cited: {', '.join(result['cited_ids']) or 'none'}]")
-    print(f"[context: {', '.join(result['context_ids']) or 'none'}]")
-    if result["similarity"] is not None:
-        print(f"[best match similarity: {result['similarity']:.3f}]")
+    # Each argument is one question; later ones are asked as follow-ups.
+    questions = sys.argv[1:] or ["When is reception open?"]
+    history: list[dict] = []
+    for q in questions:
+        result = answer_question(q, history)
+        print(f"=== {q}")
+        if result.search_query != q:
+            print(f"[searched as: {result.search_query}]")
+        print(result.answer)
+        print(f"\n[behaviour: {result.behaviour}]")
+        print(f"[cited: {', '.join(result.cited_ids) or 'none'}]")
+        print(f"[context: {', '.join(result.context_ids) or 'none'}]")
+        if result.similarity is not None:
+            print(f"[best match similarity: {result.similarity:.3f}]")
+        print()
+        history.append({"question": q, "answer": result.answer})

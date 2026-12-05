@@ -105,3 +105,14 @@ MAX_ANSWER_TOKENS = 1024
 # lever that replaces it. "low" keeps answers fast, cheap and terse, which
 # suits short answers grounded in a single handbook rule.
 ANSWER_EFFORT = "low"
+
+# --- Follow-up questions ---------------------------------------------------
+# How many earlier question/answer turns of a chat are kept and used to turn a
+# follow-up ("and what about the deposit?") into a standalone question.
+HISTORY_TURNS = 3
+
+# Model and limits for that rewrite. If the rewrite fails or takes longer than
+# REWRITE_TIMEOUT_SECONDS, the original question is searched instead.
+REWRITE_MODEL = "claude-haiku-5-5"
+REWRITE_MAX_TOKENS = 200
+REWRITE_TIMEOUT_SECONDS = 1.5

@@ -43,4 +43,10 @@ Phase 3 done — eval questions written and frozen: `eval/dev_set.csv` (15),
 Phase 4 part A done — hybrid search (`sql/002_hybrid_search.sql`): vector + keyword
 results merged with Reciprocal Rank Fusion; the "not covered" cut-off still uses raw
 vector similarity, except a question naming a real rule ID is always covered.
+Phase 4 done — part B: `answer_question()` returns an `AnswerResult` with behaviour
+("answer" / "route" / "not_covered"), answer text and cited rule IDs; the model's reply
+is structured output. "route" = the rule has an Approval role or the handbook says to
+escalate; "not_covered" comes from the cut-off, no model call. Follow-ups: last 3 turns
+are kept and a follow-up is rewritten into a standalone question with Haiku (skipped on
+a chat's first question; falls back to the original after 1.5s or on error).
 Next: Phase 5 — the eval script.
