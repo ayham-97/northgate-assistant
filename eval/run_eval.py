@@ -77,10 +77,10 @@ _real_supabase = clients.supabase
 _real_anthropic = clients.anthropic_client
 
 
-def _timed_standalone(question, history):
+def _timed_standalone(question, history, **kwargs):
     start = time.perf_counter()
     try:
-        return _real_standalone(question, history)
+        return _real_standalone(question, history, **kwargs)
     finally:
         _trace["rewrite_s"] += time.perf_counter() - start
 

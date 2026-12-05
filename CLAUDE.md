@@ -106,3 +106,27 @@ Phase 7 session 1 done — public-demo protections (all numbers in `rag/config.p
   visitor gets the fixed `OFF_TOPIC_ANSWER`, labelled not_covered. The cut-off message
   (`NOT_COVERED_ANSWER`) was reworded to fit unrelated questions too.
 - Visitor notice at the top of the page; three clickable example questions on an empty chat.
+Phase 7 session 2 done — logging, feedback and the Gaps page:
+- `app.py` is now only the entry point with two pages (`st.navigation`): Chat
+  (`views/chat.py`, the former app.py) and Gaps (`views/gaps.py`, URL `/gaps`). Railway's
+  start command is unchanged.
+- `question_log` extended by `sql/004_question_log_details.sql` (pasted into Supabase
+  2026-12-05): rewritten_query (null if not rewritten), retrieved (jsonb rule_id + raw
+  similarity from hybrid search), answer, rewrite_ms / search_ms / answer_ms, input/output
+  tokens (Claude rewrite + answer), cost_usd (Claude only; Voyage < $0.000001), model
+  (null when the cut-off skipped the model), feedback ('up'/'down'), feedback_comment
+  (≤ 300 chars), feedback_at. No IPs or names. `answer_question()` now fills these in on
+  `AnswerResult` itself; `rag/question_log.py` writes them (record_answer / record_failure
+  / save_feedback / save_comment, never raise) and reads the Gaps list.
+  `limits.record_outcome` was replaced by `question_log.record_failure`.
+- Thumbs up / down (`st.feedback`) under every answer save to that question's row; after a
+  thumbs down an optional "What was wrong? Optional" box (300 chars) can be submitted.
+- Gaps page: password from `GAPS_PASSWORD` (constant-time compare, 2s delay after a wrong
+  one, locked if unset); lists not_covered + thumbs-down rows newest first (max 500) with
+  date, reason, question, answer, cited rules, comment; CSV export. Settings in
+  `rag/config.py` (FEEDBACK_COMMENT_MAX_CHARS, GAPS_MAX_ROWS, GAPS_WRONG_PASSWORD_DELAY_SECONDS).
+- The eval script still never writes to question_log (it calls `answer_question()`, which
+  doesn't log; only `views/chat.py` does). Its rewrite wrapper now passes extra kwargs on.
+- Tested locally 2026-12-05: covered + not-covered question logged with all fields; thumbs
+  down + comment saved; both appear on the Gaps page with the comment; a wrong password
+  shows only "Wrong password." (question_log ids 2 and 3 are these test rows).

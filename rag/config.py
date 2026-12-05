@@ -20,6 +20,9 @@ ANTHROPIC_KEY_ENV = "NORTHGATE_ANTHROPIC_KEY"
 VOYAGE_KEY_ENV = "VOYAGE_API_KEY"
 SUPABASE_URL_ENV = "SUPABASE_URL"
 SUPABASE_SERVICE_KEY_ENV = "SUPABASE_SERVICE_KEY"
+# Password for the Gaps page (the handbook owner's to-do list). If it isn't
+# set, the Gaps page stays locked for everyone.
+GAPS_PASSWORD_ENV = "GAPS_PASSWORD"
 
 
 def get_secret(name: str) -> str:
@@ -117,6 +120,21 @@ GLOBAL_DAILY_LIMIT = 150
 # Longer questions are rejected before anything else runs.
 MAX_QUESTION_CHARS = 500
 
+# --- Question log, feedback and the Gaps page --------------------------------
+# Each answered question's row in question_log (sql/004_question_log_details.sql)
+# also gets the rewritten query, retrieved rules with similarity, answer text,
+# latency per stage, tokens, cost and model; visitors can add a thumbs up/down.
+# The optional comment after a thumbs down is cut off at this many characters
+# (the database refuses longer ones too).
+FEEDBACK_COMMENT_MAX_CHARS = 300
+
+# The Gaps page lists at most this many rows (newest first); the CSV export
+# contains the same rows.
+GAPS_MAX_ROWS = 500
+
+# Seconds the Gaps page waits after a wrong password, to slow down guessing.
+GAPS_WRONG_PASSWORD_DELAY_SECONDS = 2
+
 # --- Chunking --------------------------------------------------------------
 # Target size of each handbook chunk, in characters, and the overlap between
 # consecutive chunks.
@@ -156,7 +174,9 @@ GRADER_MAX_TOKENS = 4000
 # API_TIMEOUT_SECONDS: a medium-effort Sonnet reply can take longer than 20s.
 GRADER_TIMEOUT_SECONDS = 120
 
-# Prices in US dollars per million tokens, used to report cost per question.
+# Prices in US dollars per million tokens, used to report cost per question
+# (by the eval script, and in question_log for the live app; the live app counts
+# Claude tokens only: a question's Voyage embedding costs well under $0.000001).
 # Anthropic first-party rates; Voyage's published rate for voyage-4-lite.
 PRICES_PER_MTOK = {
     "claude-haiku-5-5": {"input": 0.10, "output": 0.50},

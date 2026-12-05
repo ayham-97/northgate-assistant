@@ -4,6 +4,7 @@ Order in the app: question length -> this browser session's count -> the
 shared hourly/daily count in Supabase (reserve_question, see
 sql/003_usage_limits.sql). Only if all three pass is the question answered.
 The eval script calls answer_question() directly and skips all of this.
+What happens to the logged row afterwards is in rag/question_log.py.
 """
 
 from dataclasses import dataclass
@@ -88,20 +89,3 @@ def reserve(session_id: str, question: str) -> Reservation:
         ),
     )
 
-
-def record_outcome(log_id: int | None, behaviour: str, cited_ids: list[str]) -> None:
-    """Fill in how a logged question was answered. Never raises: the visitor
-    already has their answer, so a failure here is only logged."""
-    if log_id is None:
-        return
-    try:
-        clients.with_retries(
-            lambda: clients.supabase()
-            .table("question_log")
-            .update({"behaviour": behaviour, "cited_ids": cited_ids})
-            .eq("id", log_id)
-            .execute(),
-            "question_log update",
-        )
-    except Exception:
-        clients.log.exception("Could not record the outcome of question %s", log_id)
