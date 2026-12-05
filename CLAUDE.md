@@ -130,3 +130,18 @@ Phase 7 session 2 done — logging, feedback and the Gaps page:
 - Tested locally 2026-12-05: covered + not-covered question logged with all fields; thumbs
   down + comment saved; both appear on the Gaps page with the comment; a wrong password
   shows only "Wrong password." (question_log ids 2 and 3 are these test rows).
+Phase 7 session 3 done — auto-ingest: `.github/workflows/ingest.yml` runs
+`uv run python -m rag.ingest` on every push to main that changes `handbook/**`, and
+manually from the Actions tab (workflow_dispatch). Secrets: VOYAGE_API_KEY, SUPABASE_URL,
+SUPABASE_SERVICE_KEY (GitHub Actions secrets). Same script as a local ingest, so it
+deletes retired rules and uses the config.py batching/pause/retries (2 Voyage requests,
+60s pause; a run takes ~1.5 min). One ingest at a time (concurrency group, a newer push
+waits rather than cancels); 15-min timeout. Any error → non-zero exit → red run → GitHub
+emails the owner; an empty handbook now also exits with an error. Tested 2026-12-05:
+reworded CO-1.1 → run green, live DB had the new text; reverted → run green, original
+text back (76 rules, 0 deleted both times).
+Phase 7 done.
+
+## Next
+
+Phase 6 experiments (dev and calibration sets only), then Phase 8 (the single test-set run).
