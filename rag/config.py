@@ -48,14 +48,25 @@ EMBEDDING_MODEL = "voyage-4-lite"
 EMBEDDING_DIM = 1024
 
 # --- Retrieval thresholds and limits ---------------------------------------
-# Number of closest rules fetched from the vector search for each question.
+# Number of rules kept from hybrid search (vector + keyword, merged with
+# Reciprocal Rank Fusion) for each question.
 TOP_K = 5
+
+# How many candidates each search (vector and keyword) contributes before the
+# two lists are merged. Larger than TOP_K so a rule that ranks moderately in
+# both can still win overall.
+HYBRID_CANDIDATES = 20
+
+# Reciprocal Rank Fusion constant: each search adds 1 / (RRF_K + rank) to a
+# rule's score. 60 is the standard value; it keeps one search's #1 from
+# drowning out a rule that both searches rank highly.
+RRF_K = 60
 
 # Maximum rules passed to the model: the TOP_K matches plus the rules named in
 # their "Related:" lines (duplicates removed), cut off at this many.
 MAX_CONTEXT_RULES = 8
 
-# Minimum cosine similarity of the BEST match for the question to count as
+# Minimum RAW cosine similarity (not the fused RRF score) of the BEST match for the question to count as
 # covered by the handbook. If even the best match is below this, the assistant
 # says the handbook doesn't cover it instead of calling the model.
 SIMILARITY_THRESHOLD = 0.4

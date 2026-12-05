@@ -1,8 +1,12 @@
 """Answer a staff member's question from the handbook.
 
-1. Embed the question and fetch the TOP_K closest handbook rules.
-2. If even the best match is below SIMILARITY_THRESHOLD, say the handbook
-   doesn't cover it (no model call).
+1. Embed the question and run hybrid search (vector + keyword, merged with
+   Reciprocal Rank Fusion) to fetch the TOP_K best handbook rules.
+2. If the question names real rule IDs (e.g. "What does BI-3.2 say?"), put
+   those rules first and treat the question as covered. Otherwise, if even
+   the best RAW vector similarity among the matches is below
+   SIMILARITY_THRESHOLD, say the handbook doesn't cover it (no model call).
+   The fused score is only used for ordering, never for this cut-off.
 3. Otherwise add the rules named in those rules' "Related:" lines, remove
    duplicates, and keep at most MAX_CONTEXT_RULES.
 4. Ask Claude Haiku to advise the staff member using only those rules, citing
@@ -90,6 +94,27 @@ def gather_rules(matches: list[dict]) -> list[dict]:
     return list(rules.values())[: config.MAX_CONTEXT_RULES]
 
 
+def named_rules(question: str) -> list[dict]:
+    """Handbook rules whose IDs are written in the question, in order.
+
+    IDs that don't exist in the handbook are ignored.
+    """
+    ids = list(dict.fromkeys(RULE_ID_PATTERN.findall(question.upper())))
+    if not ids:
+        return []
+    rows = (
+        clients.supabase()
+        .table("chunks")
+        .select("rule_id, title, content")
+        .in_("rule_id", ids)
+        .execute()
+        .data
+        or []
+    )
+    by_id = {row["rule_id"]: {**row, "similarity": None} for row in rows}
+    return [by_id[i] for i in ids if i in by_id]
+
+
 def cited_ids(answer: str, allowed: set[str]) -> list[str]:
     """Rule IDs the answer cites, in first-mention order, limited to real rules."""
     seen: list[str] = []
@@ -114,17 +139,34 @@ def answer_question(question: str) -> dict:
     matches = (
         clients.supabase()
         .rpc(
-            "match_chunks",
-            {"query_embedding": query_embedding, "match_count": config.TOP_K},
+            "hybrid_search",
+            {
+                "query_text": question,
+                "query_embedding": query_embedding,
+                "match_count": config.TOP_K,
+                "candidate_count": config.HYBRID_CANDIDATES,
+                "rrf_k": config.RRF_K,
+            },
         )
         .execute()
         .data
         or []
     )
-    best = matches[0]["similarity"] if matches else None
+    # Results are ordered by fused score, so the highest raw similarity may not
+    # be the first row: take the max.
+    best = max((m["similarity"] for m in matches), default=None)
 
-    # The "not covered" cut-off is decided by the best match alone.
-    if best is None or best < config.SIMILARITY_THRESHOLD:
+    # A question that names a real rule ID ("What does BI-3.2 say?") is covered
+    # by definition, even though a bare ID has almost no meaning for the vector
+    # search to match. Those rules go first; every other question keeps the
+    # raw-similarity cut-off below.
+    named = named_rules(question)
+    if named:
+        named_ids = {rule["rule_id"] for rule in named}
+        matches = named + [m for m in matches if m["rule_id"] not in named_ids]
+
+    # The "not covered" cut-off uses raw vector similarity, not the fused score.
+    if not named and (best is None or best < config.SIMILARITY_THRESHOLD):
         return {
             "answer": NOT_COVERED_ANSWER,
             "cited_ids": list(config.ESCALATION_RULE_IDS),

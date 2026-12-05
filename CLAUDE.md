@@ -40,4 +40,7 @@ next step, every rule ID cited. Ingest deletes retired rules; Voyage free tier (
 means ingest takes 2 requests with a 60s pause.
 Phase 3 done — eval questions written and frozen: `eval/dev_set.csv` (15),
 `eval/test_set.csv` (30), `eval/calibration_set.csv` (8).
+Phase 4 part A done — hybrid search (`sql/002_hybrid_search.sql`): vector + keyword
+results merged with Reciprocal Rank Fusion; the "not covered" cut-off still uses raw
+vector similarity, except a question naming a real rule ID is always covered.
 Next: Phase 5 — the eval script.
