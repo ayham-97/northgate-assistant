@@ -20,6 +20,12 @@ A question passes only if all three checks hold:
      judged by config.GRADER_MODEL with a fixed grading prompt (skipped for
      not_covered questions).
 
+Retrieval is also scored, outside pass/fail: hit rate (all expected rules in
+the top results) and MRR (1 / rank of the first expected rule retrieved, 0 if
+none). Latency is reported with and without time lost to Voyage rate limits.
+A run started within config.EVAL_PAUSE_BETWEEN_RUNS_SECONDS of the previous
+one waits first, so back-to-back runs don't start rate-limited.
+
 Each run is saved to results/ as JSON plus a short Markdown summary.
 """
 
@@ -37,6 +43,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
+import voyageai.error  # noqa: E402
 from pydantic import BaseModel  # noqa: E402
 
 from rag import answer, clients, config  # noqa: E402
@@ -68,6 +75,9 @@ def _reset_trace() -> None:
         answer_usage=None,
         answer_model=None,
         embed_tokens=0,
+        embed_attempts=[],      # (start, rate_limited) per Voyage request
+        rate_limit_wait_s=0.0,
+        rate_limit_hits=0,
     )
 
 
@@ -75,6 +85,7 @@ _real_standalone = answer.standalone_question
 _real_embed = clients.embed
 _real_supabase = clients.supabase
 _real_anthropic = clients.anthropic_client
+_real_voyage = clients.voyage
 
 
 def _timed_standalone(question, history, **kwargs):
@@ -93,10 +104,44 @@ def _timed_embed(texts, input_type):
     except Exception:  # token count is informational only
         pass
     start = time.perf_counter()
+    _trace["embed_attempts"] = []
     try:
         return _real_embed(texts, input_type)
     finally:
-        _trace["search_s"] += time.perf_counter() - start
+        end = time.perf_counter()
+        _trace["search_s"] += end - start
+        # Time lost to Voyage rate limits: from the start of each rate-limited
+        # request to the start of the next attempt (the failed request plus
+        # clients.embed's sleep), or to the end if it was the last attempt.
+        attempts = _trace["embed_attempts"]
+        for i, (attempt_start, limited) in enumerate(attempts):
+            if limited:
+                next_start = attempts[i + 1][0] if i + 1 < len(attempts) else end
+                _trace["rate_limit_wait_s"] += next_start - attempt_start
+                _trace["rate_limit_hits"] += 1
+
+
+class _VoyageProxy:
+    """Records each Voyage embed request and whether it was rate-limited."""
+
+    def __init__(self, client):
+        self._client = client
+
+    def embed(self, *args, **kwargs):
+        start = time.perf_counter()
+        try:
+            result = self._client.embed(*args, **kwargs)
+        except voyageai.error.RateLimitError:
+            _trace["embed_attempts"].append((start, True))
+            raise
+        except Exception:
+            _trace["embed_attempts"].append((start, False))
+            raise
+        _trace["embed_attempts"].append((start, False))
+        return result
+
+    def __getattr__(self, name):
+        return getattr(self._client, name)
 
 
 class _TimedRpc:
@@ -157,6 +202,8 @@ class _AnthropicProxy:
 def install_instrumentation() -> None:
     answer.standalone_question = _timed_standalone
     clients.embed = _timed_embed
+    voyage_proxy = _VoyageProxy(_real_voyage())
+    clients.voyage = lambda: voyage_proxy
     supabase_proxy = _SupabaseProxy(_real_supabase())
     clients.supabase = lambda: supabase_proxy
     anthropic_proxy = _AnthropicProxy(_real_anthropic())
@@ -243,6 +290,16 @@ def unmet(expected_ids: list[str], found: list[str]) -> list[str]:
     """
     return [entry for entry in expected_ids
             if not any(alt.strip() in found for alt in entry.split("|"))]
+
+
+def reciprocal_rank(expected_ids: list[str], retrieved: list[str]) -> float:
+    """1 / rank of the first retrieved rule that is any expected ID (or an
+    alternative from an "A|B" entry); 0 if none was retrieved."""
+    wanted = {alt.strip() for entry in expected_ids for alt in entry.split("|")}
+    for rank, rule_id in enumerate(retrieved, 1):
+        if rule_id in wanted:
+            return 1 / rank
+    return 0.0
 
 
 def handbook_rule_ids() -> set[str]:
@@ -346,6 +403,10 @@ def run_question(row: dict, real_ids: set[str]) -> dict:
             "search_s": _trace["search_s"],
             "answer_s": _trace["answer_s"],
             "total_s": total_s,
+            "rate_limit_wait_s": _trace["rate_limit_wait_s"],
+            "rate_limit_hits": _trace["rate_limit_hits"],
+            "search_clean_s": _trace["search_s"] - _trace["rate_limit_wait_s"],
+            "total_clean_s": total_s - _trace["rate_limit_wait_s"],
         },
         tokens={
             "embedding": _trace["embed_tokens"],
@@ -366,6 +427,7 @@ def run_question(row: dict, real_ids: set[str]) -> dict:
     if expected_ids:
         record["retrieval_missing"] = unmet(expected_ids, retrieved_ids)
         record["retrieval_hit"] = not record["retrieval_missing"]
+        record["reciprocal_rank"] = reciprocal_rank(expected_ids, retrieved_ids)
 
     citations_ok = facts_ok = None
     if expected != "not_covered":
@@ -427,9 +489,20 @@ def summarise(set_name: str, records: list[dict], started: str, wall_s: float,
 
     with_ids = [r for r in records if "retrieval_hit" in r]
     hits = sum(r["retrieval_hit"] for r in with_ids)
+    mrr = sum(r["reciprocal_rank"] for r in with_ids) / len(with_ids) if with_ids else None
+    retrieval_by_category = {}
+    for c, rs in categories.items():
+        rs = [r for r in rs if "retrieval_hit" in r]
+        if rs:
+            retrieval_by_category[c] = {
+                "hits": sum(r["retrieval_hit"] for r in rs),
+                "total": len(rs),
+                "mrr": sum(r["reciprocal_rank"] for r in rs) / len(rs),
+            }
 
     latencies = {}
-    for stage in ("rewrite_s", "search_s", "answer_s", "total_s"):
+    for stage in ("rewrite_s", "search_s", "search_clean_s", "answer_s",
+                  "total_s", "total_clean_s", "rate_limit_wait_s"):
         values = [r["latency"][stage] for r in records
                   if r.get("latency", {}).get(stage) is not None]
         latencies[stage] = {"p50": percentile(values, 50), "p95": percentile(values, 95), "n": len(values)}
@@ -453,6 +526,14 @@ def summarise(set_name: str, records: list[dict], started: str, wall_s: float,
         "correct_refusal": {"correct": correct_refusals, "total": len(refusals)},
         "false_refusal": {"count": false_refusals, "total": len(covered)},
         "retrieval_hit": {"hits": hits, "total": len(with_ids)},
+        "mrr": mrr,
+        "retrieval_by_category": retrieval_by_category,
+        "rate_limit": {
+            "questions_hit": sum(1 for r in records
+                                 if r.get("latency", {}).get("rate_limit_hits")),
+            "total_wait_s": sum(r.get("latency", {}).get("rate_limit_wait_s") or 0
+                                for r in records),
+        },
         "latency": latencies,
         "cost_usd": {
             "avg_pipeline_per_question": avg_pipeline,
@@ -491,18 +572,30 @@ def summarise(set_name: str, records: list[dict], started: str, wall_s: float,
                      f"{false_refusals}/{len(covered)}")
     if with_ids:
         lines.append(f"- **Retrieval hit rate** (all expected rules in top {config.TOP_K}): "
-                     f"{rate(hits, len(with_ids))}")
+                     f"{rate(hits, len(with_ids))} · **MRR** (first expected rule's "
+                     f"rank; 0 if missing): {mrr:.3f}")
+        for c, v in retrieval_by_category.items():
+            lines.append(f"  - {c}: hit {rate(v['hits'], v['total'])} · MRR {v['mrr']:.3f}")
     lines.append(f"- **Average cost per question:** ${avg_pipeline:.5f} pipeline "
                  f"(+ ${avg_grading:.5f} grading)")
+    rl = metrics["rate_limit"]
+    lines.append(f"- **Voyage rate-limit waits:** {rl['questions_hit']}/{n} questions, "
+                 f"{rl['total_wait_s']:.0f}s in total")
     lines += ["", "| Stage | p50 | p95 | n |", "|---|---|---|---|"]
-    for stage, label in (("rewrite_s", "rewrite"), ("search_s", "search"),
-                         ("answer_s", "answer"), ("total_s", "total")):
+    for stage, label in (("rewrite_s", "rewrite"),
+                         ("search_clean_s", "retrieval (excl. rate-limit waits)"),
+                         ("search_s", "retrieval (incl. rate-limit waits)"),
+                         ("answer_s", "answer"),
+                         ("total_clean_s", "**total (excl. rate-limit waits)**"),
+                         ("total_s", "total (incl. rate-limit waits)")):
         lat = latencies[stage]
         lines.append(f"| {label} | {fmt_s(lat['p50'])} | {fmt_s(lat['p95'])} | {lat['n']} |")
     lines.append("")
     lines.append("Rewrite is skipped on a chat's first question, so it is ~0 here. "
-                 "Search = query embedding + hybrid search, including any wait after "
-                 "a Voyage rate limit. Answer = the Haiku call (not made for not_covered).")
+                 "Retrieval = query embedding + hybrid search. A rate-limit wait is the "
+                 "time from a rate-limited Voyage request to the next attempt; the "
+                 "\"excl.\" rows subtract it. Answer = the Haiku call (not made for "
+                 "not_covered). The Phase 6 keep rule uses total p95 excl. rate-limit waits.")
 
     lines += ["", f"## Best raw similarity (cut-off = {config.SIMILARITY_THRESHOLD})", ""]
     lines += ["| ID | Similarity | Expected | Got | Question |", "|---|---|---|---|---|"]
@@ -526,6 +619,21 @@ def summarise(set_name: str, records: list[dict], started: str, wall_s: float,
 
 # --- Main ---------------------------------------------------------------------
 
+def pause_after_previous_run() -> None:
+    """Wait until EVAL_PAUSE_BETWEEN_RUNS_SECONDS have passed since the last run
+    saved its results, so a run started straight after another one doesn't
+    begin inside Voyage's full rate-limit window."""
+    saved = list(RESULTS_DIR.glob("*.json"))
+    if not saved:
+        return
+    since = time.time() - max(p.stat().st_mtime for p in saved)
+    wait = config.EVAL_PAUSE_BETWEEN_RUNS_SECONDS - since
+    if wait > 0:
+        print(f"Previous run finished {since:.0f}s ago; pausing {wait:.0f}s "
+              f"so Voyage's rate-limit window clears…")
+        time.sleep(wait)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("set_name", choices=sorted(SETS), help="which question set to run")
@@ -547,6 +655,7 @@ def main() -> int:
     if args.limit:
         rows = rows[: args.limit]
 
+    pause_after_previous_run()
     install_instrumentation()
     real_ids = handbook_rule_ids()
     now = dt.datetime.now()

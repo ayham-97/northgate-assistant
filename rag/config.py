@@ -191,6 +191,11 @@ PRICES_PER_MTOK = {
 # and retries if a rate limit is hit anyway.
 EVAL_MIN_SECONDS_PER_QUESTION = 21
 
+# A rate-limited request seems to count against the limit too, so a run started
+# right after another one can stay stuck waiting on most questions. Before a run
+# starts, the eval waits until this long has passed since the last saved result.
+EVAL_PAUSE_BETWEEN_RUNS_SECONDS = 60
+
 # If a question fails with an error (e.g. a dropped network connection), the
 # eval waits and runs it again from the start, up to this many extra times.
 # A question that still errors is reported as an error, not a quality failure.

@@ -31,10 +31,16 @@ coworking/business centre called Northgate Workspace. Portfolio project, public 
   Only `eval/dev_set.csv` and `eval/calibration_set.csv` are used for tuning.
 - The test set runs exactly once, in Phase 8, after all changes are finished. Don't run
   it before then, and don't suggest running it.
-- Phase 6 keep rule: an experiment is kept only if, averaged over two dev runs, (a) D01–D15
-  doesn't get worse, (b) D16–D30 improves by at least 2, and (c) retrieval hit rate and p95
-  latency don't get worse. Exception: the "Applies when" removal experiment is kept if
-  quality holds steady, because its goal is removing hand-written text, not gaining points.
+- Phase 6 keep rule: an experiment is kept if, averaged over two dev runs,
+  (a) the 30-question dev pass rate doesn't drop,
+  (b) it improves at least one of retrieval hit rate, MRR, or fixes D24 — OR it reduces
+      latency or cost with no quality loss, and
+  (c) p95 total latency excluding rate-limit waits doesn't rise by more than 1 s, unless it
+      improves quality and stays under p95 8 s.
+  Exception: the "Applies when" removal is kept if quality holds steady (its goal is
+  removing hand-written text, not gaining points).
+  Every experiment, kept or dropped, gets an entry in `docs/decisions.md` with its numbers.
+- D24 stays labelled "answer" in the dev set; don't change the handbook to make it pass.
 
 ## Status
 
@@ -155,6 +161,14 @@ p95 5.1s (run 1) / 25.0s (run 2: 20 of 30 searches waited 20s on a Voyage rate l
 because the runs were back to back), so the p95 average 15.0s is inflated; p50 3.6s in
 run 1. Pipeline ≈ $0.00047/question, grading ≈ $0.0027. D30 (Wi-Fi speed) passed the
 cut-off at 0.475 but the model said not covered.
+Eval upgrades (2026-12-06): `run_eval.py` now reports MRR (1 / rank of the first expected
+rule in the retrieved top 5, "A|B" alternatives count, 0 if missing) overall and per
+category next to retrieval hit rate; times Voyage rate-limit waits from outside (wraps
+`clients.voyage`) and reports retrieval, answer and total latency with and without them;
+and waits until `EVAL_PAUSE_BETWEEN_RUNS_SECONDS` (60) have passed since the newest
+results file before starting. Baseline v2 (`results/2026-12-06_0129_dev`): 29/30 (D24
+again), hit 22/24, MRR 0.833, total p50 3.6s / p95 6.1s, no rate-limit waits. Baseline
+numbers and every experiment are logged in `docs/decisions.md`.
 
 ## Next
 
