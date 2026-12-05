@@ -27,6 +27,8 @@ coworking/business centre called Northgate Workspace. Portfolio project, public 
   assistant always cites rule IDs.
 - Explain what you built in plain English at the end of each task, so the owner can
   understand it.
+- `eval/test_set.csv` is frozen: never edit it and never run it until the owner says so.
+  Only `eval/dev_set.csv` and `eval/calibration_set.csv` are used for tuning.
 
 ## Status
 
@@ -36,4 +38,6 @@ Answer fixes done — advisor tone for staff, top-5 retrieval plus "Related" rul
 escalation to the Centre Manager (CO-5.2 / AP-1.4) when the handbook doesn't cover the
 next step, every rule ID cited. Ingest deletes retired rules; Voyage free tier (10K TPM)
 means ingest takes 2 requests with a 60s pause.
-Next: Phase 3 — writing the 45 test questions.
+Phase 3 done — eval questions written and frozen: `eval/dev_set.csv` (15),
+`eval/test_set.csv` (30), `eval/calibration_set.csv` (8).
+Next: Phase 5 — the eval script.
