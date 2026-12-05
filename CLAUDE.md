@@ -31,6 +31,10 @@ coworking/business centre called Northgate Workspace. Portfolio project, public 
   Only `eval/dev_set.csv` and `eval/calibration_set.csv` are used for tuning.
 - The test set runs exactly once, in Phase 8, after all changes are finished. Don't run
   it before then, and don't suggest running it.
+- Phase 6 keep rule: an experiment is kept only if, averaged over two dev runs, (a) D01–D15
+  doesn't get worse, (b) D16–D30 improves by at least 2, and (c) retrieval hit rate and p95
+  latency don't get worse. Exception: the "Applies when" removal experiment is kept if
+  quality holds steady, because its goal is removing hand-written text, not gaining points.
 
 ## Status
 
@@ -141,6 +145,16 @@ emails the owner; an empty handbook now also exits with an error. Tested 2026-12
 reworded CO-1.1 → run green, live DB had the new text; reverted → run green, original
 text back (76 rules, 0 deleted both times).
 Phase 7 done.
+Phase 6 session 1 done — dev set expanded to 30 (D16–D30 added, 2026-12-06; all expected
+rule IDs exist in the handbook) and baseline run twice (`results/2026-12-06_0030_dev` and
+`_0040_dev`, no assistant change). Both runs identical on quality: D01–D15 15/15,
+D16–D30 14/15 (only failure D24 both times: RN-1.5 not retrieved, so the model labels it
+"route" and never says discounts are rent-only), per category direct 10/10, connected
+9/10, route 4/4, not_covered 6/6; retrieval hit 22/24 (misses: D12, D24). Total latency
+p95 5.1s (run 1) / 25.0s (run 2: 20 of 30 searches waited 20s on a Voyage rate limit
+because the runs were back to back), so the p95 average 15.0s is inflated; p50 3.6s in
+run 1. Pipeline ≈ $0.00047/question, grading ≈ $0.0027. D30 (Wi-Fi speed) passed the
+cut-off at 0.475 but the model said not covered.
 
 ## Next
 
