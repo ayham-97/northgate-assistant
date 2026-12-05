@@ -1,0 +1,31 @@
+id,question,category,expected_behaviour,expected_rule_ids,must_contain,must_not_contain
+T01,What time does the center open?,direct,answer,CO-1.3,8:00; 18:00; 24/7,
+T02,What time does reception close in Ramadan?,direct,answer,CO-1.4,16:00,
+T03,How much is a day pass for a private office?,direct,answer,CO-3.4,AED 550,
+T04,What's the extension for IT?,direct,answer,CO-2.2,2730,
+T05,How much deposit do new clients pay?,direct,answer,BI-1.3,two months' rent; rent only,
+T06,"A visitor is here for one of our clients, can I just let him go in?",direct,answer,FD-1.1,confirm; collect,"yes, let him in"
+T07,"A supplier is chasing their invoice payment, who do I email?",direct,answer,CO-2.1,accounts.payable,
+T08,How do new clients get printing set up?,direct,answer,FD-1.6,link; guide; IT,
+T09,"Client lost his access card, what now?",direct,answer,FD-1.3,deactivate; AED 150,
+T10,"I'm a receptionist, can I give the tour to this walk-in?",direct,answer,SL-1.2,Guest Relations,
+T11,How should I update leads in the CRM?,direct,answer,SL-1.6,status; every step; reason,
+T12,The client wants to rearrange the seating in the meeting room for his session. Can he?,direct,answer,MR-1.2,fixed,
+T13,The new client is in a hurry and wants the countersigned lease. He already shared proof of payment but there's no confirmation from finance yet.,connected,answer,ON-1.4; CO-5.2,final copy; Finance,ask reception
+T14,Client wants to leave next month but his lease ends in June. What does he owe?,connected,answer,TE-1.2,remainder of the lease; 2 months' rent; Centre Manager,
+T15,A client is 25 days late on his invoice. What should I be doing now?,connected,answer,BI-2.2; BI-2.3,5%; deposit; Centre Manager,
+T16,A new client wants an office but isn't licensed yet. Can he still sign with us?,connected,answer,CO-1.2; ON-1.5,registered office address; licence,
+T17,A coworking member wants to use our address for his ADGM licence application,connected,answer,CO-3.3; CO-1.2,annual contract,
+T18,Member with a dedicated desk wants to come in on Saturday. Is that fine?,connected,answer,CO-1.3; CO-3.2,24/7; access card,
+T19,"The AC in a client's office is freezing, who do I call?",connected,answer,FA-1.1; CO-2.3,Office Assistant; building management,go straight to building management
+T20,Client says he already paid but I don't see it on finance's list,direct,answer,BI-3.2,Finance; proof of payment,
+T21,A client's event is going to run until 8pm. Can we do that?,route,route,MR-1.6,Centre Manager; AED 135,
+T22,"The client is in a rush, can we send him the lease now and finish the KYC after?",route,route,ON-1.3; AP-1.3,Compliance Officer,"yes, send the lease"
+T23,A new client wants to pay one month deposit instead of two,route,route,BI-1.3; AP-1.1,Centre Manager,
+T24,Client thought our IT guy installing his monitors was free. Can we not charge him?,route,route,CO-5.3; AP-1.1,AED 300; Centre Manager,
+T25,Are kids under 16 allowed in the offices?,not_covered,not_covered,,,
+T26,Can a client keep a microwave and a kettle in his office?,not_covered,not_covered,,,
+T27,Is there a smoking area?,not_covered,not_covered,,,
+T28,How many days of annual leave do I get?,not_covered,not_covered,,,
+T29,"We're running low on stationery, how do I reorder?",not_covered,not_covered,,,
+T30,Is there a gym in the building?,not_covered,not_covered,,,

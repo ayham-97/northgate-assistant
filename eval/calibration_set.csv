@@ -1,0 +1,9 @@
+id,question,category,expected_behaviour,expected_rule_ids,must_contain,must_not_contain
+C01,Do we offer mail forwarding to another country?,not_covered,not_covered,,,
+C02,When is the company holiday party?,not_covered,not_covered,,,
+C03,Can clients park bikes inside the centre?,not_covered,not_covered,,,
+C04,Is there a prayer room?,not_covered,not_covered,,,
+C05,Can a client get a refund on a café order?,not_covered,not_covered,,,
+C06,Can I take my lunch break at 3pm?,not_covered,not_covered,,,
+C07,Do we sell gift vouchers?,not_covered,not_covered,,,
+C08,Who owns Harbour Point Tower?,not_covered,not_covered,,,
