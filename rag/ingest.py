@@ -106,6 +106,9 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Ingest the handbook into Supabase.")
     parser.add_argument("--experiment", choices=["B", "C"],
                         help="experiment 5: write to the experiment table instead of chunks")
+    parser.add_argument("--regenerate", default="",
+                        help="with --experiment C: comma-separated rule IDs whose context "
+                             "is written again even if the rule didn't change")
     args = parser.parse_args()
     table = config.EXP_CHUNKS_TABLE if args.experiment else "chunks"
 
@@ -132,7 +135,13 @@ def main() -> None:
         for path in sorted({r["file"] for r in rules}):
             with open(path, encoding="utf-8") as handle:
                 file_texts[path] = strip_applies_when(handle.read())
-        contexts, stats = ctx.contexts_for(rules, file_texts)
+        regenerate = {r.strip() for r in args.regenerate.split(",") if r.strip()}
+        unknown = regenerate - set(ids)
+        if unknown:
+            raise SystemExit(f"--regenerate: unknown rule ID(s): {', '.join(sorted(unknown))}")
+        contexts, stats = ctx.contexts_for(rules, file_texts, regenerate)
+        for rule_id, before, after in stats["changes"]:
+            print(f"Context {rule_id}:\n  before: {before}\n  after:  {after}")
         print(
             f"Contexts: {stats['generated']} generated, {stats['reused']} reused "
             f"({config.CONTEXTS_FILE}). Tokens: {stats['input_tokens']} input, "

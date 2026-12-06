@@ -10,8 +10,11 @@ rule. Rules are processed file by file, so every rule after the first in a file
 reads the file from the prompt cache.
 
 Generated contexts are stored in config.CONTEXTS_FILE, keyed by rule ID with a
-hash of the rule text and the prompt: a re-ingest reuses a stored context unless
-that rule (or the prompt) changed. The file is meant to be read by a person.
+hash of the rule text: a re-ingest reuses a stored context unless that rule
+changed, or its ID is passed in `regenerate`. Each entry records the prompt
+version it was made with, so a prompt change doesn't silently rewrite every
+context; regenerate the ones that need it. The file is meant to be read by a
+person.
 """
 
 from __future__ import annotations
@@ -38,17 +41,28 @@ answer in detail.
 
 Use only what the rule and the section say. Don't invent facts, numbers, names, \
 places or exceptions that aren't there, and don't describe situations another \
-rule in the section covers instead. Reply with the sentences only: no heading, \
-no rule ID, no quotes, no preamble."""
+rule in the section covers instead.
 
-# Changing the prompt or model invalidates every stored context.
+Accuracy rules:
+- Only restate routing (who handles something, where it goes, who to contact) \
+and conditions that appear in this rule itself. If you're unsure, describe the \
+situation and leave the routing out.
+- When the rule treats cases differently (different people, places or \
+conditions), never combine them into one clause or one list that shares a \
+single destination or condition.
+- Describe what the rule applies to with the rule's own scope: don't widen it \
+(e.g. a room booking is not a booking of the building).
+
+Reply with the sentences only: no heading, no rule ID, no quotes, no preamble."""
+
+# Recorded on each stored context (which prompt and model wrote it).
 PROMPT_VERSION = hashlib.sha256(
     (CONTEXT_SYSTEM + config.CONTEXT_MODEL).encode("utf-8")
 ).hexdigest()[:12]
 
 
 def _key(rule_content: str) -> str:
-    return hashlib.sha256(f"{PROMPT_VERSION}\n{rule_content}".encode("utf-8")).hexdigest()[:16]
+    return hashlib.sha256(rule_content.encode("utf-8")).hexdigest()[:16]
 
 
 def _load_store() -> dict:
@@ -96,30 +110,34 @@ def _cost(usage) -> float:
             + usage.output_tokens * price["output"]) / 1e6
 
 
-def contexts_for(rules: list[dict], file_texts: dict[str, str]) -> tuple[dict[str, str], dict]:
+def contexts_for(rules: list[dict], file_texts: dict[str, str],
+                 regenerate: set[str] | None = None) -> tuple[dict[str, str], dict]:
     """Context per rule ID, generating only missing or changed ones.
 
     rules: dicts with rule_id, title, content (already without "Applies when")
-    and file. Returns (contexts, stats) where stats has generated/reused counts,
-    token totals and the cost of this run.
+    and file. regenerate: rule IDs to write again even if unchanged. Returns
+    (contexts, stats) where stats has generated/reused counts, the changes made
+    (rule_id, previous context or None, new context), token totals and the cost.
     """
+    regenerate = regenerate or set()
     store = _load_store()
-    stats = {"generated": 0, "reused": 0, "input_tokens": 0, "cache_write_tokens": 0,
+    stats = {"generated": 0, "reused": 0, "changes": [], "input_tokens": 0, "cache_write_tokens": 0,
              "cache_read_tokens": 0, "output_tokens": 0, "cost_usd": 0.0}
     contexts: dict[str, str] = {}
     for rule in rules:  # in file order, so each file's cache is reused
         key = _key(rule["content"])
         entry = store.get(rule["rule_id"])
-        if entry and entry.get("key") == key:
+        if entry and entry.get("key") == key and rule["rule_id"] not in regenerate:
             contexts[rule["rule_id"]] = entry["context"]
             stats["reused"] += 1
             continue
         text, usage = _generate(file_texts[rule["file"]], rule["content"])
         contexts[rule["rule_id"]] = text
+        stats["changes"].append((rule["rule_id"], entry["context"] if entry else None, text))
         store[rule["rule_id"]] = {
             "key": key, "file": rule["file"], "title": rule["title"],
             "context": text, "applies_when_removed": rule.get("applies_when"),
-            "model": config.CONTEXT_MODEL,
+            "model": config.CONTEXT_MODEL, "prompt_version": PROMPT_VERSION,
         }
         stats["generated"] += 1
         stats["input_tokens"] += usage.input_tokens
