@@ -69,10 +69,12 @@ RRF_K = 60
 # search's 1 / (RRF_K + rank) is multiplied by its weight. Postgres ts_rank
 # counts matching words but doesn't weight rare words higher (unlike BM25), so
 # common words like "client" outweigh rare, specific ones; a lower keyword
-# weight lets the vector ranking lead. Both 1.0 = the original hybrid_search.
+# weight lets the vector ranking lead. Both 1.0 = the original hybrid_search
+# order. 0.25 chosen over 0.5 by the keep rule (dev MRR 0.833 -> 0.889,
+# docs/decisions.md, Experiment 2). A rule named by ID is always ranked 1st.
 HYBRID_SEARCH_FUNCTION = "hybrid_search_v2"
 VECTOR_WEIGHT = 1.0
-KEYWORD_WEIGHT = 0.5
+KEYWORD_WEIGHT = 0.25
 
 # Maximum rules passed to the model: the TOP_K matches plus the rules named in
 # their "Related:" lines (duplicates removed), cut off at this many.

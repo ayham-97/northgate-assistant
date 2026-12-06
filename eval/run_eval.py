@@ -769,6 +769,8 @@ def main() -> int:
 
     RESULTS_DIR.mkdir(exist_ok=True)
     stem = f"{now.strftime('%Y-%m-%d_%H%M')}_{args.set_name}"
+    if (RESULTS_DIR / f"{stem}.json").exists():  # two short runs in one minute
+        stem = f"{now.strftime('%Y-%m-%d_%H%M%S')}_{args.set_name}"
     (RESULTS_DIR / f"{stem}.json").write_text(
         json.dumps({"metrics": metrics, "questions": records}, indent=2, ensure_ascii=False),
         encoding="utf-8",
