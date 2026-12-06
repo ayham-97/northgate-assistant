@@ -99,7 +99,7 @@ EMBED_RATE_LIMIT_RETRIES = 4
 # API_RETRY_WAIT_SECONDS between attempts. If all attempts fail, the visitor
 # sees UNAVAILABLE_MESSAGE (app.py) and the error is written to the log.
 # The follow-up rewrite is the exception: it keeps REWRITE_TIMEOUT_SECONDS and
-# no retries, because it falls back to the original question instead.
+# no retries, because it falls back to searching without the rewrite instead.
 API_TIMEOUT_SECONDS = 20
 API_RETRIES = 2
 API_RETRY_WAIT_SECONDS = 2
@@ -159,10 +159,13 @@ ANSWER_EFFORT = "low"
 HISTORY_TURNS = 3
 
 # Model and limits for that rewrite. If the rewrite fails or takes longer than
-# REWRITE_TIMEOUT_SECONDS, the original question is searched instead.
+# REWRITE_TIMEOUT_SECONDS, the previous question and the new one, joined, are
+# searched instead. 2.0s (was 1.5s): 30 timed rewrite calls on 2026-12-06 had
+# p50 1.03s, p95 1.39s, max 1.53s; 1 would have missed 1.5s, none 2.0s
+# (eval/measure_rewrite.py).
 REWRITE_MODEL = "claude-haiku-5-5"
 REWRITE_MAX_TOKENS = 200
-REWRITE_TIMEOUT_SECONDS = 1.5
+REWRITE_TIMEOUT_SECONDS = 2.0
 
 # --- Evaluation (eval/run_eval.py) ------------------------------------------
 # Model that grades whether an answer contains the must_contain facts and

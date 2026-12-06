@@ -64,3 +64,58 @@ and `_0147_followup`. Not part of the 30-question dev pass rate.
 - Below rank 1: F02 (CO-3.5 above CO-3.2), F06 (MR-1.1 above MR-1.4), F03 in run 0147
   (BI-2.2 above BI-3.1).
 - F04 (dishwasher) passed the cut-off at 0.507 after rewriting; the model said not covered.
+
+## Experiment 1: rewrite timeout and fallback — KEPT (2026-12-06)
+
+**Change:** `REWRITE_TIMEOUT_SECONDS` 1.5 s → 2.0 s (`rag/config.py`). When the rewrite
+fails or times out, search the previous question and the follow-up joined
+("How much is the Boardroom per hour? And for the whole day?") instead of the follow-up
+alone (`standalone_question()` in `rag/answer.py`). The answer step still gets only the
+question returned by that function, as before (it is never given the chat history).
+
+**Step 1, rewrite timed alone** (`eval/measure_rewrite.py`: 5 × the 6 follow-up rows, no
+Voyage, no answer, back to back): p50 1.03 s, p90 1.37 s, p95 1.39 s, max 1.53 s. Would
+miss 1.5 s: 1/30; 2.0 s: 0/30; 2.5 s: 0/30; 3.0 s: 0/30 → 2.0 s (smallest of 2 / 2.5 / 3
+missing ≤ 1). Inside the eval pipeline the rewrite is slower (p95 1.88–1.94 s), probably
+because each question starts on an idle connection after the 21 s pacing; in run 1145 one
+rewrite took 2.01 s and fell back (F02, and the joined fallback still passed).
+
+**Forced fallback** (`run_eval.py followup --force-fallback`: every rewrite skipped):
+
+| | OLD: follow-up alone (1137) | NEW: joined (1139) |
+|---|---|---|
+| Pass | 4/6 | 6/6 |
+| Retrieval hit | 4/5 | 5/5 |
+| MRR | 0.800 | 0.650 |
+| Failures | F01 (sim 0.261), F06 (0.312) refused by the cut-off | none |
+
+Joined queries keep the topic, so nothing is refused, but on a topic change the previous
+question pulls in its own rules first (F05 "Flex Desk… lost property?" ranks FD-1.6 2nd;
+F03 ranks BI-3.1 4th), hence the lower MRR among hits.
+
+**Normal runs, new timeout + fallback** vs the follow-up baseline (averages of two runs):
+
+| | Baseline (0144, 0147) | Experiment (1142, 1145) |
+|---|---|---|
+| Pass | 6/6, 5/6 → 92% | 6/6, 6/6 → 100% |
+| Retrieval hit | 5/5, 4/5 → 4.5/5 | 5/5, 5/5 |
+| MRR | 0.800, 0.500 → 0.650 | 0.800, 0.800 → 0.800 |
+| Rewrite p50 / p95 | 1.20–1.25 s / 1.42–1.45 s | 1.27–1.31 s / 1.88–1.94 s |
+| Total p95 excl. rate-limit waits | 7.24, 5.70 → 6.47 s | 7.12, 5.69 → 6.41 s |
+| Rewrite fell back | 1/12 (fail) | 1/12 (passed via joined query) |
+| Pipeline cost / question | $0.00051 | $0.00056 |
+
+**Dev set:** not rerun. A first question has no history, so `standalone_question()`
+returns it unchanged before any rewrite or fallback (`rag/answer.py`, `if not turns:
+return question`), and the dev rows have no history columns, so the eval passes
+`history=None`. The dev path is the same code as before; dev numbers stay at the
+baseline (29/30, hit 22/24, MRR 0.833).
+
+**Keep rule:** (a) dev pass rate unchanged, follow-up pass rate up (92% → 100%);
+(b) follow-up retrieval hit (4.5 → 5/5) and MRR (0.650 → 0.800) improve; (c) follow-up
+total p95 excl. waits 6.47 → 6.41 s, dev unchanged. → **Kept.** Cost: a follow-up can
+now wait up to 0.5 s longer for a slow rewrite.
+
+Note: the forced NEW run (1139) has total p95 12.1 s because its first question's search
+took 8.4 s with no rate limit (a cold-connection or network blip); with 6 questions the
+p95 is close to the slowest single question.

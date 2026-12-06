@@ -2,7 +2,8 @@
 
 0. If this is a follow-up in a chat, rewrite it into a standalone question with
    Claude Haiku (skipped on a chat's first question; if the rewrite fails or
-   takes longer than REWRITE_TIMEOUT_SECONDS, the original question is used).
+   takes longer than REWRITE_TIMEOUT_SECONDS, the previous question and this one,
+   joined, are used).
 1. Embed the question and run hybrid search (vector + keyword, merged with
    Reciprocal Rank Fusion) to fetch the TOP_K best handbook rules.
 2. If the question names real rule IDs (e.g. "What does BI-3.2 say?"), put
@@ -331,7 +332,9 @@ def standalone_question(
 
     history is a list of {"question", "answer"} dicts, oldest first. With no
     history (the first question of a chat) the question is returned as is. If
-    the rewrite fails or takes too long, the original question is returned.
+    the rewrite fails or takes longer than REWRITE_TIMEOUT_SECONDS, the previous
+    question and this one are returned joined together, so a short follow-up
+    ("And for the whole day?") still carries its topic into the search.
     If a usage dict is passed, the rewrite's input/output tokens are added to it.
     """
     turns = (history or [])[-config.HISTORY_TURNS :]
@@ -341,7 +344,7 @@ def standalone_question(
     try:
         text, rewrite_usage = future.result(timeout=config.REWRITE_TIMEOUT_SECONDS)
     except Exception:  # timeout or any API/parse error: fall back
-        return question
+        return f"{turns[-1]['question']} {question}"
     if usage is not None:
         usage["input_tokens"] = usage.get("input_tokens", 0) + rewrite_usage.input_tokens
         usage["output_tokens"] = usage.get("output_tokens", 0) + rewrite_usage.output_tokens

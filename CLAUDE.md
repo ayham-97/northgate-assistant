@@ -181,6 +181,16 @@ own, not in the dev pass rate. Baseline (`results/2026-12-06_0144_followup`, `_0
 6/6 and 5/6 (avg 92%), hit 5/5 and 4/5, MRR 0.80 / 0.50, total p95 7.2s / 5.7s. Only
 failure: F01 in run 2, where the rewrite took longer than its 1.5s timeout so "And for
 the whole day?" was searched as typed and refused; rewrite p95 ≈ 1.45s, right at the cap.
+Phase 6 experiment 1 KEPT (2026-12-06) — rewrite: `REWRITE_TIMEOUT_SECONDS` 1.5 → 2.0
+(30 rewrite-only calls via `eval/measure_rewrite.py`: p95 1.39s, max 1.53s; 1/30 over
+1.5s, 0/30 over 2s). On a rewrite failure/timeout, `standalone_question()` now returns the
+previous question + the follow-up joined, instead of the follow-up alone; first questions
+(no history) return before this, so the dev set is unaffected and wasn't rerun.
+`run_eval.py --force-fallback` skips the rewrite to test the fallback: old 4/6, new 6/6.
+Normal follow-up runs: 6/6 twice (baseline avg 92%), hit 5/5, MRR 0.80 (was 0.65), total
+p95 6.4s (was 6.5s). In the pipeline the rewrite is slower than alone (p95 ~1.9s), so a
+2s timeout still falls back now and then; the joined fallback covered it. Details in
+`docs/decisions.md`.
 
 ## Next
 

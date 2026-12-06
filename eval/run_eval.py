@@ -69,6 +69,7 @@ HEADING = re.compile(r"(?m)^## ([A-Z]{2}-\d+\.\d+)\b")
 # only) lets us measure the real pipeline without editing it.
 
 _trace: dict = {}  # filled in for the question currently running
+_force_fallback = False  # --force-fallback: every rewrite fails at once
 
 
 def _reset_trace() -> None:
@@ -111,8 +112,10 @@ def _timed_standalone(question, history, **kwargs):
 
 def _traced_call_rewrite(question, history):
     """Records the rewrite's token usage, or its error (the pipeline then falls
-    back to the original question)."""
+    back to the previous question + this one, joined)."""
     try:
+        if _force_fallback:
+            raise RuntimeError("rewrite skipped (--force-fallback)")
         text, usage = _real_call_rewrite(question, history)
     except Exception as exc:
         _trace["rewrite_error"] = f"{type(exc).__name__}: {exc}"
@@ -426,8 +429,8 @@ def run_question(row: dict, real_ids: set[str]) -> dict:
         rewrite = {"status": "rewritten", "question": result.search_query}
     elif _trace["rewrite_in_time"]:
         rewrite = {"status": "unchanged", "question": result.search_query}
-    else:  # timed out or errored: the original question was searched
-        rewrite = {"status": "fell back to original", "question": result.search_query,
+    else:  # timed out or errored: the pipeline's fallback query was searched
+        rewrite = {"status": "fell back", "question": result.search_query,
                    "error": _trace["rewrite_error"] or
                    f"no reply within {config.REWRITE_TIMEOUT_SECONDS}s"}
 
@@ -596,6 +599,8 @@ def summarise(set_name: str, records: list[dict], started: str, wall_s: float,
             "embedding_model": config.EMBEDDING_MODEL,
             "top_k": config.TOP_K,
             "max_context_rules": config.MAX_CONTEXT_RULES,
+            "rewrite_timeout_s": config.REWRITE_TIMEOUT_SECONDS,
+            "force_fallback": _force_fallback,
         },
         "note": note,
     }
@@ -709,6 +714,9 @@ def main() -> int:
                         help="required to run the frozen test set")
     parser.add_argument("--limit", type=int, default=None,
                         help="only run the first N questions (for a quick check)")
+    parser.add_argument("--force-fallback", action="store_true",
+                        help="make every follow-up rewrite fail at once, so the "
+                             "pipeline's fallback search query is used (followup set)")
     parser.add_argument("--note", default=None,
                         help="what changed since the last run; shown at the top of the summary")
     args = parser.parse_args()
@@ -723,6 +731,10 @@ def main() -> int:
     if args.limit:
         rows = rows[: args.limit]
 
+    global _force_fallback
+    _force_fallback = args.force_fallback
+    if _force_fallback:
+        args.note = f"[forced fallback] {args.note or ''}".strip()
     pause_after_previous_run()
     install_instrumentation()
     real_ids = handbook_rule_ids()
