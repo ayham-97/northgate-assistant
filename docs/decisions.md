@@ -119,3 +119,21 @@ now wait up to 0.5 s longer for a slow rewrite.
 Note: the forced NEW run (1139) has total p95 12.1 s because its first question's search
 took 8.4 s with no rate limit (a cold-connection or network blip); with 6 questions the
 p95 is close to the slowest single question.
+
+### Follow-up adjustment: timeout 2.0 s → 2.5 s (branch `exp/rewrite-timeout`, merged)
+
+**Why the standalone timing was misleading:** `eval/measure_rewrite.py` fired its 30
+calls back to back, so after the first one every call reused a warm connection to the
+API. In the pipeline (and in the live app) each follow-up comes after a gap: 21 s of
+eval pacing then, a visitor's reading time live. The rewrite is also the first API call
+of the question, run in a background thread. So it often pays for a new connection, and
+F01 (the first question of a process) also pays for starting the client. Alone: p95
+1.39 s, max 1.53 s. In the pipeline: p95 1.88–1.94 s, one call 2.01 s. The 2.0 s pick
+was based on the warm numbers.
+
+**Run** `results/2026-12-06_1216_followup` (REWRITE_TIMEOUT_SECONDS 2.5, Voyage Tier 1,
+0 rate-limit waits): 6/6, hit 5/5, MRR 0.800, all 6 rewritten (none fell back). Rewrite
+p50 1.10 s / p95 2.04 s: F01 2.00 s and F06 2.05 s would have fallen back at 2.0 s. Total
+p50 4.93 s / p95 11.37 s. The p95 is F01 alone (13.2 s: rewrite 2.0 s + search 6.8 s on
+a cold start); the other five took 3.5–6.0 s. Kept: still 6/6, and the extra 0.5 s only
+applies when a rewrite is slow, which is when it used to fall back.
