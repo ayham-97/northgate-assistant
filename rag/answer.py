@@ -240,7 +240,7 @@ def gather_rules(matches: list[dict]) -> list[dict]:
         fetched = (
             clients.with_retries(
                 lambda: clients.supabase()
-                .table("chunks")
+                .table(config.CHUNKS_TABLE)
                 .select("rule_id, title, content")
                 .in_("rule_id", wanted)
                 .execute(),
@@ -290,7 +290,7 @@ def named_rules(question: str) -> list[dict]:
     rows = (
         clients.with_retries(
             lambda: clients.supabase()
-            .table("chunks")
+            .table(config.CHUNKS_TABLE)
             .select("rule_id, title, content")
             .in_("rule_id", ids)
             .execute(),

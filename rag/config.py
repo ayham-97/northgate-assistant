@@ -72,7 +72,7 @@ RRF_K = 60
 # weight lets the vector ranking lead. Both 1.0 = the original hybrid_search
 # order. 0.25 chosen over 0.5 by the keep rule (dev MRR 0.833 -> 0.889,
 # docs/decisions.md, Experiment 2). A rule named by ID is always ranked 1st.
-HYBRID_SEARCH_FUNCTION = "hybrid_search_v2"
+HYBRID_SEARCH_FUNCTION = "hybrid_search_v3"
 VECTOR_WEIGHT = 1.0
 KEYWORD_WEIGHT = 0.25
 
@@ -84,6 +84,18 @@ KEYWORD_WEIGHT = 0.25
 # and is checked before the rerank call. If the rerank call still fails after
 # its retries, the fused order is used instead.
 RERANK_MODEL = "rerank-3-lite"
+
+# Experiment 5 (contextual retrieval, sql/006_chunks_exp.sql): the table the
+# answer step reads rules from (named and Related rules) and the experiment
+# ingest writes to. The live app on main uses "chunks" and hybrid_search_v2.
+CHUNKS_TABLE = "chunks_exp"
+EXP_CHUNKS_TABLE = "chunks_exp"
+
+# Version C: generated retrieval context per rule (rag/contexts.py).
+CONTEXT_MODEL = "claude-haiku-5-5"
+CONTEXT_EFFORT = "low"
+CONTEXT_MAX_TOKENS = 1000  # thinking included; contexts are 1-2 sentences
+CONTEXTS_FILE = "data/contexts_exp.json"
 RERANK_CANDIDATES = 20
 
 # Maximum rules passed to the model: the TOP_K matches plus the rules named in
