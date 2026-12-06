@@ -88,6 +88,8 @@ def _reset_trace() -> None:
         rewrite_usage=None,
         rewrite_error=None,
         rewrite_in_time=False,
+        rerank_s=None,          # None when no rerank call (cut-off, or main)
+        rerank_tokens=0,
     )
 
 
@@ -97,6 +99,7 @@ _real_embed = clients.embed
 _real_supabase = clients.supabase
 _real_anthropic = clients.anthropic_client
 _real_voyage = clients.voyage
+_real_rerank = getattr(clients, "rerank", None)
 
 
 def _timed_standalone(question, history, **kwargs):
@@ -149,6 +152,16 @@ def _timed_embed(texts, input_type):
                 _trace["rate_limit_hits"] += 1
 
 
+def _timed_rerank(query, documents, **kwargs):
+    start = time.perf_counter()
+    try:
+        reply = _real_rerank(query, documents, **kwargs)
+    finally:
+        _trace["rerank_s"] = (_trace["rerank_s"] or 0.0) + time.perf_counter() - start
+    _trace["rerank_tokens"] += reply.total_tokens
+    return reply
+
+
 class _VoyageProxy:
     """Records each Voyage embed request and whether it was rate-limited."""
 
@@ -183,11 +196,6 @@ class _TimedRpc:
         finally:
             if self._name.startswith("hybrid_search"):
                 _trace["search_s"] += time.perf_counter() - start
-        if self._name.startswith("hybrid_search"):
-            _trace["retrieved"] = [
-                {"rule_id": r["rule_id"], "similarity": r["similarity"]}
-                for r in (result.data or [])
-            ]
         return result
 
 
@@ -231,6 +239,8 @@ def install_instrumentation() -> None:
     answer.standalone_question = _timed_standalone
     answer._call_rewrite = _traced_call_rewrite
     clients.embed = _timed_embed
+    if _real_rerank is not None:
+        clients.rerank = _timed_rerank
     voyage_proxy = _VoyageProxy(_real_voyage())
     clients.voyage = lambda: voyage_proxy
     supabase_proxy = _SupabaseProxy(_real_supabase())
@@ -418,10 +428,14 @@ def run_question(row: dict, real_ids: set[str]) -> dict:
     total_s = time.perf_counter() - start
     record["errors_retried"] = errors
 
-    retrieved_ids = list(dict.fromkeys(r["rule_id"] for r in _trace["retrieved"]))
+    # The rules the pipeline actually used (after any rerank), best first.
+    retrieved_ids = list(dict.fromkeys(r["rule_id"] for r in result.retrieved))
     mentioned_ids = list(dict.fromkeys(answer.RULE_ID_PATTERN.findall(result.answer)))
     embed_cost = _trace["embed_tokens"] * config.PRICES_PER_MTOK[config.EMBEDDING_MODEL]["input"] / 1e6
     answer_cost = cost_of(_trace["answer_usage"], _trace["answer_model"])
+    rerank_model = getattr(config, "RERANK_MODEL", None)
+    rerank_cost = (_trace["rerank_tokens"] * config.PRICES_PER_MTOK[rerank_model]["input"] / 1e6
+                   if rerank_model else 0.0)
     rewrite_cost = cost_of(_trace["rewrite_usage"], config.REWRITE_MODEL)
     if history is None:
         rewrite = None
@@ -441,13 +455,14 @@ def run_question(row: dict, real_ids: set[str]) -> dict:
         mentioned_ids=mentioned_ids,
         context_ids=result.context_ids,
         retrieved_ids=retrieved_ids,
-        retrieved=_trace["retrieved"],
+        retrieved=result.retrieved,
         best_similarity=result.similarity,
         search_query=result.search_query,
         rewrite=rewrite,
         latency={
             "rewrite_s": _trace["rewrite_s"],
             "search_s": _trace["search_s"],
+            "rerank_s": _trace["rerank_s"],
             "answer_s": _trace["answer_s"],
             "total_s": total_s,
             "rate_limit_wait_s": _trace["rate_limit_wait_s"],
@@ -459,10 +474,12 @@ def run_question(row: dict, real_ids: set[str]) -> dict:
             "embedding": _trace["embed_tokens"],
             "answer": _trace["answer_usage"],
             "rewrite": _trace["rewrite_usage"],
+            "rerank": _trace["rerank_tokens"],
         },
         answer_model=_trace["answer_model"],
         cost_usd={"embedding": embed_cost, "rewrite": rewrite_cost, "answer": answer_cost,
-                  "pipeline": embed_cost + rewrite_cost + answer_cost},
+                  "rerank": rerank_cost,
+                  "pipeline": embed_cost + rewrite_cost + answer_cost + rerank_cost},
     )
 
     reasons: list[str] = []
@@ -550,7 +567,7 @@ def summarise(set_name: str, records: list[dict], started: str, wall_s: float,
             }
 
     latencies = {}
-    for stage in ("rewrite_s", "search_s", "search_clean_s", "answer_s",
+    for stage in ("rewrite_s", "search_s", "search_clean_s", "rerank_s", "answer_s",
                   "total_s", "total_clean_s", "rate_limit_wait_s"):
         values = [r["latency"][stage] for r in records
                   if r.get("latency", {}).get(stage) is not None]
@@ -560,6 +577,14 @@ def summarise(set_name: str, records: list[dict], started: str, wall_s: float,
     pipeline_cost = sum(r["cost_usd"]["pipeline"] for r in ok)
     grading_cost = sum(r["cost_usd"].get("grading", 0.0) for r in ok)
     avg_pipeline = pipeline_cost / len(ok) if ok else 0.0
+    reranked = [r for r in ok if r["latency"].get("rerank_s") is not None]
+    rerank_stats = {
+        "questions": len(reranked),
+        "avg_tokens": (sum(r["tokens"]["rerank"] for r in reranked) / len(reranked)
+                       if reranked else 0),
+        "avg_cost": (sum(r["cost_usd"]["rerank"] for r in reranked) / len(reranked)
+                     if reranked else 0.0),
+    }
     avg_grading = grading_cost / len(ok) if ok else 0.0
 
     metrics = {
@@ -586,6 +611,7 @@ def summarise(set_name: str, records: list[dict], started: str, wall_s: float,
         "latency": latencies,
         "cost_usd": {
             "avg_pipeline_per_question": avg_pipeline,
+            "rerank": rerank_stats,
             "avg_grading_per_question": avg_grading,
             "total_pipeline": pipeline_cost,
             "total_grading": grading_cost,
@@ -600,6 +626,7 @@ def summarise(set_name: str, records: list[dict], started: str, wall_s: float,
             "top_k": config.TOP_K,
             "max_context_rules": config.MAX_CONTEXT_RULES,
             "search_function": getattr(config, "HYBRID_SEARCH_FUNCTION", "hybrid_search"),
+            "rerank_model": getattr(config, "RERANK_MODEL", None),
             "vector_weight": getattr(config, "VECTOR_WEIGHT", 1.0),
             "keyword_weight": getattr(config, "KEYWORD_WEIGHT", 1.0),
             "rewrite_timeout_s": config.REWRITE_TIMEOUT_SECONDS,
@@ -630,6 +657,12 @@ def summarise(set_name: str, records: list[dict], started: str, wall_s: float,
                      f"rank; 0 if missing): {mrr:.3f}")
         for c, v in retrieval_by_category.items():
             lines.append(f"  - {c}: hit {rate(v['hits'], v['total'])} · MRR {v['mrr']:.3f}")
+    rs = metrics["cost_usd"]["rerank"]
+    if rs["questions"]:
+        lines.append(f"- **Rerank ({metrics['config']['rerank_model']}):** {rs['questions']}/{n} "
+                     f"questions reranked, {rs['avg_tokens']:.0f} tokens and "
+                     f"${rs['avg_cost']:.6f} per reranked question (list price; included "
+                     "in the pipeline cost below)")
     lines.append(f"- **Average cost per question:** ${avg_pipeline:.5f} pipeline "
                  f"(+ ${avg_grading:.5f} grading)")
     rl = metrics["rate_limit"]
@@ -639,6 +672,7 @@ def summarise(set_name: str, records: list[dict], started: str, wall_s: float,
     for stage, label in (("rewrite_s", "rewrite"),
                          ("search_clean_s", "retrieval (excl. rate-limit waits)"),
                          ("search_s", "retrieval (incl. rate-limit waits)"),
+                         ("rerank_s", "rerank"),
                          ("answer_s", "answer"),
                          ("total_clean_s", "**total (excl. rate-limit waits)**"),
                          ("total_s", "total (incl. rate-limit waits)")):
@@ -646,7 +680,8 @@ def summarise(set_name: str, records: list[dict], started: str, wall_s: float,
         lines.append(f"| {label} | {fmt_s(lat['p50'])} | {fmt_s(lat['p95'])} | {lat['n']} |")
     lines.append("")
     lines.append("Rewrite runs only on follow-ups (it is ~0 for a chat's first question). "
-                 "Retrieval = query embedding + hybrid search. A rate-limit wait is the "
+                 "Retrieval = query embedding + hybrid search. Rerank = the Voyage "
+                 "rerank call (not made for not_covered; not in retrieval). A rate-limit wait is the "
                  "time from a rate-limited Voyage request to the next attempt; the "
                  "\"excl.\" rows subtract it. Answer = the Haiku call (not made for "
                  "not_covered). The Phase 6 keep rule uses total p95 excl. rate-limit waits.")

@@ -5,7 +5,9 @@ Usage: uv run python eval/check_named_rules.py
 Runs the search the assistant uses (config.HYBRID_SEARCH_FUNCTION) for a few
 questions that name a rule ID, once per keyword weight in KEYWORD_WEIGHTS
 (vector weight from config), and checks the named rule is ranked 1st of the
-config.TOP_K rules returned. Also shows its vector rank ("—" = outside the
+config.TOP_K rules returned. With a reranker (config.RERANK_MODEL) the search
+returns the fused top RERANK_CANDIDATES and rag.answer.rerank() makes the final
+top TOP_K, as in the live pipeline; the check is on that final order. Also shows its vector rank ("—" = outside the
 vector top candidates, i.e. it was found by the keyword search only). Not part
 of the dev set: no answer or grading, search only. Exits non-zero on any miss.
 
@@ -22,7 +24,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from rag import clients, config  # noqa: E402
+from rag import answer, clients, config  # noqa: E402
 
 QUESTIONS = [
     ("What does BI-3.2 say?", "BI-3.2"),
@@ -42,7 +44,7 @@ def main() -> int:
                 lambda: clients.supabase().rpc(function, {
                     "query_text": question,
                     "query_embedding": embedding,
-                    "match_count": config.TOP_K,
+                    "match_count": getattr(config, "RERANK_CANDIDATES", config.TOP_K),
                     "candidate_count": config.HYBRID_CANDIDATES,
                     "rrf_k": config.RRF_K,
                     "vector_weight": config.VECTOR_WEIGHT,
@@ -50,6 +52,8 @@ def main() -> int:
                 }).execute(),
                 function,
             ).data or []
+            if getattr(config, "RERANK_MODEL", None):
+                rows, _ = answer.rerank(question, rows)
             ids = [r["rule_id"] for r in rows]
             hit = next((r for r in rows if r["rule_id"] == rule_id), None)
             results.append({
@@ -67,7 +71,10 @@ def main() -> int:
     stem = f"{now.strftime('%Y-%m-%d_%H%M')}_named_rule_check"
     lines = [
         f"# Named-rule check — {now.strftime('%Y-%m-%d %H:%M')}", "",
-        f"`{function}`, vector weight {config.VECTOR_WEIGHT}, top {config.TOP_K}. "
+        f"`{function}`, vector weight {config.VECTOR_WEIGHT}, top {config.TOP_K}"
+        + (f" after reranking the fused top {config.RERANK_CANDIDATES} with "
+           f"`{config.RERANK_MODEL}`" if getattr(config, "RERANK_MODEL", None) else "")
+        + ". "
         f"Passed {passed}/{len(results)}: the named rule must be ranked 1st. "
         "Vector rank \"—\" = outside the vector top "
         f"{config.HYBRID_CANDIDATES} (found by the keyword search only).", "",
