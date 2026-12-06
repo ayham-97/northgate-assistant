@@ -236,6 +236,11 @@ and the answer says "rent only", but labelled "route"), hit 22 → 23/24, MRR 0.
 0.938 (route 0.71 → 1.00); total p95 excl. waits 5.87 → 7.37s (kept via the "improves
 quality, under 8s" exception; rerank ~0.5s p50 / ~1s p95); cost $0.00047 → $0.00054.
 Follow-up 6/6 ×2, MRR 0.80 → 1.00. Named-rule check 9/9 after reranking.
+Phase 6 experiment 4 DROPPED (branch `exp/route-definition`, not merged): "answer" =
+handbook settles it incl. a definite no, "route" = approval needed and outcome open. D24
+passed, but D12 flipped route → answer in both runs (same shape as D24: CO-3.3 is a
+definite no), so the route guard dropped it. Multi-query retrieval and a calculator tool
+were considered and not attempted (reasons in `docs/decisions.md`).
 
 ## Next
 
