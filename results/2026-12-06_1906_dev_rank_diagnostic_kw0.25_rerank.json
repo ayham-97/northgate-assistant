@@ -1,0 +1,481 @@
+[
+  {
+    "id": "D08",
+    "question": "A flex member wants to sit at an empty dedicated desk, is that ok?",
+    "expected": [
+      "CO-3.3"
+    ],
+    "candidates": 29,
+    "rules": [
+      {
+        "rule_id": "CO-3.3",
+        "in_candidates": true,
+        "vector_rank": 1,
+        "keyword_rank": 2,
+        "fused_rank": 1,
+        "similarity": 0.447115269131378,
+        "rerank_rank": 2,
+        "rerank_score": 0.5509378910064697,
+        "in_top_k": true,
+        "lost_to": [
+          {
+            "rule_id": "CO-3.2",
+            "fused_rank": 2,
+            "vector_rank": 3,
+            "keyword_rank": 1,
+            "similarity": 0.415561772784153,
+            "final_rank": 1,
+            "rerank_score": 0.5661076903343201
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "D09",
+    "question": "The client finally got their ADGM licence, what do I do now?",
+    "expected": [
+      "ON-1.5",
+      "ON-1.6"
+    ],
+    "candidates": 25,
+    "rules": [
+      {
+        "rule_id": "ON-1.5",
+        "in_candidates": true,
+        "vector_rank": 1,
+        "keyword_rank": 1,
+        "fused_rank": 1,
+        "similarity": 0.563960254192368,
+        "rerank_rank": 1,
+        "rerank_score": 0.7708105444908142,
+        "in_top_k": true,
+        "lost_to": []
+      },
+      {
+        "rule_id": "ON-1.6",
+        "in_candidates": true,
+        "vector_rank": 3,
+        "keyword_rank": 9,
+        "fused_rank": 3,
+        "similarity": 0.397767502468676,
+        "rerank_rank": 2,
+        "rerank_score": 0.7136667966842651,
+        "in_top_k": true,
+        "lost_to": [
+          {
+            "rule_id": "ON-1.5",
+            "fused_rank": 1,
+            "vector_rank": 1,
+            "keyword_rank": 1,
+            "similarity": 0.563960254192368,
+            "final_rank": 1,
+            "rerank_score": 0.7708105444908142
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "D11",
+    "question": "Client is asking us to waive the late fee this month. Can I?",
+    "expected": [
+      "BI-2.2",
+      "AP-1.1"
+    ],
+    "candidates": 31,
+    "rules": [
+      {
+        "rule_id": "BI-2.2",
+        "in_candidates": true,
+        "vector_rank": 1,
+        "keyword_rank": 1,
+        "fused_rank": 1,
+        "similarity": 0.529341490825504,
+        "rerank_rank": 2,
+        "rerank_score": 0.775124192237854,
+        "in_top_k": true,
+        "lost_to": [
+          {
+            "rule_id": "AP-1.1",
+            "fused_rank": 2,
+            "vector_rank": 2,
+            "keyword_rank": 3,
+            "similarity": 0.510842800140385,
+            "final_rank": 1,
+            "rerank_score": 0.7961722016334534
+          }
+        ]
+      },
+      {
+        "rule_id": "AP-1.1",
+        "in_candidates": true,
+        "vector_rank": 2,
+        "keyword_rank": 3,
+        "fused_rank": 2,
+        "similarity": 0.510842800140385,
+        "rerank_rank": 1,
+        "rerank_score": 0.7961722016334534,
+        "in_top_k": true,
+        "lost_to": []
+      }
+    ]
+  },
+  {
+    "id": "D12",
+    "question": "A coworking member wants 24/7 access as a special arrangement. Can we do that?",
+    "expected": [
+      "CO-3.3",
+      "CO-5.2|AP-1.4"
+    ],
+    "candidates": 28,
+    "rules": [
+      {
+        "rule_id": "CO-3.3",
+        "in_candidates": true,
+        "vector_rank": 3,
+        "keyword_rank": 3,
+        "fused_rank": 3,
+        "similarity": 0.477452770547488,
+        "rerank_rank": 1,
+        "rerank_score": 0.8202126026153564,
+        "in_top_k": true,
+        "lost_to": []
+      },
+      {
+        "rule_id": "CO-5.2",
+        "in_candidates": false,
+        "vector_rank_all": 30,
+        "keyword_rank_all": 39,
+        "similarity": 0.306842604483447,
+        "in_top_k": false,
+        "lost_to": [
+          {
+            "rule_id": "CO-3.3",
+            "fused_rank": 3,
+            "vector_rank": 3,
+            "keyword_rank": 3,
+            "similarity": 0.477452770547488,
+            "final_rank": 1,
+            "rerank_score": 0.8202126026153564
+          },
+          {
+            "rule_id": "CO-1.3",
+            "fused_rank": 2,
+            "vector_rank": 2,
+            "keyword_rank": 1,
+            "similarity": 0.519807248127029,
+            "final_rank": 2,
+            "rerank_score": 0.8069563508033752
+          },
+          {
+            "rule_id": "FA-1.3",
+            "fused_rank": 1,
+            "vector_rank": 1,
+            "keyword_rank": 5,
+            "similarity": 0.541740059852604,
+            "final_rank": 3,
+            "rerank_score": 0.776437520980835
+          },
+          {
+            "rule_id": "CO-3.2",
+            "fused_rank": 5,
+            "vector_rank": 5,
+            "keyword_rank": 11,
+            "similarity": 0.411814451217654,
+            "final_rank": 4,
+            "rerank_score": 0.7606362104415894
+          },
+          {
+            "rule_id": "FD-1.3",
+            "fused_rank": 4,
+            "vector_rank": 4,
+            "keyword_rank": 2,
+            "similarity": 0.44663351774216,
+            "final_rank": 5,
+            "rerank_score": 0.7440398931503296
+          }
+        ]
+      },
+      {
+        "rule_id": "AP-1.4",
+        "in_candidates": true,
+        "vector_rank": 19,
+        "keyword_rank": null,
+        "fused_rank": 19,
+        "similarity": 0.343536812837504,
+        "rerank_rank": 8,
+        "rerank_score": 0.544275164604187,
+        "in_top_k": false,
+        "lost_to": [
+          {
+            "rule_id": "CO-3.3",
+            "fused_rank": 3,
+            "vector_rank": 3,
+            "keyword_rank": 3,
+            "similarity": 0.477452770547488,
+            "final_rank": 1,
+            "rerank_score": 0.8202126026153564
+          },
+          {
+            "rule_id": "CO-1.3",
+            "fused_rank": 2,
+            "vector_rank": 2,
+            "keyword_rank": 1,
+            "similarity": 0.519807248127029,
+            "final_rank": 2,
+            "rerank_score": 0.8069563508033752
+          },
+          {
+            "rule_id": "FA-1.3",
+            "fused_rank": 1,
+            "vector_rank": 1,
+            "keyword_rank": 5,
+            "similarity": 0.541740059852604,
+            "final_rank": 3,
+            "rerank_score": 0.776437520980835
+          },
+          {
+            "rule_id": "CO-3.2",
+            "fused_rank": 5,
+            "vector_rank": 5,
+            "keyword_rank": 11,
+            "similarity": 0.411814451217654,
+            "final_rank": 4,
+            "rerank_score": 0.7606362104415894
+          },
+          {
+            "rule_id": "FD-1.3",
+            "fused_rank": 4,
+            "vector_rank": 4,
+            "keyword_rank": 2,
+            "similarity": 0.44663351774216,
+            "final_rank": 5,
+            "rerank_score": 0.7440398931503296
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "D18",
+    "question": "Someone who isn't a member wants Meeting Room 2 for 3 hours tomorrow. How much, and when do they pay?",
+    "expected": [
+      "CO-3.5",
+      "MR-1.1"
+    ],
+    "candidates": 28,
+    "rules": [
+      {
+        "rule_id": "CO-3.5",
+        "in_candidates": true,
+        "vector_rank": 2,
+        "keyword_rank": 1,
+        "fused_rank": 2,
+        "similarity": 0.537708401680008,
+        "rerank_rank": 2,
+        "rerank_score": 0.7607228755950928,
+        "in_top_k": true,
+        "lost_to": [
+          {
+            "rule_id": "MR-1.1",
+            "fused_rank": 1,
+            "vector_rank": 1,
+            "keyword_rank": 3,
+            "similarity": 0.547408699989334,
+            "final_rank": 1,
+            "rerank_score": 0.7654465436935425
+          }
+        ]
+      },
+      {
+        "rule_id": "MR-1.1",
+        "in_candidates": true,
+        "vector_rank": 1,
+        "keyword_rank": 3,
+        "fused_rank": 1,
+        "similarity": 0.547408699989334,
+        "rerank_rank": 1,
+        "rerank_score": 0.7654465436935425,
+        "in_top_k": true,
+        "lost_to": []
+      }
+    ]
+  },
+  {
+    "id": "D20",
+    "question": "An Executive Office client has used 6 hours of meeting rooms this month. How do we bill that?",
+    "expected": [
+      "CO-3.1",
+      "MR-1.1"
+    ],
+    "candidates": 30,
+    "rules": [
+      {
+        "rule_id": "CO-3.1",
+        "in_candidates": true,
+        "vector_rank": 3,
+        "keyword_rank": 3,
+        "fused_rank": 3,
+        "similarity": 0.509661138057723,
+        "rerank_rank": 2,
+        "rerank_score": 0.6958236694335938,
+        "in_top_k": true,
+        "lost_to": [
+          {
+            "rule_id": "CO-3.5",
+            "fused_rank": 2,
+            "vector_rank": 2,
+            "keyword_rank": 1,
+            "similarity": 0.569352865219132,
+            "final_rank": 1,
+            "rerank_score": 0.7201833724975586
+          }
+        ]
+      },
+      {
+        "rule_id": "MR-1.1",
+        "in_candidates": true,
+        "vector_rank": 1,
+        "keyword_rank": 4,
+        "fused_rank": 1,
+        "similarity": 0.585780560970323,
+        "rerank_rank": 4,
+        "rerank_score": 0.660457193851471,
+        "in_top_k": true,
+        "lost_to": [
+          {
+            "rule_id": "CO-3.5",
+            "fused_rank": 2,
+            "vector_rank": 2,
+            "keyword_rank": 1,
+            "similarity": 0.569352865219132,
+            "final_rank": 1,
+            "rerank_score": 0.7201833724975586
+          },
+          {
+            "rule_id": "CO-3.1",
+            "fused_rank": 3,
+            "vector_rank": 3,
+            "keyword_rank": 3,
+            "similarity": 0.509661138057723,
+            "final_rank": 2,
+            "rerank_score": 0.6958236694335938
+          },
+          {
+            "rule_id": "CO-3.2",
+            "fused_rank": 4,
+            "vector_rank": 4,
+            "keyword_rank": 2,
+            "similarity": 0.484556344370189,
+            "final_rank": 3,
+            "rerank_score": 0.6617909669876099
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "D24",
+    "question": "Client says he'll renew if we take 10% off his outgoings. Is that possible?",
+    "expected": [
+      "RN-1.5",
+      "RN-1.4|CO-5.2"
+    ],
+    "candidates": 31,
+    "rules": [
+      {
+        "rule_id": "RN-1.5",
+        "in_candidates": true,
+        "vector_rank": 3,
+        "keyword_rank": null,
+        "fused_rank": 10,
+        "similarity": 0.345660111049421,
+        "rerank_rank": 1,
+        "rerank_score": 0.8103877305984497,
+        "in_top_k": true,
+        "lost_to": []
+      },
+      {
+        "rule_id": "RN-1.4",
+        "in_candidates": true,
+        "vector_rank": 1,
+        "keyword_rank": 11,
+        "fused_rank": 2,
+        "similarity": 0.372543334960938,
+        "rerank_rank": 5,
+        "rerank_score": 0.5635577440261841,
+        "in_top_k": true,
+        "lost_to": [
+          {
+            "rule_id": "RN-1.5",
+            "fused_rank": 10,
+            "vector_rank": 3,
+            "keyword_rank": null,
+            "similarity": 0.345660111049421,
+            "final_rank": 1,
+            "rerank_score": 0.8103877305984497
+          },
+          {
+            "rule_id": "SL-1.3",
+            "fused_rank": 15,
+            "vector_rank": 11,
+            "keyword_rank": null,
+            "similarity": 0.265039610571796,
+            "final_rank": 2,
+            "rerank_score": 0.6498610377311707
+          },
+          {
+            "rule_id": "CO-5.2",
+            "fused_rank": 18,
+            "vector_rank": 18,
+            "keyword_rank": null,
+            "similarity": 0.220681955279288,
+            "final_rank": 3,
+            "rerank_score": 0.6290952563285828
+          },
+          {
+            "rule_id": "RN-1.2",
+            "fused_rank": 1,
+            "vector_rank": 2,
+            "keyword_rank": 3,
+            "similarity": 0.35089893926395,
+            "final_rank": 4,
+            "rerank_score": 0.5769014358520508
+          }
+        ]
+      },
+      {
+        "rule_id": "CO-5.2",
+        "in_candidates": true,
+        "vector_rank": 18,
+        "keyword_rank": null,
+        "fused_rank": 18,
+        "similarity": 0.220681955279288,
+        "rerank_rank": 3,
+        "rerank_score": 0.6290952563285828,
+        "in_top_k": true,
+        "lost_to": [
+          {
+            "rule_id": "RN-1.5",
+            "fused_rank": 10,
+            "vector_rank": 3,
+            "keyword_rank": null,
+            "similarity": 0.345660111049421,
+            "final_rank": 1,
+            "rerank_score": 0.8103877305984497
+          },
+          {
+            "rule_id": "SL-1.3",
+            "fused_rank": 15,
+            "vector_rank": 11,
+            "keyword_rank": null,
+            "similarity": 0.265039610571796,
+            "final_rank": 2,
+            "rerank_score": 0.6498610377311707
+          }
+        ]
+      }
+    ]
+  }
+]

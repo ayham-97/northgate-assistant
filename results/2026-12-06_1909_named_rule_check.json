@@ -1,0 +1,146 @@
+[
+  {
+    "question": "What does BI-3.2 say?",
+    "rule_id": "BI-3.2",
+    "keyword_weight": 1.0,
+    "first": "BI-3.2",
+    "passed": true,
+    "vector_rank": 3,
+    "keyword_rank": 1,
+    "returned": [
+      "BI-3.2",
+      "BI-3.1",
+      "BI-2.4",
+      "BI-2.1",
+      "BI-2.2"
+    ]
+  },
+  {
+    "question": "What does BI-3.2 say?",
+    "rule_id": "BI-3.2",
+    "keyword_weight": 0.5,
+    "first": "BI-3.2",
+    "passed": true,
+    "vector_rank": 3,
+    "keyword_rank": 1,
+    "returned": [
+      "BI-3.2",
+      "BI-3.1",
+      "BI-2.4",
+      "BI-2.1",
+      "BI-2.2"
+    ]
+  },
+  {
+    "question": "What does BI-3.2 say?",
+    "rule_id": "BI-3.2",
+    "keyword_weight": 0.25,
+    "first": "BI-3.2",
+    "passed": true,
+    "vector_rank": 3,
+    "keyword_rank": 1,
+    "returned": [
+      "BI-3.2",
+      "BI-3.1",
+      "BI-2.4",
+      "BI-2.1",
+      "BI-2.2"
+    ]
+  },
+  {
+    "question": "Explain RN-1.5",
+    "rule_id": "RN-1.5",
+    "keyword_weight": 1.0,
+    "first": "RN-1.5",
+    "passed": true,
+    "vector_rank": 3,
+    "keyword_rank": 1,
+    "returned": [
+      "RN-1.5",
+      "AP-1.1",
+      "RN-1.2",
+      "RN-1.4",
+      "TE-1.5"
+    ]
+  },
+  {
+    "question": "Explain RN-1.5",
+    "rule_id": "RN-1.5",
+    "keyword_weight": 0.5,
+    "first": "RN-1.5",
+    "passed": true,
+    "vector_rank": 3,
+    "keyword_rank": 1,
+    "returned": [
+      "RN-1.5",
+      "RN-1.2",
+      "RN-1.4",
+      "TE-1.5",
+      "AP-1.2"
+    ]
+  },
+  {
+    "question": "Explain RN-1.5",
+    "rule_id": "RN-1.5",
+    "keyword_weight": 0.25,
+    "first": "RN-1.5",
+    "passed": true,
+    "vector_rank": 3,
+    "keyword_rank": 1,
+    "returned": [
+      "RN-1.5",
+      "RN-1.2",
+      "RN-1.4",
+      "TE-1.5",
+      "AP-1.2"
+    ]
+  },
+  {
+    "question": "Is MR-1.4 about cancellations?",
+    "rule_id": "MR-1.4",
+    "keyword_weight": 1.0,
+    "first": "MR-1.4",
+    "passed": true,
+    "vector_rank": 1,
+    "keyword_rank": 1,
+    "returned": [
+      "MR-1.4",
+      "AP-1.1",
+      "MR-1.5",
+      "MR-1.1",
+      "AP-1.2"
+    ]
+  },
+  {
+    "question": "Is MR-1.4 about cancellations?",
+    "rule_id": "MR-1.4",
+    "keyword_weight": 0.5,
+    "first": "MR-1.4",
+    "passed": true,
+    "vector_rank": 1,
+    "keyword_rank": 1,
+    "returned": [
+      "MR-1.4",
+      "AP-1.1",
+      "MR-1.5",
+      "MR-1.1",
+      "AP-1.2"
+    ]
+  },
+  {
+    "question": "Is MR-1.4 about cancellations?",
+    "rule_id": "MR-1.4",
+    "keyword_weight": 0.25,
+    "first": "MR-1.4",
+    "passed": true,
+    "vector_rank": 1,
+    "keyword_rank": 1,
+    "returned": [
+      "MR-1.4",
+      "AP-1.1",
+      "MR-1.5",
+      "MR-1.1",
+      "AP-1.2"
+    ]
+  }
+]

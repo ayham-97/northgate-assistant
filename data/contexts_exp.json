@@ -1,0 +1,610 @@
+{
+  "AP-1.1": {
+    "key": "8b693261e8dcdbcb",
+    "file": "handbook/11-approvals.md",
+    "title": "Money decisions that need the Centre Manager",
+    "context": "A client wants a discount, a waived late fee or cancellation charge, a smaller deposit, a payment plan or extension, or a refund after an event, and asks whether staff can agree to it. Someone asks whether they can deduct unpaid rent or damages from a deposit, waive an access card or IT setup fee, or pay an agent commission.",
+    "applies_when_removed": "**Applies when:** A client asks for anything involving money that isn't the standard price, or a staff member is unsure whether they can agree to it.",
+    "model": "claude-haiku-5-5"
+  },
+  "AP-1.2": {
+    "key": "b9a2bcb0dc169d5a",
+    "file": "handbook/11-approvals.md",
+    "title": "Contract and client decisions that need the Centre Manager",
+    "context": "Staff are asked whether a client can get a renewal price or increase, flexible terms to keep them from leaving, or a lower early-exit amount. Other questions cover ending a lease for non-payment, sending a final notice, moving an onboarding client to another staff member, event quotes, staying late for an event, booking the building on a public holiday, or requesting a lease longer than one year.",
+    "applies_when_removed": "**Applies when:** A staff member needs to know who decides on a contract, a renewal, a termination or an event.",
+    "model": "claude-haiku-5-5"
+  },
+  "AP-1.3": {
+    "key": "1c6d5ed45bbb47c3",
+    "file": "handbook/11-approvals.md",
+    "title": "Decisions that need the Compliance Officer",
+    "context": "A client has passed or is waiting on KYC checks, and a staff member asks whether they are approved, cleared to renew, or can be sent a lease or renewal agreement. It also covers someone asking whether a different document can be accepted in place of a required KYC document.",
+    "applies_when_removed": "**Applies when:** A staff member needs to know who approves a client, or whether a compliance decision is needed.",
+    "model": "claude-haiku-5-5"
+  },
+  "AP-1.4": {
+    "key": "389f4f0b1000e8f1",
+    "file": "handbook/11-approvals.md",
+    "title": "When a decision isn't listed",
+    "context": "A client asks for something involving money or a contract change that isn't on the listed exception or decision lists, or a staff member is unsure whether they can agree to a request on the spot. It covers the fallback case: what to do when nobody has written down a specific answer, and whether staff can promise anything to the client in the meantime.",
+    "applies_when_removed": "**Applies when:** A staff member isn't sure whether they can agree to something.",
+    "model": "claude-haiku-5-5"
+  },
+  "BI-1.1": {
+    "key": "1565b89fef0236b6",
+    "file": "handbook/05-billing-collections.md",
+    "title": "What a monthly invoice includes",
+    "context": "Staff get asked what appears on an annual-contract client's monthly invoice, such as whether rent, building service charges, the service package, or add-ons like call answering, café purchases or IT setup work are included, or whether VAT is shown on the invoice. It also covers questions about how coworking memberships are billed, since those are paid as a single monthly amount instead.",
+    "applies_when_removed": "**Applies when:** Someone asks what a client is billed for each month or why an invoice amount looks different.",
+    "model": "claude-haiku-5-5"
+  },
+  "BI-1.2": {
+    "key": "22751943a54aef66",
+    "file": "handbook/05-billing-collections.md",
+    "title": "Due date",
+    "context": "A client asks when their invoice is due, how many days they have to pay, or how to send proof of payment after a bank transfer. Staff may also get questions about the due date calculation, such as what date an invoice dated on a given day falls due.",
+    "applies_when_removed": "**Applies when:** Someone asks when a client must pay, or how many days a client is overdue.",
+    "model": "claude-haiku-5-5"
+  },
+  "BI-1.3": {
+    "key": "e1dff6ab88b59d79",
+    "file": "handbook/05-billing-collections.md",
+    "title": "Security deposit",
+    "context": "A client on an annual contract asks how much security deposit they need to pay, or whether it can be reduced, for example when they are renewing. It also covers questions about whether the deposit includes outgoings or the service package, and what happens to the deposit when the lease ends.",
+    "applies_when_removed": "**Applies when:** Someone asks how much deposit a client pays, or what the deposit covers.",
+    "model": "claude-haiku-5-5"
+  },
+  "BI-2.1": {
+    "key": "c1216f8d1c7d7103",
+    "file": "handbook/05-billing-collections.md",
+    "title": "Payment reminders before and after the due date",
+    "context": "Staff are asking which reminder to send when an invoice is close to or past its due date, such as a polite nudge the day before, a second reminder in the first week overdue, or a formal notice with the statement of account from day 8 to 21. It also covers how to log each reminder and the client's reply, and what to do when a client is on an approved payment plan.",
+    "applies_when_removed": "**Applies when:** A client's invoice is close to its due date or unpaid.",
+    "model": "claude-haiku-5-5"
+  },
+  "BI-2.2": {
+    "key": "c1056266af516974",
+    "file": "handbook/05-billing-collections.md",
+    "title": "Late payment fee",
+    "context": "A client's invoice has been unpaid for more than three weeks past the due date and staff want to know whether a late fee gets added, how much it is, and whether it keeps building each month. Also covers requests from a client to have the late fee waived or reduced, and questions about how the fee is applied to clients on a payment plan.",
+    "applies_when_removed": "**Applies when:** A client's balance is more than 21 days overdue.",
+    "model": "claude-haiku-5-5"
+  },
+  "BI-2.3": {
+    "key": "618d84011d6d0bbd",
+    "file": "handbook/05-billing-collections.md",
+    "title": "Deducting from the security deposit",
+    "context": "A client's invoice or balance has been overdue for more than three weeks and someone asks whether the unpaid amount can be taken out of their security deposit, or how the top-up works afterwards. It covers the Centre Manager's decision on deducting from a deposit and the client's obligation to restore it, but not late fees or the final notice step.",
+    "applies_when_removed": "**Applies when:** A client's balance is more than 21 days overdue and the deposit is being used to cover it.",
+    "model": "claude-haiku-5-5"
+  },
+  "BI-2.4": {
+    "key": "498cc747f7f3249b",
+    "file": "handbook/05-billing-collections.md",
+    "title": "Final notice",
+    "context": "A client still owes money after late fees and a deposit deduction have already been applied, and staff are asking whether to send the final notice or what it must say. It covers the final warning before lease termination, including the 5-business-day deadline and who signs off on it.",
+    "applies_when_removed": "**Applies when:** A client has not paid despite reminders, the late fee and a deposit deduction.",
+    "model": "claude-haiku-5-5"
+  },
+  "BI-3.1": {
+    "key": "2fee458af352d5dc",
+    "file": "handbook/05-billing-collections.md",
+    "title": "Payment plans",
+    "context": "A client who says they can't pay an overdue balance in full and wants to split it into instalments over a few months, or asks whether a payment plan is possible. Covers what staff should do when such a request comes in, including not promising anything themselves.",
+    "applies_when_removed": "**Applies when:** A client asks to pay in instalments or asks for more time to pay.",
+    "model": "claude-haiku-5-5"
+  },
+  "BI-3.2": {
+    "key": "36d68feb5186f9d6",
+    "file": "handbook/05-billing-collections.md",
+    "title": "When to escalate a collections case",
+    "context": "Covers collections cases where a client disputes an invoice amount, asks for a payment plan or extension, or stops replying after two contact attempts, so staff know when to pass the case to the Centre Manager. Also covers a client who says they have already paid but the payment does not appear on Finance's list, where proof of payment and a Finance check come first.",
+    "applies_when_removed": "**Applies when:** A collections case is not moving forward through the normal reminders.",
+    "model": "claude-haiku-5-5"
+  },
+  "CM-1.1": {
+    "key": "186be55bf72cce3b",
+    "file": "handbook/10-compliance.md",
+    "title": "Compliance roles at Northgate",
+    "context": "A client asks who at Northgate signs off on their account, or whether a receptionist can approve them after collecting their documents. Staff ask who covers for the Compliance Officer when they are away, or whether they can screen or clear a new client or renewal themselves.",
+    "applies_when_removed": "**Applies when:** Someone asks who handles compliance, who approves new clients, or who to contact about a KYC question.",
+    "model": "claude-haiku-5-5"
+  },
+  "CM-1.2": {
+    "key": "31a857d236886008",
+    "file": "handbook/10-compliance.md",
+    "title": "Who needs KYC",
+    "context": "Staff asking which clients need KYC checks before a lease goes out, such as whether a new annual-contract company's shareholders, directors, beneficial owners or signatory must be covered, or what a monthly coworking member or day-pass guest has to provide. It covers which parties and documents apply to each type of client, not how to handle a client who refuses to share documents.",
+    "applies_when_removed": "**Applies when:** Someone asks which clients need KYC or what documents to collect.",
+    "model": "claude-haiku-5-5"
+  },
+  "CM-1.3": {
+    "key": "d7eeedf77cb74cad",
+    "file": "handbook/10-compliance.md",
+    "title": "Clients who don't want to share documents",
+    "context": "A client pushes back on handing over a KYC document, or asks whether a document can be swapped for another one or deleted afterwards. Someone at the front desk wants to know what to say to a reluctant client, or whether they can accept an alternative themselves.",
+    "applies_when_removed": "**Applies when:** A client refuses or hesitates to provide a KYC document, or asks what happens to their documents.",
+    "model": "claude-haiku-5-5"
+  },
+  "CM-1.4": {
+    "key": "8142e5a3e27a6757",
+    "file": "handbook/10-compliance.md",
+    "title": "Expired documents and renewals",
+    "context": "A client's trade licence, passport or Emirates ID has run out, or a staff member spots an expired document in a client's file outside of a renewal. It covers what to do next: asking the client for a fresh copy, filing it, and telling the Compliance Officer, and it also covers renewal reviews.",
+    "applies_when_removed": "**Applies when:** A client's licence or ID has expired, or a renewal is coming up.",
+    "model": "claude-haiku-5-5"
+  },
+  "CM-1.5": {
+    "key": "ab43bfae8117e08a",
+    "file": "handbook/10-compliance.md",
+    "title": "Keeping client information confidential",
+    "context": "Staff ask where KYC documents and client information may be saved, whether they can email or store them on a personal phone or laptop, and whether they can share a client's company name, office number or contact details with another client or a visitor. It also covers a visitor asking whether a member is expecting them, which staff may confirm.",
+    "applies_when_removed": "**Applies when:** A staff member handles client documents or is asked for information about a client.",
+    "model": "claude-haiku-5-5"
+  },
+  "CO-1.1": {
+    "key": "2e6f368da4b35126",
+    "file": "handbook/01-company.md",
+    "title": "About Northgate Workspace",
+    "context": "Staff are asked where Northgate is located, what the centre has (offices, desks, meeting rooms, event space, cafés), or who its clients are, for example when a visitor asks \"where are you based?\" or a prospect asks whether they can set up their ADGM company here.",
+    "applies_when_removed": "**Applies when:** Someone asks what Northgate is, where it is, or how big it is.",
+    "model": "claude-haiku-5-5"
+  },
+  "CO-1.2": {
+    "key": "4883e9557e0ad534",
+    "file": "handbook/01-company.md",
+    "title": "Services overview",
+    "context": "A client asks what kinds of contract Northgate offers, or whether a coworking membership or day pass can give them a registered address for an ADGM licence. Staff also get questions about which product fits a particular need, such as a single day's use, a booked meeting room or event space, or an office or desk on an annual contract.",
+    "applies_when_removed": "**Applies when:** Someone asks what Northgate offers or which option suits a client.",
+    "model": "claude-haiku-5-5"
+  },
+  "CO-1.3": {
+    "key": "c7364b384adac8dd",
+    "file": "handbook/01-company.md",
+    "title": "Opening hours and centre access",
+    "context": "Covers questions about when reception is open and when members can get into the centre, such as a client asking whether they can come in on a weekend or in the evening. Applies differently to annual-contract members with access cards, coworking members, and day-pass guests.",
+    "applies_when_removed": "**Applies when:** Someone asks when the centre or reception is open, or who can enter outside working hours.",
+    "model": "claude-haiku-5-5"
+  },
+  "CO-1.4": {
+    "key": "8edef11fc6bce8e3",
+    "file": "handbook/01-company.md",
+    "title": "Public holidays and Ramadan hours",
+    "context": "A staff member is asked whether the centre or reception is open on a UAE public holiday or during Ramadan, or what the earlier Ramadan closing time is. It also covers questions about when holiday and Ramadan hours are announced, and whether annual-contract members can still get in with their access cards on those days.",
+    "applies_when_removed": "**Applies when:** Someone asks about opening hours on public holidays or during Ramadan.",
+    "model": "claude-haiku-5-5"
+  },
+  "CO-2.1": {
+    "key": "4e7cc85ac0999f6c",
+    "file": "handbook/01-company.md",
+    "title": "Internal contacts: who to email for what",
+    "context": "Staff asking which internal email address to use for a request, such as a supplier invoice, a client payment or balance question, a refund or budget approval, a marketing or event promotion request, or an escalation. Also covers questions about who to contact for legal advice and where to find individual staff emails.",
+    "applies_when_removed": "**Applies when:** A staff member needs to know which team or address handles a request.",
+    "model": "claude-haiku-5-5"
+  },
+  "CO-2.2": {
+    "key": "6a27142bcf23aeb0",
+    "file": "handbook/01-company.md",
+    "title": "Phone extensions and external calls",
+    "context": "Covers staff questions about which internal extension to transfer a caller to, such as reception on level 18 or 19, meeting rooms, the cafés, the IT Officer or the Centre Manager. Also covers how to dial an outside number from a centre phone, or how a visitor or client reaches someone inside by phone from outside the building.",
+    "applies_when_removed": "**Applies when:** Someone needs to call a team, a room or a person inside the centre, or make an outside call from a centre phone.",
+    "model": "claude-haiku-5-5"
+  },
+  "CO-2.3": {
+    "key": "03582f6f1b49d7a9",
+    "file": "handbook/01-company.md",
+    "title": "Building management and security",
+    "context": "Staff are asked who handles building-level problems outside Northgate's own control, such as a broken or uncleaned washroom, lobby access or visitor passes at the entrance, parking, air conditioning the Office Assistant can't fix, or an emergency where building security needs calling. It also covers questions about whether a problem belongs to the building management company or to Northgate's own team.",
+    "applies_when_removed": "**Applies when:** Something concerns the tower, air conditioning, washrooms, lobby, parking or building security rather than the centre.",
+    "model": "claude-haiku-5-5"
+  },
+  "CO-3.1": {
+    "key": "95b1e0f752aff023",
+    "file": "handbook/01-company.md",
+    "title": "Private offices",
+    "context": "A client asks what private offices cost, what size they are, or what comes included, or whether a lockable office with 24/7 access is available. Someone also asks whether a discount on the listed office prices can be given, or why the final quote differs from the listed price.",
+    "applies_when_removed": "**Applies when:** A client asks about private offices, their prices or what is included.",
+    "model": "claude-haiku-5-5"
+  },
+  "CO-3.2": {
+    "key": "ab6acbe46c2be237",
+    "file": "handbook/01-company.md",
+    "title": "Semi-private workstations and dedicated desks",
+    "context": "A client asks about a booth, cubicle or dedicated desk, or wants to know what a single-person annual contract costs and what it includes, such as meeting room hours, the registered address or extras like a landline or voicemail. A staff member asks whether a discount on one of these desks or workstations needs approval.",
+    "applies_when_removed": "**Applies when:** A client asks about booths, cubicles or dedicated desks.",
+    "model": "claude-haiku-5-5"
+  },
+  "CO-3.3": {
+    "key": "80d91b9b1af2f022",
+    "file": "handbook/01-company.md",
+    "title": "Coworking memberships",
+    "context": "A receptionist or community manager gets asked whether a coworking membership (Flex Shared or Flex Desk) gives after-hours or weekend access, what the monthly cost is, or whether a coworking member can use their membership address to apply for an ADGM licence. It applies to prospects comparing monthly coworking against an annual office or desk, and to members asking what their plan includes.",
+    "applies_when_removed": "**Applies when:** Someone asks about coworking, hot desks or monthly memberships.",
+    "model": "claude-haiku-5-5"
+  },
+  "CO-3.4": {
+    "key": "0682508045066551",
+    "file": "handbook/01-company.md",
+    "title": "Day passes",
+    "context": "A visitor or prospective member asks about buying a one-day pass for coworking, a desk or a private office, or wants to know what a day pass includes, what it costs, or whether they can pay and show ID at reception. Someone also asks whether an Office Day is available on the date they want.",
+    "applies_when_removed": "**Applies when:** A visitor asks to work at Northgate for a day.",
+    "model": "claude-haiku-5-5"
+  },
+  "CO-3.5": {
+    "key": "37f72ffc52468a9e",
+    "file": "handbook/01-company.md",
+    "title": "Meeting rooms and event space",
+    "context": "Staff get questions about booking the meeting rooms or the event space, such as a client asking how much an hour or a full day in the Boardroom or a meeting room costs, whether catering or drinks are included, or how many people the event space holds. They also cover members asking whether their included monthly room hours apply, and requests for a discount on a room booking.",
+    "applies_when_removed": "**Applies when:** Someone asks about booking a meeting room or the event space, or about room prices.",
+    "model": "claude-haiku-5-5"
+  },
+  "CO-3.6": {
+    "key": "2d8444482c853d51",
+    "file": "handbook/01-company.md",
+    "title": "Add-ons and extras",
+    "context": "Covers questions about extra services that cost more than the base package, such as a P.O. box, a dedicated landline, call answering, printing, PRO support or private storage, and how they are billed. Also covers add-ons that must be booked through reception beforehand, such as meeting rooms or partner locations, when a member or staff member asks whether they need to reserve something first.",
+    "applies_when_removed": "**Applies when:** A member asks whether something is included in their package or costs extra.",
+    "model": "claude-haiku-5-5"
+  },
+  "CO-4.1": {
+    "key": "8e8786812f66967e",
+    "file": "handbook/01-company.md",
+    "title": "Onboarding paths by contract type",
+    "context": "Covers questions about how a new client gets onboarded, such as what steps follow a proposal for an office, booth, cubicle or dedicated desk, or what a coworking member or day-pass guest needs to bring and pay when signing up. Also covers staff asking whether a client applying for an ADGM licence must wait for the licence before the welcome email and move-in setup.",
+    "applies_when_removed": "**Applies when:** Someone asks how a new client signs up, or what is needed for a particular package.",
+    "model": "claude-haiku-5-5"
+  },
+  "CO-5.1": {
+    "key": "754313099fe6f942",
+    "file": "handbook/01-company.md",
+    "title": "Team roles",
+    "context": "Covers questions about who on the Northgate team handles what, such as who a new client should contact first, who reviews KYC documents, who fixes furniture or room temperature, who deals with visitors and calls, and who cleans the centre or washrooms.",
+    "applies_when_removed": "**Applies when:** Someone asks who does what, or who to go to for a task.",
+    "model": "claude-haiku-5-5"
+  },
+  "CO-5.2": {
+    "key": "6ca4006e630304f5",
+    "file": "handbook/01-company.md",
+    "title": "Escalation",
+    "context": "A client asks for a discount, a refund, a waiver or a payment plan, or a staff member is unsure how to handle a request or problem they can't resolve. It covers what to do before any money is promised and when to pass the matter to the Centre Manager.",
+    "applies_when_removed": "**Applies when:** A staff member is unsure how to handle a request, or a client asks for something involving money.",
+    "model": "claude-haiku-5-5"
+  },
+  "CO-5.3": {
+    "key": "f8973f53292e92e3",
+    "file": "handbook/01-company.md",
+    "title": "IT support for members",
+    "context": "A member asks for help with Wi-Fi, printing or a phone problem, or wants a monitor or other equipment installed, and staff need to know whether IT support is free or chargeable. It also covers when someone asks whether the AED 300 per hour setup fee can be waived.",
+    "applies_when_removed": "**Applies when:** A member asks for IT help or asks whether IT support costs extra.",
+    "model": "claude-haiku-5-5"
+  },
+  "FA-1.1": {
+    "key": "85f6e9e83e24f41c",
+    "file": "handbook/09-facilities.md",
+    "title": "Fixing problems inside the centre",
+    "context": "A member reports a broken chair, a light out in their office, a door that won't close, or a room that's too hot or cold, and staff ask who to tell or what to do next. It also covers IT faults raised by members and washroom problems, which go to building management instead.",
+    "applies_when_removed": "**Applies when:** A member reports something broken or not working inside the centre.",
+    "model": "claude-haiku-5-5"
+  },
+  "FA-1.2": {
+    "key": "4c406de62504e8d9",
+    "file": "handbook/09-facilities.md",
+    "title": "Cleaning",
+    "context": "A member asks who cleans the office, kitchen, meeting room or washroom, or wants extra office cleaning or a spill cleaned up quickly. Staff often get questions about when cleaning happens, how to book a bigger clean, or who to call for an urgent mess.",
+    "applies_when_removed": "**Applies when:** A member asks about cleaning, or an area of the centre needs cleaning.",
+    "model": "claude-haiku-5-5"
+  },
+  "FA-1.3": {
+    "key": "5d999f5b0eb3d0b0",
+    "file": "handbook/09-facilities.md",
+    "title": "After-hours use",
+    "context": "Covers questions about using the centre outside reception hours, such as an annual-contract member asking whether they can come in at night or on weekends with their access card, or someone asking who to contact for an urgent issue when no Northgate staff are on site. It also covers requests about letting a friend or colleague in on someone's card after hours, and whether to check that an office is locked when leaving.",
+    "applies_when_removed": "**Applies when:** A member wants to work outside reception hours, or something happens after hours.",
+    "model": "claude-haiku-5-5"
+  },
+  "FA-1.4": {
+    "key": "18a7dfccd741b8f0",
+    "file": "handbook/09-facilities.md",
+    "title": "Kitchen and shared areas",
+    "context": "Staff get questions from members about using the shared kitchens, such as storing or preparing light food, and about leaving food in the fridge over the week. They also get asked whether lounges or phone booths can be booked in advance, or how long a phone call in a booth is allowed to run.",
+    "applies_when_removed": "**Applies when:** A member asks about the kitchen, fridge, lounges or phone booths.",
+    "model": "claude-haiku-5-5"
+  },
+  "FA-1.5": {
+    "key": "f2d315a39582c4be",
+    "file": "handbook/09-facilities.md",
+    "title": "Emergencies",
+    "context": "A fire alarm goes off, someone reports smoke or a medical emergency, or a member asks what to do in an evacuation, including which exit to use, whether to take the lift, and where to meet. It also covers front desk staff asking about checking the centre is empty, who to call and in what order, and where the first aid kit is.",
+    "applies_when_removed": "**Applies when:** There is a fire alarm, a medical emergency, or any other emergency in the centre.",
+    "model": "claude-haiku-5-5"
+  },
+  "FD-1.1": {
+    "key": "74cbfe24b7993fff",
+    "file": "handbook/08-front-desk.md",
+    "title": "Visitors",
+    "context": "A visitor arrives at the lobby or reception and asks to be let in, or a receptionist needs to know how to check in someone who is coming to see a member or company. It also covers what to do while the visitor waits for the member to come down, including a visitor who tries to walk into the centre without being checked in.",
+    "applies_when_removed": "**Applies when:** A visitor arrives for a member, or a member asks how to bring in a guest.",
+    "model": "claude-haiku-5-5"
+  },
+  "FD-1.2": {
+    "key": "e527f225f4830c09",
+    "file": "handbook/08-front-desk.md",
+    "title": "Mail and small parcels",
+    "context": "A courier or post arrives for a client and the receptionist needs to know what to do with it, such as whether to put it in the client's office or hold it at the desk and email them. It also covers staff asking about a parcel that has arrived for someone without an office, or a large delivery like furniture that needs a different route.",
+    "applies_when_removed": "**Applies when:** Mail or a parcel arrives for a client, or a client asks about receiving mail.",
+    "model": "claude-haiku-5-5"
+  },
+  "FD-1.3": {
+    "key": "adecddef15c2ac96",
+    "file": "handbook/08-front-desk.md",
+    "title": "Access cards",
+    "context": "A member says they've lost their access card and asks what to do or what it costs to replace, or asks whether their card works at weekends or in the evening. It also covers requests to waive the replacement fee and questions about members locked out outside reception hours.",
+    "applies_when_removed": "**Applies when:** A member needs a new card, has lost a card, or their card is not working.",
+    "model": "claude-haiku-5-5"
+  },
+  "FD-1.4": {
+    "key": "37f01e98dfee3efc",
+    "file": "handbook/08-front-desk.md",
+    "title": "Wi-Fi",
+    "context": "A member asks for their Wi-Fi login or says they never got their details, or a visitor or day-pass guest asks for the guest Wi-Fi password. It also covers someone reporting that the internet is not connecting for them.",
+    "applies_when_removed": "**Applies when:** Someone asks for Wi-Fi access or has trouble connecting.",
+    "model": "claude-haiku-5-5"
+  },
+  "FD-1.5": {
+    "key": "cf8ed9534e0df26c",
+    "file": "handbook/08-front-desk.md",
+    "title": "Landlines and the call answering package",
+    "context": "A member asks reception to answer or take messages on their dedicated landline, or a staff member asks whether reception will pick up a member's calls, whether the member has the call answering package, or who looks after the line itself. It covers questions about answering in the company name, taking messages when the member is out, and emailing those messages on.",
+    "applies_when_removed": "**Applies when:** A member's line rings at reception, a member asks how their calls are handled, or a client asks about having their calls answered.",
+    "model": "claude-haiku-5-5"
+  },
+  "FD-1.6": {
+    "key": "2579b09bff2c2931",
+    "file": "handbook/08-front-desk.md",
+    "title": "Printing and lost property",
+    "context": "A member asks reception to print something, or wants to set up their own printer account and needs the setup link or help with it. Also covers questions about how printing is billed, and what to do when someone hands in or asks about lost property found in the centre.",
+    "applies_when_removed": "**Applies when:** A member asks about printing or setting up printer access, or something has been lost or found in the centre.",
+    "model": "claude-haiku-5-5"
+  },
+  "MR-1.1": {
+    "key": "366e77591e756b83",
+    "file": "handbook/07-meeting-rooms-events.md",
+    "title": "Booking a meeting room",
+    "context": "A member or outside guest wants to book a meeting room, or asks how their booking will be charged, whether it's counted against their included monthly hours, or when it is confirmed. It also covers someone asking how to make a room booking through reception.",
+    "applies_when_removed": "**Applies when:** Someone wants to book a meeting room, or asks how a booking is paid.",
+    "model": "claude-haiku-5-5"
+  },
+  "MR-1.2": {
+    "key": "c287d52d8dc0b68c",
+    "file": "handbook/07-meeting-rooms-events.md",
+    "title": "Choosing the right room",
+    "context": "A client asks which meeting room suits their group size, or wants a particular room that is already taken for their date. Someone also asks whether the room layout or seating can be changed for their booking.",
+    "applies_when_removed": "**Applies when:** A staff member is choosing a room for a booking, the requested room is not available, or a client asks to change a room's layout.",
+    "model": "claude-haiku-5-5"
+  },
+  "MR-1.3": {
+    "key": "634f2de570e86ff0",
+    "file": "handbook/07-meeting-rooms-events.md",
+    "title": "Catering for meetings and events",
+    "context": "A client wants food or drinks for a meeting or event, asks what catering costs, or wants to know how many people they need for lunch or a coffee break to qualify. Staff also get questions about how long food can stay out, whether drinks in the meeting room are included, or whether a catering discount is possible.",
+    "applies_when_removed": "**Applies when:** A client asks about food or catering, minimum numbers, or how long food stays out.",
+    "model": "claude-haiku-5-5"
+  },
+  "MR-1.4": {
+    "key": "626516f68c1d9b22",
+    "file": "handbook/07-meeting-rooms-events.md",
+    "title": "Rescheduling and cancelling bookings",
+    "context": "A client wants to cancel or move a meeting room booking, asking whether they will be charged, how much notice they need to give, or whether they can switch a session to another day. It also covers questions about long-term block bookings spread over several months, including whether sessions can be moved to a different date and whether a late cancellation fee can be waived.",
+    "applies_when_removed": "**Applies when:** A client wants to cancel or move a booking.",
+    "model": "claude-haiku-5-5"
+  },
+  "MR-1.5": {
+    "key": "217c5a235ee7a16b",
+    "file": "handbook/07-meeting-rooms-events.md",
+    "title": "Bookings on public holidays",
+    "context": "A client asks to book a meeting room or event space on a public holiday, or wants to know about the staffing fee for one. Also covers a confirmed booking that now falls on a public holiday announced after the booking was made, and what to tell the client in that case.",
+    "applies_when_removed": "**Applies when:** A client wants to book on a public holiday, or a public holiday is announced that falls on an existing booking.",
+    "model": "claude-haiku-5-5"
+  },
+  "MR-1.6": {
+    "key": "a6c298d4b9944345",
+    "file": "handbook/07-meeting-rooms-events.md",
+    "title": "Events",
+    "context": "A client wants to book the event space for a party or conference, asks how many guests it fits, or wants to know what the event will cost or when payment is due. Staff also get questions about running past 18:00, whether the front desk team will stay late, or how the after-hours charge works.",
+    "applies_when_removed": "**Applies when:** A client is planning or holding an event at Northgate, or an event will run past 18:00.",
+    "model": "claude-haiku-5-5"
+  },
+  "ON-1.1": {
+    "key": "445bbf376375d8c7",
+    "file": "handbook/04-onboarding.md",
+    "title": "Who owns a new client",
+    "context": "A new client has come in and someone is asking who should handle them, or whether they can pass an onboarding client to a colleague, for example because of leave. It covers the Centre Manager as first contact, assigning onboarding to a Guest Relations team member, and who may reassign a client mid-onboarding.",
+    "applies_when_removed": "**Applies when:** Someone asks who is responsible for a new client, or who to contact about a client in onboarding.",
+    "model": "claude-haiku-5-5"
+  },
+  "ON-1.2": {
+    "key": "16eac5dcd3c57b17",
+    "file": "handbook/04-onboarding.md",
+    "title": "Requesting KYC documents",
+    "context": "A client has accepted the proposal and staff need to send them the KYC document list and form, or a colleague asks what the client must return before anything goes to compliance. It also covers questions about whether a monthly coworking member or day-pass guest needs KYC at all.",
+    "applies_when_removed": "**Applies when:** A client has accepted a proposal for an annual contract.",
+    "model": "claude-haiku-5-5"
+  },
+  "ON-1.3": {
+    "key": "ce1241350d0ce968",
+    "file": "handbook/04-onboarding.md",
+    "title": "Compliance review",
+    "context": "A staff member has received all of a new client's KYC documents and the signed form and needs to know what to do next, such as setting up the client's SharePoint folder and sending the review to compliance. It also covers what to do when the Compliance Officer asks for more documents or rejects the client, and when a lease can be sent.",
+    "applies_when_removed": "**Applies when:** KYC documents are complete, or the Compliance Officer has asked for more documents.",
+    "model": "claude-haiku-5-5"
+  },
+  "ON-1.4": {
+    "key": "7f37c945bea89409",
+    "file": "handbook/04-onboarding.md",
+    "title": "Lease agreement, signing and payment",
+    "context": "Covers what to do once compliance has cleared a new client, including sending the lease and first invoice, getting the signed lease countersigned by Northgate, and checking payment against Finance's list before the final copy goes to the client. Useful when a staff member asks whether they must wait for payment before countersigning, or how to confirm a client has paid before releasing the signed lease.",
+    "applies_when_removed": "**Applies when:** A client has been cleared by compliance, has signed the lease, or is waiting for their final copy.",
+    "model": "claude-haiku-5-5"
+  },
+  "ON-1.5": {
+    "key": "970b8fc857607057",
+    "file": "handbook/04-onboarding.md",
+    "title": "Incorporated clients vs clients applying for an ADGM licence",
+    "context": "A client asks when they will get their welcome email, or whether it can go out before their ADGM licence has come through. Staff also ask what to do after the lease is countersigned and payment is confirmed, depending on whether the company is already incorporated or still applying for its licence.",
+    "applies_when_removed": "**Applies when:** A lease is complete and the next step depends on the client's licence status.",
+    "model": "claude-haiku-5-5"
+  },
+  "ON-1.6": {
+    "key": "e4825ab35c3e5411",
+    "file": "handbook/04-onboarding.md",
+    "title": "Move-in setup",
+    "context": "A staff member has a new client who has just received the welcome email and needs the physical and admin setup for move-in, such as registering the lease on the ADGM portal, setting up Wi-Fi or a landline, ordering signage and access cards, or sending the service directory and evacuation plan. It also covers questions about moving the client's SharePoint folder after move-in or when the signed welcome checklist is due back to the Centre Manager.",
+    "applies_when_removed": "**Applies when:** A client's welcome email has been sent and they are preparing to move in.",
+    "model": "claude-haiku-5-5"
+  },
+  "RN-1.1": {
+    "key": "75cff4250423b9f9",
+    "file": "handbook/03-renewals.md",
+    "title": "When renewals start",
+    "context": "Use this when a client's lease is coming up for renewal, or when a staff member asks when to start the renewal conversation, what notice a client must give if they are leaving, or what happens if a client says nothing before the deadline. It covers the timing of renewal talks and written notice of non-renewal, not renewal prices or the steps after a client agrees to renew.",
+    "applies_when_removed": "**Applies when:** A client's lease is approaching its end date, or someone asks when renewal talks should begin.",
+    "model": "claude-haiku-5-5"
+  },
+  "RN-1.2": {
+    "key": "90a438bdc587ee2f",
+    "file": "handbook/03-renewals.md",
+    "title": "Annual price increase at renewal",
+    "context": "A client asks how much their rent will go up when their lease renews, or whether the price list change means they pay the new rates. Covers questions about renewal rent increases, how outgoings and service package prices are set at renewal, and when a price list change replaces the usual increase.",
+    "applies_when_removed": "**Applies when:** A client is renewing, or asks how much their rent will go up.",
+    "model": "claude-haiku-5-5"
+  },
+  "RN-1.3": {
+    "key": "049e67721ed78289",
+    "file": "handbook/03-renewals.md",
+    "title": "Lease length",
+    "context": "A client asks for a two-year or longer contract instead of the usual one-year renewal, or someone wonders whether a multi-year lease is available. It covers how annual contracts roll over year by year and what to do when a client requests a longer term.",
+    "applies_when_removed": "**Applies when:** A client asks for a lease longer than one year, or asks whether the price can stay the same for several years.",
+    "model": "claude-haiku-5-5"
+  },
+  "RN-1.4": {
+    "key": "d841afd0e767d8cf",
+    "file": "handbook/03-renewals.md",
+    "title": "Keeping at-risk clients",
+    "context": "A client says they might leave over the renewal price, or asks whether they can get a smaller increase or a lower deposit to stay. Staff member wonders whether they can offer these terms themselves or should hand the conversation to the Centre Manager.",
+    "applies_when_removed": "**Applies when:** A client is unhappy with the renewal price or says they might not renew.",
+    "model": "claude-haiku-5-5"
+  },
+  "RN-1.5": {
+    "key": "53c2ec686528d5e3",
+    "file": "handbook/03-renewals.md",
+    "title": "Discounts",
+    "context": "A client asks for a discount on their rent, or on outgoings or the service package, or a staff member is tempted to promise a reduction on the phone or in person. Covers questions about what discounts are allowed, who signs them off, and whether a verbal promise is enough.",
+    "applies_when_removed": "**Applies when:** A client asks for a discount, or a staff member is unsure whether a discount was approved.",
+    "model": "claude-haiku-5-5"
+  },
+  "RN-1.6": {
+    "key": "0ef0304415c8ff43",
+    "file": "handbook/03-renewals.md",
+    "title": "Renewal steps",
+    "context": "A client has just said yes to renewing their lease and staff want to know what to do next, such as sending the renewal proposal, notifying the Compliance Officer, issuing the renewal agreement and invoice, or updating the lease end date in the CRM. It also covers questions about who needs to sign off before the renewal goes ahead.",
+    "applies_when_removed": "**Applies when:** A client has agreed to renew and staff need to know what to do next.",
+    "model": "claude-haiku-5-5"
+  },
+  "SL-1.1": {
+    "key": "c57ca0bd86fba9b5",
+    "file": "handbook/02-sales-leasing.md",
+    "title": "Handling new enquiries",
+    "context": "A new enquiry arrives by email, phone, walk-in, the website form or from a partner agent, and the staff member who receives it needs to log it as a lead in the CRM, reply to the client within a business day, and tell the Centre Manager. It also covers walk-in visitors asking about a day pass, which reception handles on the spot instead.",
+    "applies_when_removed": "**Applies when:** A potential client contacts Northgate, or a staff member receives an enquiry and isn't sure what to do with it.",
+    "model": "claude-haiku-5-5"
+  },
+  "SL-1.2": {
+    "key": "ebac7771662386c6",
+    "file": "handbook/02-sales-leasing.md",
+    "title": "Tours",
+    "context": "A client asks a receptionist to show them around the building, or wants to book a viewing of offices or desks. Someone asks whether they can get a discount or special terms while they are being shown the space, or what prices apply during a visit.",
+    "applies_when_removed": "**Applies when:** A potential client wants to see the centre, or a staff member is asked to give a tour.",
+    "model": "claude-haiku-5-5"
+  },
+  "SL-1.3": {
+    "key": "ac6bc7630588d730",
+    "file": "handbook/02-sales-leasing.md",
+    "title": "Proposals",
+    "context": "Staff are asked who writes a proposal for a prospective client, how long a proposal stays valid, or whether they can promise a discount on a quote. Typical questions include a client asking for a price offer in writing, someone wanting a discount agreed over the phone, or a receptionist unsure whether they may send a proposal themselves.",
+    "applies_when_removed": "**Applies when:** A client asks for a quote, or a staff member is preparing or sending a proposal.",
+    "model": "claude-haiku-5-5"
+  },
+  "SL-1.4": {
+    "key": "3e0dd1411cfc003c",
+    "file": "handbook/02-sales-leasing.md",
+    "title": "Questions about ADGM licensing",
+    "context": "Staff get asked whether a client can use Northgate to set up or license a company with ADGM, such as whether a coworking membership is enough or an annual contract is needed. This covers questions about registered office addresses, PRO paperwork support, and requests for advice on which legal structure or licence type to pick.",
+    "applies_when_removed": "**Applies when:** A client asks about getting an ADGM licence, what Northgate can do for it, or which licence they need.",
+    "model": "claude-haiku-5-5"
+  },
+  "SL-1.5": {
+    "key": "60888d2587349737",
+    "file": "handbook/02-sales-leasing.md",
+    "title": "Partner agent referrals",
+    "context": "Staff get questions from real estate agents who bring clients to Northgate, such as whether the agent has to register the client before a tour, how agent commission is calculated and when it gets paid, and where to send a commission request. They also cover cases where an agent claims a commission for someone who was already a lead in the CRM.",
+    "applies_when_removed": "**Applies when:** An agent refers a client, or asks about their commission.",
+    "model": "claude-haiku-5-5"
+  },
+  "SL-1.6": {
+    "key": "c495f22a75fe2c62",
+    "file": "handbook/02-sales-leasing.md",
+    "title": "Lead statuses in the CRM",
+    "context": "Staff asking how to record a lead's progress in the CRM, what status to give a prospect at each stage, or what to do when a deal falls through and a reason is needed. It also covers moving a lead to onboarding once they have signed.",
+    "applies_when_removed": "**Applies when:** A staff member updates a lead, or needs to know where a potential client stands.",
+    "model": "claude-haiku-5-5"
+  },
+  "TE-1.1": {
+    "key": "bceb0ea3ada80bb2",
+    "file": "handbook/06-termination-offboarding.md",
+    "title": "Non-renewal notice",
+    "context": "A client asks whether they can end their lease at the expiry date by giving notice, or wants to know how much notice they need to give that they are not renewing. Also covers requests to use non-renewal notice to get out early, which staff need to distinguish from early exit.",
+    "applies_when_removed": "**Applies when:** A client says they will not renew, or asks how much notice they must give.",
+    "model": "claude-haiku-5-5"
+  },
+  "TE-1.2": {
+    "key": "12fe591727b5a1c2",
+    "file": "handbook/06-termination-offboarding.md",
+    "title": "Leaving before the lease ends",
+    "context": "A client asks to move out or end their contract before the lease end date, or wants to know what it costs to break the lease early. Staff are asked how much rent is owed for the rest of the term and whether it can be reduced.",
+    "applies_when_removed": "**Applies when:** A client asks to end their lease early or to leave before the end date.",
+    "model": "claude-haiku-5-5"
+  },
+  "TE-1.3": {
+    "key": "ccf8e857776b938e",
+    "file": "handbook/06-termination-offboarding.md",
+    "title": "Termination for non-payment",
+    "context": "A client has rent that is more than 21 days overdue and staff want to know whether Northgate can end their lease, or what has to happen before any termination. It also covers questions about the collections steps, who signs off on a termination, and what a termination notice says.",
+    "applies_when_removed": "**Applies when:** A client has not paid despite the final notice, or a staff member asks whether a client can be terminated.",
+    "model": "claude-haiku-5-5"
+  },
+  "TE-1.4": {
+    "key": "2b17b8fddd59bbe8",
+    "file": "handbook/06-termination-offboarding.md",
+    "title": "Staying after the lease ends",
+    "context": "A client who has not moved out on their lease end date, or after a lease was terminated, is still in the office and is being charged daily rent. Staff are asked what happens when someone is overstaying, whether they can keep using the space, or who to tell.",
+    "applies_when_removed": "**Applies when:** A client is still occupying their space after the end date or after termination.",
+    "model": "claude-haiku-5-5"
+  },
+  "TE-1.5": {
+    "key": "cf16042e79014543",
+    "file": "handbook/06-termination-offboarding.md",
+    "title": "Lease surrender on the ADGM portal",
+    "context": "A client's lease has ended and a staff member needs to know whether the space can be given to someone new, or what to do about the ADGM portal surrender request that's still waiting for the client's approval. Covers following up with a departing client who hasn't logged in to approve the surrender, and what to do if they stop responding.",
+    "applies_when_removed": "**Applies when:** A registered lease is ending or has been terminated, or a surrender request is waiting for the client.",
+    "model": "claude-haiku-5-5"
+  },
+  "TE-1.6": {
+    "key": "3c1506bdf2c56abf",
+    "file": "handbook/06-termination-offboarding.md",
+    "title": "Offboarding steps",
+    "context": "A client has moved out or is moving out and staff need the checklist for closing their account, such as collecting access cards, cutting Wi-Fi and the landline, inspecting the office, or handling the deposit refund. Someone asks what has to be done when a tenant leaves, or who needs to be told about damage found at the end of a tenancy.",
+    "applies_when_removed": "**Applies when:** A client is leaving at the end of their lease, after an early exit, or after termination.",
+    "model": "claude-haiku-5-5"
+  }
+}

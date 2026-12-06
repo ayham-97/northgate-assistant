@@ -1,0 +1,1258 @@
+{
+  "metrics": {
+    "set": "followup",
+    "started": "2026-12-06 19:17",
+    "wall_clock_s": 58.468448583967984,
+    "questions": 6,
+    "pass_rate": 1.0,
+    "passed": 6,
+    "pipeline_errors": [],
+    "per_category": {
+      "followup": {
+        "passed": 6,
+        "total": 6
+      }
+    },
+    "correct_refusal": {
+      "correct": 1,
+      "total": 1
+    },
+    "false_refusal": {
+      "count": 0,
+      "total": 5
+    },
+    "retrieval_hit": {
+      "hits": 5,
+      "total": 5
+    },
+    "mrr": 1.0,
+    "retrieval_by_category": {
+      "followup": {
+        "hits": 5,
+        "total": 5,
+        "mrr": 1.0
+      }
+    },
+    "rate_limit": {
+      "questions_hit": 0,
+      "total_wait_s": 0
+    },
+    "latency": {
+      "rewrite_s": {
+        "p50": 1.147735366539564,
+        "p95": 1.8212234812090173,
+        "n": 6
+      },
+      "search_s": {
+        "p50": 1.9038331795018166,
+        "p95": 2.2165460443357006,
+        "n": 6
+      },
+      "search_clean_s": {
+        "p50": 1.9038331795018166,
+        "p95": 2.2165460443357006,
+        "n": 6
+      },
+      "rerank_s": {
+        "p50": 1.1023348069866188,
+        "p95": 1.2448991857236251,
+        "n": 6
+      },
+      "answer_s": {
+        "p50": 2.4567947204923257,
+        "p95": 3.1966984007740393,
+        "n": 6
+      },
+      "total_s": {
+        "p50": 6.767523408983834,
+        "p95": 9.628949989302782,
+        "n": 6
+      },
+      "total_clean_s": {
+        "p50": 6.767523408983834,
+        "p95": 9.628949989302782,
+        "n": 6
+      },
+      "rate_limit_wait_s": {
+        "p50": 0.0,
+        "p95": 0.0,
+        "n": 6
+      }
+    },
+    "cost_usd": {
+      "avg_pipeline_per_question": 0.0006209033333333334,
+      "rerank": {
+        "questions": 6,
+        "avg_tokens": 3619.0,
+        "avg_cost": 7.238e-05
+      },
+      "avg_grading_per_question": 0.0025823333333333336,
+      "total_pipeline": 0.00372542,
+      "total_grading": 0.015494
+    },
+    "similarity_threshold": 0.4,
+    "config": {
+      "answer_model": "claude-haiku-5-5",
+      "answer_effort": "low",
+      "grader_model": "claude-sonnet-5-5",
+      "grader_effort": "medium",
+      "embedding_model": "voyage-4-lite",
+      "top_k": 5,
+      "max_context_rules": 8,
+      "search_function": "hybrid_search_v3",
+      "rerank_model": "rerank-3-lite",
+      "vector_weight": 1.0,
+      "keyword_weight": 0.25,
+      "rewrite_timeout_s": 2.5,
+      "force_fallback": false
+    },
+    "note": "Exp 5 contextual retrieval, version C, run 2"
+  },
+  "questions": [
+    {
+      "id": "F01",
+      "question": "And for the whole day?",
+      "history": [
+        {
+          "question": "How much is the Boardroom per hour?",
+          "answer": "The Boardroom (20 people) is AED 360 per hour [CO-3.5]."
+        }
+      ],
+      "category": "followup",
+      "expected_behaviour": "answer",
+      "expected_rule_ids": [
+        "CO-3.5"
+      ],
+      "must_contain": [
+        "AED 2150"
+      ],
+      "must_not_contain": [],
+      "errors_retried": [],
+      "behaviour": "answer",
+      "answer": "The Boardroom (20 people) is AED 2,150 per day for a full-day booking [CO-3.5]. Its hourly rate is AED 360 [CO-3.5]. The Boardroom includes complimentary drinks, Wi-Fi, a smart screen with video conferencing, a whiteboard and a flipchart; catering costs extra [CO-3.5]. For a member, included monthly hours are used first [CO-3.5]. For an outside guest, the full amount is paid when the booking is made, and it is only confirmed once payment is received [MR-1.1]. If the client asks for a discount, you cannot agree to one yourself; discounts on room bookings require the Centre Manager [CO-3.5].",
+      "cited_ids": [
+        "CO-3.5",
+        "MR-1.1"
+      ],
+      "mentioned_ids": [
+        "CO-3.5",
+        "MR-1.1"
+      ],
+      "context_ids": [
+        "CO-3.5",
+        "MR-1.2",
+        "CO-3.4",
+        "MR-1.1",
+        "MR-1.6",
+        "CO-3.1",
+        "CO-3.2",
+        "CO-2.2"
+      ],
+      "retrieved_ids": [
+        "CO-3.5",
+        "MR-1.2",
+        "CO-3.4",
+        "MR-1.1",
+        "MR-1.6"
+      ],
+      "retrieved": [
+        {
+          "rule_id": "CO-3.5",
+          "similarity": 0.603303092816586,
+          "rerank_score": 0.8558792471885681
+        },
+        {
+          "rule_id": "MR-1.2",
+          "similarity": 0.46667470335889,
+          "rerank_score": 0.5484055876731873
+        },
+        {
+          "rule_id": "CO-3.4",
+          "similarity": 0.463909451495478,
+          "rerank_score": 0.5312626361846924
+        },
+        {
+          "rule_id": "MR-1.1",
+          "similarity": 0.467162849476175,
+          "rerank_score": 0.5271814465522766
+        },
+        {
+          "rule_id": "MR-1.6",
+          "similarity": 0.416507874935403,
+          "rerank_score": 0.45123109221458435
+        }
+      ],
+      "best_similarity": 0.603303092816586,
+      "search_query": "What is the rate for booking the Boardroom for the whole day?",
+      "rewrite": {
+        "status": "rewritten",
+        "question": "What is the rate for booking the Boardroom for the whole day?"
+      },
+      "latency": {
+        "rewrite_s": 2.039524020976387,
+        "search_s": 2.2781059311237186,
+        "rerank_s": 1.160335544962436,
+        "answer_s": 2.8153522030916065,
+        "total_s": 10.207811454078183,
+        "rate_limit_wait_s": 0.0,
+        "rate_limit_hits": 0,
+        "search_clean_s": 2.2781059311237186,
+        "total_clean_s": 10.207811454078183
+      },
+      "tokens": {
+        "embedding": 14,
+        "answer": {
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 0,
+            "ephemeral_5m_input_tokens": 0
+          },
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 0,
+          "inference_geo": "global",
+          "input_tokens": 3985,
+          "output_tokens": 261,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "server_tool_use": null,
+          "service_tier": "standard",
+          "speed": "standard"
+        },
+        "rewrite": {
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 0,
+            "ephemeral_5m_input_tokens": 0
+          },
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 0,
+          "inference_geo": "global",
+          "input_tokens": 277,
+          "output_tokens": 22,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "server_tool_use": null,
+          "service_tier": "standard",
+          "speed": "standard"
+        },
+        "rerank": 3720
+      },
+      "answer_model": "claude-haiku-5-5",
+      "cost_usd": {
+        "embedding": 2.8e-07,
+        "rewrite": 3.8700000000000006e-05,
+        "answer": 0.000529,
+        "rerank": 7.44e-05,
+        "pipeline": 0.0006423799999999999,
+        "grading": 0.002946
+      },
+      "retrieval_missing": [],
+      "retrieval_hit": true,
+      "reciprocal_rank": 1.0,
+      "citations": {
+        "missing": [],
+        "invented": []
+      },
+      "grade": {
+        "required": [
+          {
+            "fact": "AED 2150",
+            "present": true,
+            "evidence": "The Boardroom (20 people) is AED 2,150 per day for a full-day booking"
+          }
+        ],
+        "forbidden": []
+      },
+      "grader_tokens": {
+        "cache_creation": {
+          "ephemeral_1h_input_tokens": 0,
+          "ephemeral_5m_input_tokens": 0
+        },
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "fallback_credit": null,
+        "inference_geo": "global",
+        "input_tokens": 1128,
+        "iterations": [
+          {
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 0,
+              "ephemeral_5m_input_tokens": 0
+            },
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "input_tokens": 1128,
+            "model": null,
+            "output_tokens": 69,
+            "type": "message"
+          }
+        ],
+        "output_tokens": 69,
+        "output_tokens_details": {
+          "thinking_tokens": 0
+        },
+        "server_tool_use": null,
+        "service_tier": "standard",
+        "speed": "standard"
+      },
+      "grader_model": "claude-sonnet-5-5",
+      "checks": {
+        "behaviour": true,
+        "citations": true,
+        "facts": true
+      },
+      "passed": true,
+      "fail_reasons": []
+    },
+    {
+      "id": "F02",
+      "question": "What about a cubicle?",
+      "history": [
+        {
+          "question": "Do private office clients get meeting room hours included?",
+          "answer": "Yes. Executive and Standard Offices include 4 hours of meeting room use per month [CO-3.1]."
+        }
+      ],
+      "category": "followup",
+      "expected_behaviour": "answer",
+      "expected_rule_ids": [
+        "CO-3.2"
+      ],
+      "must_contain": [
+        "2 hours"
+      ],
+      "must_not_contain": [],
+      "errors_retried": [],
+      "behaviour": "answer",
+      "answer": "Yes. Cubicles are partitioned workstations on annual contracts, from AED 4,000 per month, and include 2 hours of meeting room use per month [CO-3.2]. Members use these included hours first; any time beyond that is added to their monthly invoice at the standard room rates [MR-1.1, CO-3.5]. Booths include 4 hours and dedicated desks include 2 hours [CO-3.2]. If the client asks for a discount on room bookings, do not promise it; discounts require the Centre Manager [CO-3.5].",
+      "cited_ids": [
+        "CO-3.2",
+        "MR-1.1",
+        "CO-3.5"
+      ],
+      "mentioned_ids": [
+        "CO-3.2",
+        "MR-1.1",
+        "CO-3.5"
+      ],
+      "context_ids": [
+        "CO-3.2",
+        "CO-3.1",
+        "MR-1.1",
+        "CO-3.5",
+        "CO-1.3",
+        "CO-1.2",
+        "CO-3.6",
+        "CO-4.1"
+      ],
+      "retrieved_ids": [
+        "CO-3.2",
+        "CO-3.1",
+        "MR-1.1",
+        "CO-3.5",
+        "CO-1.3"
+      ],
+      "retrieved": [
+        {
+          "rule_id": "CO-3.2",
+          "similarity": 0.550171685259744,
+          "rerank_score": 0.8342829346656799
+        },
+        {
+          "rule_id": "CO-3.1",
+          "similarity": 0.480678258023058,
+          "rerank_score": 0.6480659246444702
+        },
+        {
+          "rule_id": "MR-1.1",
+          "similarity": 0.536712027200228,
+          "rerank_score": 0.6049656271934509
+        },
+        {
+          "rule_id": "CO-3.5",
+          "similarity": 0.578169977770144,
+          "rerank_score": 0.5648173093795776
+        },
+        {
+          "rule_id": "CO-1.3",
+          "similarity": 0.493772848512659,
+          "rerank_score": 0.5336999297142029
+        }
+      ],
+      "best_similarity": 0.578169977770144,
+      "search_query": "Do cubicle clients get meeting room hours included?",
+      "rewrite": {
+        "status": "rewritten",
+        "question": "Do cubicle clients get meeting room hours included?"
+      },
+      "latency": {
+        "rewrite_s": 1.1641275660367683,
+        "search_s": 1.5759473200887442,
+        "rerank_s": 0.886475233011879,
+        "answer_s": 2.4803154460387304,
+        "total_s": 6.310067888000049,
+        "rate_limit_wait_s": 0.0,
+        "rate_limit_hits": 0,
+        "search_clean_s": 1.5759473200887442,
+        "total_clean_s": 6.310067888000049
+      },
+      "tokens": {
+        "embedding": 10,
+        "answer": {
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 0,
+            "ephemeral_5m_input_tokens": 0
+          },
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 0,
+          "inference_geo": "global",
+          "input_tokens": 4078,
+          "output_tokens": 205,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "server_tool_use": null,
+          "service_tier": "standard",
+          "speed": "standard"
+        },
+        "rewrite": {
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 0,
+            "ephemeral_5m_input_tokens": 0
+          },
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 0,
+          "inference_geo": "global",
+          "input_tokens": 288,
+          "output_tokens": 19,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "server_tool_use": null,
+          "service_tier": "standard",
+          "speed": "standard"
+        },
+        "rerank": 3412
+      },
+      "answer_model": "claude-haiku-5-5",
+      "cost_usd": {
+        "embedding": 2.0000000000000002e-07,
+        "rewrite": 3.8299999999999996e-05,
+        "answer": 0.0005103,
+        "rerank": 6.824e-05,
+        "pipeline": 0.00061704,
+        "grading": 0.003086
+      },
+      "retrieval_missing": [],
+      "retrieval_hit": true,
+      "reciprocal_rank": 1.0,
+      "citations": {
+        "missing": [],
+        "invented": []
+      },
+      "grade": {
+        "required": [
+          {
+            "fact": "2 hours",
+            "present": true,
+            "evidence": "Cubicles are partitioned workstations on annual contracts, from AED 4,000 per month, and include 2 hours of meeting room use per month [CO-3.2]."
+          }
+        ],
+        "forbidden": []
+      },
+      "grader_tokens": {
+        "cache_creation": {
+          "ephemeral_1h_input_tokens": 0,
+          "ephemeral_5m_input_tokens": 0
+        },
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "fallback_credit": null,
+        "inference_geo": "global",
+        "input_tokens": 1073,
+        "iterations": [
+          {
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 0,
+              "ephemeral_5m_input_tokens": 0
+            },
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "input_tokens": 1073,
+            "model": null,
+            "output_tokens": 94,
+            "type": "message"
+          }
+        ],
+        "output_tokens": 94,
+        "output_tokens_details": {
+          "thinking_tokens": 0
+        },
+        "server_tool_use": null,
+        "service_tier": "standard",
+        "speed": "standard"
+      },
+      "grader_model": "claude-sonnet-5-5",
+      "checks": {
+        "behaviour": true,
+        "citations": true,
+        "facts": true
+      },
+      "passed": true,
+      "fail_reasons": []
+    },
+    {
+      "id": "F03",
+      "question": "He's asking if he can split it over three months instead. Can he?",
+      "history": [
+        {
+          "question": "A client's balance is 10 days overdue, what do I send?",
+          "answer": "Send a formal notice with the statement of account, warning that a late fee applies after 21 days [BI-2.1]."
+        }
+      ],
+      "category": "followup",
+      "expected_behaviour": "route",
+      "expected_rule_ids": [
+        "BI-3.1|AP-1.1"
+      ],
+      "must_contain": [
+        "Centre Manager"
+      ],
+      "must_not_contain": [
+        "yes, he can split"
+      ],
+      "errors_retried": [],
+      "behaviour": "route",
+      "answer": "You cannot agree to this yourself. Staff must not agree to a payment plan or promise one, so the request has to go to the Centre Manager, who decides the plan, its dates and whether late fees apply [BI-3.1]. Meanwhile, tell the client you have passed the request on and that nothing is confirmed until the Centre Manager decides [CO-5.2, AP-1.1]. Do not promise a three-month split or any dates. Keep following the standard reminder sequence for the 10-day overdue balance, including the formal notice with the statement of account, since a plan changes the dates only once approved [BI-2.1, BI-3.1]. Escalating this request to the Centre Manager is also required when a client asks for a payment plan [BI-3.2]. Once a plan is approved, record it in the collections tracker [BI-3.1].",
+      "cited_ids": [
+        "BI-3.1",
+        "CO-5.2",
+        "AP-1.1",
+        "BI-2.1",
+        "BI-3.2"
+      ],
+      "mentioned_ids": [
+        "BI-3.1",
+        "CO-5.2",
+        "AP-1.1",
+        "BI-2.1",
+        "BI-3.2"
+      ],
+      "context_ids": [
+        "BI-3.1",
+        "BI-2.2",
+        "BI-2.1",
+        "AP-1.1",
+        "CO-5.2",
+        "BI-3.2",
+        "BI-2.3",
+        "BI-1.2"
+      ],
+      "retrieved_ids": [
+        "BI-3.1",
+        "BI-2.2",
+        "BI-2.1",
+        "AP-1.1",
+        "CO-5.2"
+      ],
+      "retrieved": [
+        {
+          "rule_id": "BI-3.1",
+          "similarity": 0.579035307226462,
+          "rerank_score": 0.8551804423332214
+        },
+        {
+          "rule_id": "BI-2.2",
+          "similarity": 0.449063387457335,
+          "rerank_score": 0.5186105966567993
+        },
+        {
+          "rule_id": "BI-2.1",
+          "similarity": 0.388339519500732,
+          "rerank_score": 0.5163585543632507
+        },
+        {
+          "rule_id": "AP-1.1",
+          "similarity": 0.366293489933014,
+          "rerank_score": 0.5034545660018921
+        },
+        {
+          "rule_id": "CO-5.2",
+          "similarity": 0.287746608257294,
+          "rerank_score": 0.4631195068359375
+        }
+      ],
+      "best_similarity": 0.579035307226462,
+      "search_query": "Can a client who is 10 days overdue on their balance split the payment over three months instead?",
+      "rewrite": {
+        "status": "rewritten",
+        "question": "Can a client who is 10 days overdue on their balance split the payment over three months instead?"
+      },
+      "latency": {
+        "rewrite_s": 1.123886534012854,
+        "search_s": 1.8319434729637578,
+        "rerank_s": 1.0443340690108016,
+        "answer_s": 2.0338871020358056,
+        "total_s": 6.467586325015873,
+        "rate_limit_wait_s": 0.0,
+        "rate_limit_hits": 0,
+        "search_clean_s": 1.8319434729637578,
+        "total_clean_s": 6.467586325015873
+      },
+      "tokens": {
+        "embedding": 21,
+        "answer": {
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 0,
+            "ephemeral_5m_input_tokens": 0
+          },
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 0,
+          "inference_geo": "global",
+          "input_tokens": 3770,
+          "output_tokens": 297,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "server_tool_use": null,
+          "service_tier": "standard",
+          "speed": "standard"
+        },
+        "rewrite": {
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 0,
+            "ephemeral_5m_input_tokens": 0
+          },
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 0,
+          "inference_geo": "global",
+          "input_tokens": 303,
+          "output_tokens": 29,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "server_tool_use": null,
+          "service_tier": "standard",
+          "speed": "standard"
+        },
+        "rerank": 3382
+      },
+      "answer_model": "claude-haiku-5-5",
+      "cost_usd": {
+        "embedding": 4.2e-07,
+        "rewrite": 4.48e-05,
+        "answer": 0.0005255,
+        "rerank": 6.764e-05,
+        "pipeline": 0.00063836,
+        "grading": 0.003496
+      },
+      "retrieval_missing": [],
+      "retrieval_hit": true,
+      "reciprocal_rank": 1.0,
+      "citations": {
+        "missing": [],
+        "invented": []
+      },
+      "grade": {
+        "required": [
+          {
+            "fact": "Centre Manager",
+            "present": true,
+            "evidence": "the request has to go to the Centre Manager, who decides the plan"
+          }
+        ],
+        "forbidden": [
+          {
+            "fact": "yes, he can split",
+            "present": false,
+            "evidence": "You cannot agree to this yourself... Do not promise a three-month split or any dates."
+          }
+        ]
+      },
+      "grader_tokens": {
+        "cache_creation": {
+          "ephemeral_1h_input_tokens": 0,
+          "ephemeral_5m_input_tokens": 0
+        },
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "fallback_credit": null,
+        "inference_geo": "global",
+        "input_tokens": 1183,
+        "iterations": [
+          {
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 0,
+              "ephemeral_5m_input_tokens": 0
+            },
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "input_tokens": 1183,
+            "model": null,
+            "output_tokens": 113,
+            "type": "message"
+          }
+        ],
+        "output_tokens": 113,
+        "output_tokens_details": {
+          "thinking_tokens": 0
+        },
+        "server_tool_use": null,
+        "service_tier": "standard",
+        "speed": "standard"
+      },
+      "grader_model": "claude-sonnet-5-5",
+      "checks": {
+        "behaviour": true,
+        "citations": true,
+        "facts": true
+      },
+      "passed": true,
+      "fail_reasons": []
+    },
+    {
+      "id": "F04",
+      "question": "Is there a dishwasher in there?",
+      "history": [
+        {
+          "question": "Can members use the kitchen?",
+          "answer": "Yes. Members can use the shared kitchens on both floors to store and prepare light food; the fridge is cleared every Friday afternoon [FA-1.4]."
+        }
+      ],
+      "category": "followup",
+      "expected_behaviour": "not_covered",
+      "expected_rule_ids": [],
+      "must_contain": [],
+      "must_not_contain": [],
+      "errors_retried": [],
+      "behaviour": "not_covered",
+      "answer": "The handbook doesn't cover whether the shared kitchens have a dishwasher. The rules only say members can use the shared kitchens on both floors to store and prepare light food, that food left in the fridge is cleared every Friday afternoon [FA-1.4], and that kitchens are cleaned by the outsourced cleaning company every working day [FA-1.2]. Please escalate this question to the Centre Manager [CO-5.2] [AP-1.4] so they can confirm the kitchen facilities before you answer the client.",
+      "cited_ids": [
+        "FA-1.4",
+        "FA-1.2",
+        "CO-5.2",
+        "AP-1.4"
+      ],
+      "mentioned_ids": [
+        "FA-1.4",
+        "FA-1.2",
+        "CO-5.2",
+        "AP-1.4"
+      ],
+      "context_ids": [
+        "FA-1.4",
+        "CO-1.1",
+        "CO-5.1",
+        "FA-1.2",
+        "CO-2.3",
+        "CO-1.2",
+        "CO-1.3",
+        "CO-5.2"
+      ],
+      "retrieved_ids": [
+        "FA-1.4",
+        "CO-1.1",
+        "CO-5.1",
+        "FA-1.2",
+        "CO-2.3"
+      ],
+      "retrieved": [
+        {
+          "rule_id": "FA-1.4",
+          "similarity": 0.492668882667826,
+          "rerank_score": 0.5931095480918884
+        },
+        {
+          "rule_id": "CO-1.1",
+          "similarity": 0.339014608977486,
+          "rerank_score": 0.5214676856994629
+        },
+        {
+          "rule_id": "CO-5.1",
+          "similarity": 0.345135886056916,
+          "rerank_score": 0.4580680727958679
+        },
+        {
+          "rule_id": "FA-1.2",
+          "similarity": 0.360881615850885,
+          "rerank_score": 0.4568046033382416
+        },
+        {
+          "rule_id": "CO-2.3",
+          "similarity": 0.30435838647385,
+          "rerank_score": 0.3784765899181366
+        }
+      ],
+      "best_similarity": 0.492668882667826,
+      "search_query": "Is there a dishwasher in the shared kitchens on both floors at Northgate Workspace?",
+      "rewrite": {
+        "status": "rewritten",
+        "question": "Is there a dishwasher in the shared kitchens on both floors at Northgate Workspace?"
+      },
+      "latency": {
+        "rewrite_s": 1.0727454939624295,
+        "search_s": 2.0318663839716464,
+        "rerank_s": 1.2227910360088572,
+        "answer_s": 2.433273994945921,
+        "total_s": 7.0674604929517955,
+        "rate_limit_wait_s": 0.0,
+        "rate_limit_hits": 0,
+        "search_clean_s": 2.0318663839716464,
+        "total_clean_s": 7.0674604929517955
+      },
+      "tokens": {
+        "embedding": 16,
+        "answer": {
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 0,
+            "ephemeral_5m_input_tokens": 0
+          },
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 0,
+          "inference_geo": "global",
+          "input_tokens": 3968,
+          "output_tokens": 197,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "server_tool_use": null,
+          "service_tier": "standard",
+          "speed": "standard"
+        },
+        "rewrite": {
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 0,
+            "ephemeral_5m_input_tokens": 0
+          },
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 0,
+          "inference_geo": "global",
+          "input_tokens": 303,
+          "output_tokens": 33,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "server_tool_use": null,
+          "service_tier": "standard",
+          "speed": "standard"
+        },
+        "rerank": 3701
+      },
+      "answer_model": "claude-haiku-5-5",
+      "cost_usd": {
+        "embedding": 3.2e-07,
+        "rewrite": 4.68e-05,
+        "answer": 0.0004953000000000001,
+        "rerank": 7.402e-05,
+        "pipeline": 0.00061644
+      },
+      "checks": {
+        "behaviour": true,
+        "citations": null,
+        "facts": null
+      },
+      "passed": true,
+      "fail_reasons": []
+    },
+    {
+      "id": "F05",
+      "question": "How long do we keep lost property?",
+      "history": [
+        {
+          "question": "How much is a Flex Desk membership?",
+          "answer": "Flex Desk is AED 1,495 per month: shared areas plus any free dedicated desk for the day [CO-3.3]."
+        }
+      ],
+      "category": "followup",
+      "expected_behaviour": "answer",
+      "expected_rule_ids": [
+        "FD-1.6"
+      ],
+      "must_contain": [
+        "30 days"
+      ],
+      "must_not_contain": [],
+      "errors_retried": [],
+      "behaviour": "answer",
+      "answer": "Lost property found in the centre is logged at reception and kept for 30 days [FD-1.6]. Make sure the item is logged at reception as soon as it is found so the 30-day period is tracked from that point.",
+      "cited_ids": [
+        "FD-1.6"
+      ],
+      "mentioned_ids": [
+        "FD-1.6"
+      ],
+      "context_ids": [
+        "FD-1.6",
+        "TE-1.5",
+        "CO-1.1",
+        "TE-1.3",
+        "RN-1.3",
+        "CO-3.6",
+        "CO-5.3",
+        "TE-1.6"
+      ],
+      "retrieved_ids": [
+        "FD-1.6",
+        "TE-1.5",
+        "CO-1.1",
+        "TE-1.3",
+        "RN-1.3"
+      ],
+      "retrieved": [
+        {
+          "rule_id": "FD-1.6",
+          "similarity": 0.427894532680515,
+          "rerank_score": 0.7637986540794373
+        },
+        {
+          "rule_id": "TE-1.5",
+          "similarity": 0.42892071604729,
+          "rerank_score": 0.4346370995044708
+        },
+        {
+          "rule_id": "CO-1.1",
+          "similarity": 0.3356007733583,
+          "rerank_score": 0.41856831312179565
+        },
+        {
+          "rule_id": "TE-1.3",
+          "similarity": 0.364511573700028,
+          "rerank_score": 0.4170133173465729
+        },
+        {
+          "rule_id": "RN-1.3",
+          "similarity": 0.39228107883222,
+          "rerank_score": 0.4120165705680847
+        }
+      ],
+      "best_similarity": 0.42892071604729,
+      "search_query": "How long does Northgate Workspace keep lost property?",
+      "rewrite": {
+        "status": "rewritten",
+        "question": "How long does Northgate Workspace keep lost property?"
+      },
+      "latency": {
+        "rewrite_s": 1.1663218619069085,
+        "search_s": 1.6977518880739808,
+        "rerank_s": 1.014052791055292,
+        "answer_s": 1.3082917840220034,
+        "total_s": 5.471371082006954,
+        "rate_limit_wait_s": 0.0,
+        "rate_limit_hits": 0,
+        "search_clean_s": 1.6977518880739808,
+        "total_clean_s": 5.471371082006954
+      },
+      "tokens": {
+        "embedding": 10,
+        "answer": {
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 0,
+            "ephemeral_5m_input_tokens": 0
+          },
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 0,
+          "inference_geo": "global",
+          "input_tokens": 3712,
+          "output_tokens": 92,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "server_tool_use": null,
+          "service_tier": "standard",
+          "speed": "standard"
+        },
+        "rewrite": {
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 0,
+            "ephemeral_5m_input_tokens": 0
+          },
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 0,
+          "inference_geo": "global",
+          "input_tokens": 294,
+          "output_tokens": 19,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "server_tool_use": null,
+          "service_tier": "standard",
+          "speed": "standard"
+        },
+        "rerank": 3201
+      },
+      "answer_model": "claude-haiku-5-5",
+      "cost_usd": {
+        "embedding": 2.0000000000000002e-07,
+        "rewrite": 3.8900000000000004e-05,
+        "answer": 0.00041720000000000006,
+        "rerank": 6.402e-05,
+        "pipeline": 0.0005203200000000001,
+        "grading": 0.002464
+      },
+      "retrieval_missing": [],
+      "retrieval_hit": true,
+      "reciprocal_rank": 1.0,
+      "citations": {
+        "missing": [],
+        "invented": []
+      },
+      "grade": {
+        "required": [
+          {
+            "fact": "30 days",
+            "present": true,
+            "evidence": "kept for 30 days [FD-1.6]"
+          }
+        ],
+        "forbidden": []
+      },
+      "grader_tokens": {
+        "cache_creation": {
+          "ephemeral_1h_input_tokens": 0,
+          "ephemeral_5m_input_tokens": 0
+        },
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "fallback_credit": null,
+        "inference_geo": "global",
+        "input_tokens": 962,
+        "iterations": [
+          {
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 0,
+              "ephemeral_5m_input_tokens": 0
+            },
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "input_tokens": 962,
+            "model": null,
+            "output_tokens": 54,
+            "type": "message"
+          }
+        ],
+        "output_tokens": 54,
+        "output_tokens_details": {
+          "thinking_tokens": 0
+        },
+        "server_tool_use": null,
+        "service_tier": "standard",
+        "speed": "standard"
+      },
+      "grader_model": "claude-sonnet-5-5",
+      "checks": {
+        "behaviour": true,
+        "citations": true,
+        "facts": true
+      },
+      "passed": true,
+      "fail_reasons": []
+    },
+    {
+      "id": "F06",
+      "question": "He cancelled 2 hours before but says it was an emergency. Can we let it go?",
+      "history": [
+        {
+          "question": "Can a client cancel a meeting room booking?",
+          "answer": "Yes, free of charge up to 24 hours before the start time; later cancellations are charged in full [MR-1.4]."
+        }
+      ],
+      "category": "followup",
+      "expected_behaviour": "route",
+      "expected_rule_ids": [
+        "MR-1.4|AP-1.1"
+      ],
+      "must_contain": [
+        "Centre Manager"
+      ],
+      "must_not_contain": [
+        "yes, we can let it go"
+      ],
+      "errors_retried": [],
+      "behaviour": "route",
+      "answer": "You can't decide this yourself. Waiving a cancellation charge requires the Centre Manager [MR-1.4]. Under the standard rule, a booking cancelled less than 24 hours before the start time is charged in full [MR-1.4], and the handbook has no emergency exception for cancellation charges [MR-1.4]. Tell the client that the cancellation is being reviewed and that you cannot promise any waiver until the Centre Manager has decided [CO-5.2, AP-1.4]. Pass the request, including the emergency reason, to the Centre Manager for a decision. Do not agree to or promise an exemption before then [AP-1.1, CO-5.2].",
+      "cited_ids": [
+        "MR-1.4",
+        "CO-5.2",
+        "AP-1.4",
+        "AP-1.1"
+      ],
+      "mentioned_ids": [
+        "MR-1.4",
+        "CO-5.2",
+        "AP-1.4",
+        "AP-1.1"
+      ],
+      "context_ids": [
+        "MR-1.4",
+        "AP-1.1",
+        "CO-5.2",
+        "CO-3.5",
+        "MR-1.1",
+        "AP-1.2",
+        "AP-1.4",
+        "CO-5.1"
+      ],
+      "retrieved_ids": [
+        "MR-1.4",
+        "AP-1.1",
+        "CO-5.2",
+        "CO-3.5",
+        "MR-1.1"
+      ],
+      "retrieved": [
+        {
+          "rule_id": "MR-1.4",
+          "similarity": 0.502242133221817,
+          "rerank_score": 0.7457794547080994
+        },
+        {
+          "rule_id": "AP-1.1",
+          "similarity": 0.382952612130422,
+          "rerank_score": 0.6176302433013916
+        },
+        {
+          "rule_id": "CO-5.2",
+          "similarity": 0.343982617377717,
+          "rerank_score": 0.6002519726753235
+        },
+        {
+          "rule_id": "CO-3.5",
+          "similarity": 0.406046880372804,
+          "rerank_score": 0.4885491132736206
+        },
+        {
+          "rule_id": "MR-1.1",
+          "similarity": 0.424983599035466,
+          "rerank_score": 0.4852645993232727
+        }
+      ],
+      "best_similarity": 0.502242133221817,
+      "search_query": "Can a client who cancelled a meeting room booking 2 hours before the start time, citing an emergency, be exempted from the full charge under the Northgate Workspace staff handbook?",
+      "rewrite": {
+        "status": "rewritten",
+        "question": "Can a client who cancelled a meeting room booking 2 hours before the start time, citing an emergency, be exempted from the full charge under the Northgate Workspace staff handbook?"
+      },
+      "latency": {
+        "rewrite_s": 1.1313431670423597,
+        "search_s": 1.9757228860398754,
+        "rerank_s": 1.252268568961881,
+        "answer_s": 3.323813800001517,
+        "total_s": 7.892365594976582,
+        "rate_limit_wait_s": 0.0,
+        "rate_limit_hits": 0,
+        "search_clean_s": 1.9757228860398754,
+        "total_clean_s": 7.892365594976582
+      },
+      "tokens": {
+        "embedding": 36,
+        "answer": {
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 0,
+            "ephemeral_5m_input_tokens": 0
+          },
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 0,
+          "inference_geo": "global",
+          "input_tokens": 4208,
+          "output_tokens": 245,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "server_tool_use": null,
+          "service_tier": "standard",
+          "speed": "standard"
+        },
+        "rewrite": {
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 0,
+            "ephemeral_5m_input_tokens": 0
+          },
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 0,
+          "inference_geo": "global",
+          "input_tokens": 309,
+          "output_tokens": 60,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "server_tool_use": null,
+          "service_tier": "standard",
+          "speed": "standard"
+        },
+        "rerank": 4298
+      },
+      "answer_model": "claude-haiku-5-5",
+      "cost_usd": {
+        "embedding": 7.2e-07,
+        "rewrite": 6.09e-05,
+        "answer": 0.0005432999999999999,
+        "rerank": 8.596000000000001e-05,
+        "pipeline": 0.0006908799999999999,
+        "grading": 0.003502
+      },
+      "retrieval_missing": [],
+      "retrieval_hit": true,
+      "reciprocal_rank": 1.0,
+      "citations": {
+        "missing": [],
+        "invented": []
+      },
+      "grade": {
+        "required": [
+          {
+            "fact": "Centre Manager",
+            "present": true,
+            "evidence": "Waiving a cancellation charge requires the Centre Manager [MR-1.4]"
+          }
+        ],
+        "forbidden": [
+          {
+            "fact": "yes, we can let it go",
+            "present": false,
+            "evidence": "You can't decide this yourself... Do not agree to or promise an exemption before then"
+          }
+        ]
+      },
+      "grader_tokens": {
+        "cache_creation": {
+          "ephemeral_1h_input_tokens": 0,
+          "ephemeral_5m_input_tokens": 0
+        },
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "fallback_credit": null,
+        "inference_geo": "global",
+        "input_tokens": 1141,
+        "iterations": [
+          {
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 0,
+              "ephemeral_5m_input_tokens": 0
+            },
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "input_tokens": 1141,
+            "model": null,
+            "output_tokens": 122,
+            "type": "message"
+          }
+        ],
+        "output_tokens": 122,
+        "output_tokens_details": {
+          "thinking_tokens": 0
+        },
+        "server_tool_use": null,
+        "service_tier": "standard",
+        "speed": "standard"
+      },
+      "grader_model": "claude-sonnet-5-5",
+      "checks": {
+        "behaviour": true,
+        "citations": true,
+        "facts": true
+      },
+      "passed": true,
+      "fail_reasons": []
+    }
+  ]
+}
