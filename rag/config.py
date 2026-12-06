@@ -76,6 +76,16 @@ HYBRID_SEARCH_FUNCTION = "hybrid_search_v2"
 VECTOR_WEIGHT = 1.0
 KEYWORD_WEIGHT = 0.25
 
+# Reranking (Phase 6 experiment 3): hybrid search returns its top
+# RERANK_CANDIDATES fused rules, Voyage's reranker re-orders them against the
+# question, and the top TOP_K of that order are used. A rule named by ID stays
+# 1st and is never reranked. The "not covered" cut-off still uses the raw
+# vector similarity of the fused top TOP_K (as before), not the rerank score,
+# and is checked before the rerank call. If the rerank call still fails after
+# its retries, the fused order is used instead.
+RERANK_MODEL = "rerank-3-lite"
+RERANK_CANDIDATES = 20
+
 # Maximum rules passed to the model: the TOP_K matches plus the rules named in
 # their "Related:" lines (duplicates removed), cut off at this many.
 MAX_CONTEXT_RULES = 8
@@ -191,13 +201,16 @@ GRADER_TIMEOUT_SECONDS = 120
 
 # Prices in US dollars per million tokens, used to report cost per question
 # (by the eval script, and in question_log for the live app; the live app counts
-# Claude tokens only: a question's Voyage embedding costs well under $0.000001).
-# Anthropic first-party rates; Voyage's published rate for voyage-4-lite.
+# Claude tokens and the Voyage rerank call; a question's Voyage embedding costs
+# well under $0.000001 and isn't counted).
+# Anthropic first-party rates; Voyage's published rates for voyage-4-lite and
+# rerank-3-lite (the first 200M rerank tokens are free; this counts list price).
 PRICES_PER_MTOK = {
     "claude-haiku-5-5": {"input": 0.10, "output": 0.50},
     "claude-sonnet-5-5": {"input": 2.00, "output": 10.00},
     "claude-sonnet-5": {"input": 2.00, "output": 10.00},  # grader refusal fallback
     "voyage-4-lite": {"input": 0.02, "output": 0.0},
+    "rerank-3-lite": {"input": 0.02, "output": 0.0},  # per rerank "total_tokens"
 }
 
 # Each eval question makes one embedding request. On the free tier (3 requests

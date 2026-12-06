@@ -5,12 +5,16 @@
    takes longer than REWRITE_TIMEOUT_SECONDS, the previous question and this one,
    joined, are used).
 1. Embed the question and run hybrid search (vector + keyword, merged with
-   Reciprocal Rank Fusion) to fetch the TOP_K best handbook rules.
+   weighted Reciprocal Rank Fusion) to fetch the RERANK_CANDIDATES best
+   handbook rules.
 2. If the question names real rule IDs (e.g. "What does BI-3.2 say?"), put
    those rules first and treat the question as covered. Otherwise, if even
    the best RAW vector similarity among the matches is below
    SIMILARITY_THRESHOLD, return behaviour "not_covered" (no model call).
-   The fused score is only used for ordering, never for this cut-off.
+   The fused score is only used for ordering, never for this cut-off, which
+   looks at the fused top TOP_K.
+2b. Rerank the candidates with Voyage's reranker and keep the top TOP_K
+   (a rule named by ID stays 1st; if reranking fails, the fused order is kept).
 3. Otherwise add the rules named in those rules' "Related:" lines, remove
    duplicates, and keep at most MAX_CONTEXT_RULES.
 4. Ask Claude Haiku to advise the staff member using only those rules, citing
@@ -37,6 +41,7 @@ script can call answer_question() directly.
 """
 
 import concurrent.futures
+import logging
 import re
 import time
 from dataclasses import dataclass, field
@@ -45,6 +50,8 @@ from typing import Literal
 from pydantic import BaseModel, Field, ValidationError
 
 from rag import clients, config
+
+log = logging.getLogger(__name__)
 
 Behaviour = Literal["answer", "route", "not_covered"]
 
@@ -62,7 +69,7 @@ class AnswerResult:
     similarity: float | None = None  # best raw vector similarity
     search_query: str = ""  # the question actually searched (after any rewrite)
     # For the question log (app.py); the eval script measures its own.
-    retrieved: list[dict] = field(default_factory=list)  # [{rule_id, similarity}] from hybrid search
+    retrieved: list[dict] = field(default_factory=list)  # [{rule_id, similarity, rerank_score}] used, best first
     rewrite_ms: int = 0
     search_ms: int = 0
     answer_ms: int | None = None  # None when no model call (similarity cut-off)
@@ -70,6 +77,8 @@ class AnswerResult:
     output_tokens: int = 0
     cost_usd: float = 0.0
     model: str | None = None  # answer model; None when no model call
+    rerank_ms: int | None = None  # part of search_ms; None when not reranked
+    rerank_tokens: int = 0  # Voyage rerank tokens (its cost is in cost_usd)
 
 
 class AnswerTooLong(Exception):
@@ -248,6 +257,28 @@ def gather_rules(matches: list[dict]) -> list[dict]:
     return list(rules.values())[: config.MAX_CONTEXT_RULES]
 
 
+def rerank(question: str, candidates: list[dict]) -> tuple[list[dict], int]:
+    """Top TOP_K of candidates, re-ordered by Voyage's reranker.
+
+    Rules the search flagged as named by ID keep their place at the front and
+    are not sent to the reranker. Returns (rules, rerank tokens). If the call
+    fails after its retries, the fused order is used (logged), so a reranker
+    outage doesn't take the assistant down.
+    """
+    named = [c for c in candidates if c.get("named")]
+    others = [c for c in candidates if not c.get("named")]
+    room = config.TOP_K - len(named)
+    if room <= 0 or not others:
+        return candidates[: config.TOP_K], 0
+    try:
+        reply = clients.rerank(question, [c["content"] for c in others])
+    except Exception:
+        log.exception("Rerank failed; using the fused order")
+        return candidates[: config.TOP_K], 0
+    reranked = [{**others[r.index], "rerank_score": r.relevance_score} for r in reply.results]
+    return named + reranked[:room], reply.total_tokens
+
+
 def named_rules(question: str) -> list[dict]:
     """Handbook rules whose IDs are written in the question, in order.
 
@@ -376,7 +407,7 @@ def answer_question(question: str, history: list[dict] | None = None) -> AnswerR
                 {
                     "query_text": question,
                     "query_embedding": query_embedding,
-                    "match_count": config.TOP_K,
+                    "match_count": config.RERANK_CANDIDATES,
                     "candidate_count": config.HYBRID_CANDIDATES,
                     "rrf_k": config.RRF_K,
                     "vector_weight": config.VECTOR_WEIGHT,
@@ -388,6 +419,8 @@ def answer_question(question: str, history: list[dict] | None = None) -> AnswerR
         ).data
         or []
     )
+    candidates = matches
+    matches = candidates[: config.TOP_K]  # fused top TOP_K, as before reranking
     # Results are ordered by fused score, so the highest raw similarity may not
     # be the first row: take the max.
     best = max((m["similarity"] for m in matches), default=None)
@@ -420,6 +453,22 @@ def answer_question(question: str, history: list[dict] | None = None) -> AnswerR
             **trace,
             **usage,
         )
+
+    rerank_start = time.perf_counter()
+    reranked, rerank_tokens = rerank(question, candidates)
+    trace["rerank_ms"] = _ms_since(rerank_start)
+    trace["rerank_tokens"] = rerank_tokens
+    usage["cost_usd"] += (
+        rerank_tokens * config.PRICES_PER_MTOK[config.RERANK_MODEL]["input"] / 1e6
+    )
+    trace["retrieved"] = [
+        {"rule_id": m["rule_id"], "similarity": m["similarity"],
+         "rerank_score": m.get("rerank_score")}
+        for m in reranked
+    ]
+    matches = reranked
+    if named:
+        matches = named + [m for m in matches if m["rule_id"] not in named_ids]
 
     rules = gather_rules(matches)
     trace["search_ms"] = _ms_since(start)

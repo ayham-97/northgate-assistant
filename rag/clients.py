@@ -113,3 +113,28 @@ def embed(
             )
             time.sleep(wait)
     raise AssertionError("unreachable")
+
+
+def rerank(query: str, documents: list[str], retries: int = config.API_RETRIES):
+    """Rerank documents against query with Voyage, in ONE request.
+
+    Returns Voyage's RerankingObject: .results (index, relevance_score; best
+    first) and .total_tokens (billed: query tokens x documents + document
+    tokens). Retries like embed(): a rate limit waits
+    QUERY_RATE_LIMIT_WAIT_SECONDS, any other error API_RETRY_WAIT_SECONDS.
+    """
+    for attempt in range(retries + 1):
+        try:
+            return voyage().rerank(query, documents, model=config.RERANK_MODEL)
+        except Exception as error:
+            if attempt == retries:
+                raise
+            rate_limited = isinstance(error, voyageai.error.RateLimitError)
+            wait = config.QUERY_RATE_LIMIT_WAIT_SECONDS if rate_limited else config.API_RETRY_WAIT_SECONDS
+            log.warning(
+                "Voyage rerank %s; waiting %ss before retrying (%d/%d)",
+                "rate limit hit" if rate_limited else f"error ({type(error).__name__})",
+                wait, attempt + 1, retries,
+            )
+            time.sleep(wait)
+    raise AssertionError("unreachable")

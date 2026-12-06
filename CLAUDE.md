@@ -224,6 +224,18 @@ top 20, fused 10th), hit 22/24, MRR 0.833 → 0.837 (0.5) / 0.889 (0.25); per ca
 0.25 direct 0.95, connected 0.90, route 0.71; p95 excl. waits 5.87s (baseline 6.14s).
 Follow-up 6/6 ×2 at both weights, MRR 0.80. D06 dropped 1st → 2nd (still passes).
 `run_eval.py` adds seconds to the result file name if the minute's file exists.
+Phase 6 experiment 3 KEPT (branch `exp/reranker`, merged 2026-12-06) — reranker:
+`hybrid_search_v2` returns its fused top 20 (RERANK_CANDIDATES), Voyage `rerank-3-lite`
+(RERANK_MODEL) re-orders them, top 5 used, then Related rules (max 8). The 0.4 cut-off
+still uses the raw cosine of the fused top 5 and runs before reranking; named rules are
+not reranked and stay 1st; if reranking fails the fused order is used. `clients.rerank`
+retries like embed. question_log cost_usd now includes the rerank; search_ms includes it.
+Eval reports rerank p50/p95 and rerank tokens/cost; retrieval hit/MRR use the reranked
+top 5 (`AnswerResult.retrieved`). Dev (2 runs): 29/30 both (D24: RN-1.5 now ranked 1st
+and the answer says "rent only", but labelled "route"), hit 22 → 23/24, MRR 0.889 →
+0.938 (route 0.71 → 1.00); total p95 excl. waits 5.87 → 7.37s (kept via the "improves
+quality, under 8s" exception; rerank ~0.5s p50 / ~1s p95); cost $0.00047 → $0.00054.
+Follow-up 6/6 ×2, MRR 0.80 → 1.00. Named-rule check 9/9 after reranking.
 
 ## Next
 

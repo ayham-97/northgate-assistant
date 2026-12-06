@@ -221,3 +221,77 @@ so 0.25 is the setting. Cost unchanged.
 **Caveat:** the 0.25 weight was chosen from two settings (0.5, 0.25) by their results on
 the dev set, so the dev gain is partly a selection effect. The frozen test set (Phase 8)
 is the real check of whether the gain holds.
+
+## Experiment 3: reranker — KEPT (2026-12-06)
+
+**Branch:** `exp/reranker` (merged). **Change:** `hybrid_search_v2` (keyword weight 0.25,
+SQL unchanged) now returns its fused top 20 (`RERANK_CANDIDATES`) instead of 5; Voyage
+`rerank-3-lite` (lightest current reranker per Voyage's docs; $0.02 / M tokens, first
+200 M free; Tier 1: 4 M TPM, 2,000 RPM) re-orders them against the question and the top 5
+are used, then Related rules as before (max 8). Unchanged: the 0.4 cut-off still uses the
+raw cosine of the **fused** top 5 and runs before the rerank call (a refused question is
+never reranked); the rule-ID exception; named rules are not sent to the reranker and stay
+1st. If the rerank call fails after its 2 retries, the fused order is used (logged).
+`question_log.cost_usd` now includes the rerank call; `search_ms` includes its time.
+
+**Named-rule check** (`results/2026-12-06_1707_named_rule_check.md`, on the final order
+after reranking): 9/9 at keyword weight 1.0, 0.5, 0.25.
+
+**Dev set** vs Experiment 2 (keyword 0.25) as the baseline, two runs each, no rate-limit
+waits:
+
+| | Exp 2 (1619, 1621) | Reranker (1708, 1711) |
+|---|---|---|
+| Pass | 29/30, 29/30 | 29/30, 29/30 |
+| Retrieval hit | 22/24 | **23/24** |
+| MRR | 0.889 | **0.938** |
+| MRR direct / connected / route | 0.950 / 0.900 / 0.708 | 0.950 / 0.900 / **1.000** |
+| Correct / wrong refusals | 6/6 / 0 | 6/6 / 0 |
+| Rerank p50 / p95 | — | 0.48, 0.54 s / 0.92, 1.36 s |
+| Total p50 excl. waits | 3.23, 3.08 s | 3.69, 3.97 s |
+| Total p95 excl. waits | 5.08, 6.66 → 5.87 s | 6.51, 8.24 → **7.37 s** (+1.50 s) |
+| Rerank tokens / cost per reranked question | — | ~4,040 / $0.000081 |
+| Pipeline cost / question | $0.00047 | $0.00054 (+15%, list price) |
+| Failures | D24 | D24 |
+
+Rank of the first expected rule in the top 5 (same in both runs):
+
+| Q | Exp 2 | Reranker |
+|---|---|---|
+| D12 | 3 | **1** |
+| D23 | 2 | **1** |
+| D24 | not retrieved | **1** |
+| D08 | 1 | 2 (CO-3.2 above CO-3.3) |
+| D20 | 1 | 2 (CO-3.5 above CO-3.1) |
+
+D08 and D20 still pass. Other second expected rules moved too (rank diagnostic
+`results/2026-12-06_1716_dev_rank_diagnostic_kw0.25_rerank.md`): D09 ON-1.6 3 → 2,
+D11 AP-1.1 2 → 1 (BI-2.2 1 → 2), D20 MR-1.1 1 → 3, D12 AP-1.4 fused 20 → reranked 8 (still
+outside the top 5; CO-5.2 still not a candidate, so D12's escalation rule is still missed
+by retrieval and comes in through the answer's own escalation).
+
+**D24:** RN-1.5 is now ranked 1st (rerank score 0.81; it was 10th fused) in both runs, but
+D24 still fails: the model labels it **"route"**, expected "answer". Run 1708's answer:
+> No, you can't agree to that yourself. Discounts apply to rent only, never to outgoings or
+> the service package, so a 10% discount on outgoings is not something the standard rules
+> allow [RN-1.5]. Any exception to the standard rules needs the Centre Manager's approval
+> before it is offered or promised to the client [AP-1.1]. Don't agree or hint at any
+> reduction, and don't promise the client anything about money before the Centre Manager
+> decides [CO-5.2]. Pass the request to the Centre Manager, and tell the client you're
+> checking with the Centre Manager and will come back to him. [...] [RN-1.4]
+
+The facts are now right ("rent only"); what remains is the label: the model reads "a
+client asks for a discount" as a decision for the Centre Manager, while the dev set
+expects "answer" because RN-1.5 itself says no. This is now a labelling question, not a
+retrieval one. D24 stays labelled "answer".
+
+**Follow-up set:** 6/6 both runs (Exp 2: 6/6, 6/6); hit 5/5; MRR 0.800 → **1.000** (F02
+and F03 2 → 1); total p95 excl. waits 6.23, 5.48 → 7.92, 5.75 s (avg 5.85 → 6.84 s).
+
+**Keep rule:** (a) dev pass rate 29/30 = baseline ✓; (b) hit 22 → 23/24 and MRR 0.889 →
+0.938 ✓; (c) p95 excl. waits rose 1.50 s (> 1 s), so the exception applies: quality
+improved (hit, MRR) and p95 stays under 8 s (7.37 s average; run 1711 alone was 8.24 s)
+✓; follow-up pass rate 100% = baseline ✓ → **kept**. Borderline on latency: the rerank
+call itself is ~0.5 s p50 / ~1 s p95, the rest of the rise is run-to-run answer-time
+variance. Cost +$0.00008 / question at list price (covered by Voyage's free rerank tokens
+for now). As with Experiment 2, the frozen test set is the real check.
