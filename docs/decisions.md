@@ -397,3 +397,94 @@ drops the experiment), even though the D24 fix leaves the dev pass rate about le
   not_covered 6/6; retrieval hit 23/24 (only miss: D12, CO-5.2|AP-1.4), MRR 0.938
   (direct 0.95, connected 0.90, route 1.00); total p95 excl. waits 7.37 s; pipeline cost
   $0.00054 / question. Follow-up baseline unchanged (Experiment 3: 6/6, 6/6, MRR 1.00).
+
+## Experiment 5: contextual retrieval (replace "Applies when") — C KEPT, not switched (2026-12-06)
+
+**Branch:** `exp/contextual-retrieval` (not merged; the live app is unchanged). Isolation:
+new table `chunks_exp` and function `hybrid_search_v3` (`sql/006_chunks_exp.sql`, identical
+to v2 but reading `chunks_exp`); `chunks`, `hybrid_search`, `hybrid_search_v2` and
+auto-ingest untouched; handbook/*.md not edited. On the branch the assistant reads
+`chunks_exp` (search, named and Related rules); everything else as Experiment 3
+(keyword weight 0.25, rerank-3-lite, cut-off 0.4 on the fused top 5's raw cosine).
+
+- **A** (baseline): Experiment 3 with the hand-written "Applies when" lines in the
+  embedded/indexed text (re-graded runs 1708, 1711).
+- **B:** `rag.ingest --experiment B`: "Applies when" stripped while parsing, nothing added.
+- **C:** `rag.ingest --experiment C`: stripped, then Claude Haiku 5.5 (low effort) writes
+  1–2 sentences per rule on which situations and staff questions it covers
+  (`rag/contexts.py`). Haiku gets the rule's whole handbook file (also without "Applies
+  when") as a cached system block, then the rule. The context is prepended to the
+  embedded text and indexed for keyword search (`chunks_exp.context`); the answer step
+  still receives only the rule text without "Applies when". Contexts are saved with the
+  removed line next to them in `data/contexts_exp.json` (on the branch), keyed by a hash of
+  rule text + prompt so a re-ingest regenerates only changed rules.
+
+**Ingest cost (C, all 76 generated):** 18,375 input + 20,436 cache-write + 155,763
+cache-read + 7,063 output tokens = **$0.0095**; one Voyage request. Re-ingest with no rule
+changes: $0 for contexts. Contexts are 37–76 words (median 55); none contains a number
+that isn't in its rule.
+
+**Results** (two runs each; named-rule check 9/9 for both B and C):
+
+| | A | B (no Applies when) | C (generated context) |
+|---|---|---|---|
+| Dev pass | 30/30, 30/30 | 29/30, 29/30 | **30/30, 30/30** |
+| Retrieval hit | 23/24 | 22/24 | 23/24 |
+| MRR | 0.938 | 0.938 | **0.958** |
+| MRR direct / connected / route | 0.95 / 0.90 / 1.00 | 1.00 / 0.85 / 1.00 | 1.00 / 0.90 / 1.00 |
+| Correct / wrong refusals | 6/6 / 0 | 6/6 / 1 (D24) | 6/6 / 0 |
+| Total p95 excl. waits | 7.37 s | 7.54 s | 6.84 s |
+| Follow-up | 6/6, 6/6, MRR 1.00 | 6/6, 6/6, MRR 1.00 | 6/6, 6/6, MRR 1.00 |
+| Follow-up total p95 | 6.84 s | 6.87 s | 8.79 s |
+
+Rank changes: D06 2 → 1 in B and C; D24 (B) refused. Lowest covered-question best cosine:
+A 0.421, B 0.373, C 0.418; highest not-covered: A 0.475, B 0.474, C 0.462.
+
+**B fails on D24:** without "Applies when" the best raw cosine for D24 drops 0.421 → 0.373,
+below the 0.4 cut-off, so it is refused before retrieval matters (wrong refusal). The
+hand-written lines were carrying part of the similarity. **C restores it** (0.418) and
+passes. Note that D24 sits only ~0.02 above the cut-off in both A and C, so it is fragile
+either way.
+
+**Five generated contexts next to the lines they replace:**
+
+| Rule | "Applies when" (hand-written, removed) | Generated context (C) |
+|---|---|---|
+| RN-1.5 Discounts | A client asks for a discount, or a staff member is unsure whether a discount was approved. | A client asks for a discount on their rent, or on outgoings or the service package, or a staff member is tempted to promise a reduction on the phone or in person. Covers questions about what discounts are allowed, who signs them off, and whether a verbal promise is enough. |
+| RN-1.4 Keeping at-risk clients | A client is unhappy with the renewal price or says they might not renew. | A client says they might leave over the renewal price, or asks whether they can get a smaller increase or a lower deposit to stay. Staff member wonders whether they can offer these terms themselves or should hand the conversation to the Centre Manager. |
+| CO-3.3 Coworking memberships | Someone asks about coworking, hot desks or monthly memberships. | A receptionist or community manager gets asked whether a coworking membership (Flex Shared or Flex Desk) gives after-hours or weekend access, what the monthly cost is, or whether a coworking member can use their membership address to apply for an ADGM licence. It applies to prospects comparing monthly coworking against an annual office or desk, and to members asking what their plan includes. |
+| MR-1.4 Rescheduling and cancelling bookings | A client wants to cancel or move a booking. | A client wants to cancel or move a meeting room booking, asking whether they will be charged, how much notice they need to give, or whether they can switch a session to another day. It also covers questions about long-term block bookings spread over several months, including whether sessions can be moved to a different date and whether a late cancellation fee can be waived. |
+| FA-1.1 Fixing problems inside the centre | A member reports something broken or not working inside the centre. | A member reports a broken chair, a light out in their office, a door that won't close, or a room that's too hot or cold, and staff ask who to tell or what to do next. It also covers IT faults raised by members and washroom problems, which go to building management instead. |
+
+**Keep rule for this experiment** (C kept if quality holds steady vs A; the goal is
+removing hand-written text): pass 30/30 = A, hit 23/24 = A, MRR 0.958 ≥ 0.938, follow-up
+6/6 ×2 = A → **C kept**. B is not (D24 wrongly refused). The follow-up p95 rise (6.84 →
+8.79 s) isn't from C: nothing changes at question time (contexts are made at ingest);
+it is one slow rewrite (2.04 s) and run-to-run variation, and dev p95 went down.
+
+**Not switched.** As agreed, the live app still uses `chunks` with the hand-written lines.
+What the switch would require:
+
+1. **Handbook:** delete the 76 "Applies when" lines from handbook/*.md and drop the line
+   from the handbook format rules (CLAUDE.md, any template). The ingest strip step then
+   becomes a no-op and can stay as a guard or go.
+2. **Ingest and auto-ingest:** make context generation part of the normal `rag.ingest`
+   (not just `--experiment C`), so every push to handbook/** regenerates contexts for the
+   changed rules. The GitHub Actions workflow then needs **NORTHGATE_ANTHROPIC_KEY as a
+   GitHub secret** (passed to the ingest step's env). The context cache must survive
+   between Actions runs: either store `context` + its hash key in the table and reuse it
+   from there (simplest; no file to commit), or commit `data/contexts.json` from the
+   workflow. A Haiku failure should fail the run (red, emailed) rather than ingest
+   without context, since B shows that no context is worse than the old lines. Cost per
+   full regenerate ≈ $0.01; per changed rule well under $0.001.
+3. **Database:** either (a) migrate `chunks`: add a `context` column and recreate its
+   generated `fts` column to include it (the table is tiny, so the rebuild is instant),
+   then keep `hybrid_search_v2` as is; or (b) point the app at `chunks_exp` /
+   `hybrid_search_v3` and retire `chunks`. (a) keeps one table and no app change beyond
+   ingest; it must be followed at once by an ingest with contexts, because between the
+   column change and the ingest the live search would run without context (≈ version B).
+4. **Review:** generated contexts replace text a person wrote and reviewed. Decide whether
+   a handbook change should show its new contexts for review (e.g. the workflow prints them
+   in the run log, or a PR includes the contexts file) before they go live.
+5. **Check after switching:** re-run the dev and follow-up sets on main against the
+   migrated table to confirm 30/30 and the same retrieval numbers.

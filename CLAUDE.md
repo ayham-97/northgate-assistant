@@ -251,6 +251,16 @@ results against the current CSV without re-running answers (writes `_regraded` f
 New baseline = Experiment 3 re-graded (`results/2026-12-06_1708_dev_regraded`,
 `_1711_dev_regraded`): dev 30/30 ×2, hit 23/24, MRR 0.938, p95 7.37s; follow-up 6/6 ×2.
 Calculator note: one arithmetic slip seen (D21, Exp 4 run 1), not acted on.
+Phase 6 experiment 5 (branch `exp/contextual-retrieval`, not merged): generated context
+instead of the hand-written "Applies when" lines, tested in isolation (`chunks_exp` table +
+`hybrid_search_v3`, `sql/006_chunks_exp.sql`, run in Supabase; `rag.ingest --experiment
+B|C` writes only there; live `chunks` untouched). B (lines stripped, nothing added): 29/30
+×2, D24 wrongly refused (best cosine 0.373 < 0.4). C (Haiku 1–2 sentence context per rule,
+file cached, prepended to embedded + keyword text; answer step gets rule text only):
+30/30 ×2, hit 23/24, MRR 0.958 (A 0.938), follow-up 6/6 ×2; ingest $0.0095. C passes its
+keep rule but is NOT switched live: the owner decides; what the switch needs (remove the
+lines, contexts in normal ingest + NORTHGATE_ANTHROPIC_KEY GitHub secret, migrate chunks
+or repoint the app, review step, re-run evals) is in `docs/decisions.md`.
 
 ## Next
 
