@@ -194,6 +194,21 @@ Normal follow-up runs: 6/6 twice (baseline avg 92%), hit 5/5, MRR 0.80 (was 0.65
 p95 6.4s (was 6.5s). In the pipeline the rewrite is slower than alone (p95 ~1.9s), so a
 2s timeout still falls back now and then; the joined fallback covered it. Details in
 `docs/decisions.md`.
+Voyage Usage Tier 1 since 2026-12-06 (payment method added): eval questions 1s apart (was
+21s), 5s pause between eval runs (was 60s), 2s between ingest requests (was 60s); retries
+unchanged. All in `rag/config.py`.
+Experiment 1 follow-up (branch `exp/rewrite-timeout`, merged 2026-12-06):
+REWRITE_TIMEOUT_SECONDS 2.0 → 2.5. The standalone timing ran calls back to back on a warm
+connection; in the pipeline each rewrite usually starts cold (p95 ~1.9s). Follow-up set
+6/6, no rate-limit waits, all 6 rewritten (two took 2.00s and 2.05s).
+Rank diagnostic (`eval/diagnose_ranks.py`, read-only; `results/2026-12-06_1219_dev_rank_
+diagnostic.md`): for answerable dev questions with an expected rule not ranked 1st, shows
+vector / keyword / fused rank among the 20+20 hybrid candidates, cosine, and the rules
+ranked above it. In D02, D20 (MR-1.1), D23, D24 and D25 (TE-1.6) the expected rule is
+1st or 2nd by vector but pushed down by the keyword list, whose any-word query rewards
+common words ("client", "renew"). D24: RN-1.5 is a candidate (vector 2nd, cosine 0.351)
+but 32nd of 60 keyword matches, so fused 10th, outside the top 5. D12: CO-5.2 isn't a
+candidate (vector 29th); AP-1.4 is fused 28th.
 
 ## Next
 

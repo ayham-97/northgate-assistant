@@ -1,0 +1,154 @@
+"""Diagnostic: where do the expected rules rank in hybrid search?
+
+Usage: uv run python eval/diagnose_ranks.py [dev]
+
+For every answerable question in the set where an expected rule is not ranked
+1st, shows each expected rule's vector rank, keyword rank and fused rank among
+the hybrid search candidates (config.HYBRID_CANDIDATES per search, as live),
+its raw cosine similarity, and the top 5 rules ranked above it. A rule outside
+the candidates is looked up again with every rule as a candidate, to show how
+far off it is. Read-only: calls the same hybrid_search RPC as rag/answer.py,
+with the question as typed (first question of a chat, no rewrite).
+
+Writes results/<date>_<time>_<set>_rank_diagnostic.md and .json.
+"""
+
+from __future__ import annotations
+
+import csv
+import datetime as dt
+import json
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+
+from rag import clients, config  # noqa: E402
+
+SETS = {"dev": ROOT / "eval" / "dev_set.csv"}
+ALL_RULES = 500  # "every rule" for the out-of-candidates lookup
+
+
+def search(question: str, embedding: list[float], candidates: int) -> list[dict]:
+    rows = clients.with_retries(
+        lambda: clients.supabase().rpc(
+            "hybrid_search",
+            {
+                "query_text": question,
+                "query_embedding": embedding,
+                "match_count": 2 * candidates,  # the whole fused list
+                "candidate_count": candidates,
+                "rrf_k": config.RRF_K,
+            },
+        ).execute(),
+        "hybrid_search",
+    ).data or []
+    for i, row in enumerate(rows, 1):
+        row["fused_rank"] = i
+    return rows
+
+
+def fmt_rank(value) -> str:
+    return "—" if value is None else str(value)
+
+
+def main() -> int:
+    set_name = sys.argv[1] if len(sys.argv) > 1 else "dev"
+    with SETS[set_name].open(newline="", encoding="utf-8") as f:
+        rows = [r for r in csv.DictReader(f) if r["expected_behaviour"] != "not_covered"]
+
+    report: list[dict] = []
+    for row in rows:
+        entries = [e.strip() for e in row["expected_rule_ids"].split(";") if e.strip()]
+        wanted = [alt.strip() for e in entries for alt in e.split("|")]
+        embedding = clients.embed([row["question"]], input_type="query")[0]
+        live = search(row["question"], embedding, config.HYBRID_CANDIDATES)
+        by_id = {r["rule_id"]: r for r in live}
+
+        # Skip questions where every expected entry has a rule at fused rank 1
+        # (only possible with a single entry).
+        best_per_entry = [
+            min((by_id[a.strip()]["fused_rank"] for a in e.split("|") if a.strip() in by_id),
+                default=None)
+            for e in entries
+        ]
+        if all(rank == 1 for rank in best_per_entry):
+            continue
+
+        full = None
+        rules = []
+        for rule_id in wanted:
+            hit = by_id.get(rule_id)
+            if hit:
+                above = [r for r in live if r["fused_rank"] < hit["fused_rank"]]
+                rules.append({
+                    "rule_id": rule_id, "in_candidates": True,
+                    "vector_rank": hit["vector_rank"], "keyword_rank": hit["keyword_rank"],
+                    "fused_rank": hit["fused_rank"], "similarity": hit["similarity"],
+                    "in_top_k": hit["fused_rank"] <= config.TOP_K,
+                    "lost_to": [{k: r[k] for k in ("rule_id", "fused_rank", "vector_rank",
+                                                   "keyword_rank", "similarity")}
+                                for r in above[:5]],
+                })
+            else:
+                if full is None:
+                    full = {r["rule_id"]: r for r in search(row["question"], embedding, ALL_RULES)}
+                f = full.get(rule_id, {})
+                rules.append({
+                    "rule_id": rule_id, "in_candidates": False,
+                    "vector_rank_all": f.get("vector_rank"),
+                    "keyword_rank_all": f.get("keyword_rank"),
+                    "similarity": f.get("similarity"),
+                    "in_top_k": False,
+                    "lost_to": [{k: r[k] for k in ("rule_id", "fused_rank", "vector_rank",
+                                                   "keyword_rank", "similarity")}
+                                for r in live[:5]],
+                })
+        report.append({"id": row["id"], "question": row["question"],
+                       "expected": entries, "candidates": len(live), "rules": rules})
+        print(row["id"], [(r["rule_id"], r.get("fused_rank", "out")) for r in rules])
+
+    now = dt.datetime.now()
+    stem = f"{now.strftime('%Y-%m-%d_%H%M')}_{set_name}_rank_diagnostic"
+    lines = [
+        f"# Rank diagnostic: {set_name} set — {now.strftime('%Y-%m-%d %H:%M')}", "",
+        f"Hybrid search as live: {config.HYBRID_CANDIDATES} candidates per search (vector, "
+        f"keyword), merged with RRF (k = {config.RRF_K}); the top {config.TOP_K} fused go to "
+        "the answer. Questions searched as typed (first question of a chat). Listed: every "
+        "answerable question where an expected rule is not ranked 1st. Ranks are 1-based; "
+        "— = not in that search's top 20. A rule outside the candidates shows its rank "
+        "among all rules instead (\"all:\"). Read-only diagnostic, no code changes.", "",
+    ]
+    for q in report:
+        lines += [f"## {q['id']} — {q['question']}", "",
+                  f"Expected: {'; '.join(q['expected'])} · candidates in the fused list: "
+                  f"{q['candidates']}", "",
+                  "| Rule | Vector rank | Keyword rank | Fused rank | Cosine | In top 5 | Lost to (fused rank: rule, vec/kw, cos) |",
+                  "|---|---|---|---|---|---|---|"]
+        for r in q["rules"]:
+            lost = ", ".join(
+                f"{l['fused_rank']}: {l['rule_id']} ({fmt_rank(l['vector_rank'])}/"
+                f"{fmt_rank(l['keyword_rank'])}, {l['similarity']:.3f})" for l in r["lost_to"]
+            ) or "—"
+            sim = "—" if r["similarity"] is None else f"{r['similarity']:.3f}"
+            if r["in_candidates"]:
+                ranks = (f"{fmt_rank(r['vector_rank'])} | {fmt_rank(r['keyword_rank'])} | "
+                         f"{r['fused_rank']}")
+            else:
+                ranks = (f"all: {fmt_rank(r['vector_rank_all'])} | "
+                         f"all: {fmt_rank(r['keyword_rank_all'])} | not a candidate")
+            lines.append(f"| {r['rule_id']} | {ranks} | {sim} | "
+                         f"{'yes' if r['in_top_k'] else 'no'} | {lost} |")
+        lines.append("")
+
+    out = ROOT / "results"
+    (out / f"{stem}.json").write_text(json.dumps(report, indent=2, ensure_ascii=False),
+                                      encoding="utf-8")
+    (out / f"{stem}.md").write_text("\n".join(lines), encoding="utf-8")
+    print(f"Saved results/{stem}.md and .json")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
