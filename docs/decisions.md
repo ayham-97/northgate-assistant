@@ -217,3 +217,7 @@ file name when a file for that minute already exists.
 ✓ (hit unchanged, D24 not fixed); (c) p95 excl. waits 5.87 s vs 6.14 s, no rise ✓;
 follow-up 6/6 both runs ✓ → **kept**. Keyword 0.5 also passes, but only by +0.004 MRR,
 so 0.25 is the setting. Cost unchanged.
+
+**Caveat:** the 0.25 weight was chosen from two settings (0.5, 0.25) by their results on
+the dev set, so the dev gain is partly a selection effect. The frozen test set (Phase 8)
+is the real check of whether the gain holds.
