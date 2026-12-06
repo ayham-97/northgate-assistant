@@ -295,3 +295,13 @@ improved (hit, MRR) and p95 stays under 8 s (7.37 s average; run 1711 alone was 
 call itself is ~0.5 s p50 / ~1 s p95, the rest of the rise is run-to-run answer-time
 variance. Cost +$0.00008 / question at list price (covered by Voyage's free rerank tokens
 for now). As with Experiment 2, the frozen test set is the real check.
+
+## Considered, not attempted
+
+- **Multi-query retrieval** (several rewrites of the question, each searched, results
+  merged): not attempted. Retrieval hit is 23/24 after the reranker; the one miss (D12,
+  CO-5.2) passes via its alternative (AP-1.4 / the answer's own escalation), and
+  multi-query would add an LLM call plus extra searches when total p95 is already ~7.4 s
+  against the 8 s budget.
+- **Calculator tool** (let the model call a function for arithmetic): not attempted. All
+  four calculation questions (D16, D18, D20, D21) pass; there are no failures for it to fix.
