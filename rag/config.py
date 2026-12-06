@@ -79,15 +79,13 @@ ESCALATION_RULE_IDS = ("CO-5.2", "AP-1.4")
 
 # --- Embedding requests ----------------------------------------------------
 # Ingest packs rules into as few Voyage requests as possible. A request is
-# capped by token count (measured with Voyage's own tokenizer). The Voyage
-# account has no payment method yet, so it is limited to 3 requests and 10K
-# tokens per minute: the full handbook (~13.6K tokens) can't go in one request,
-# so it is sent as 2 requests with a pause between them. With a payment method
-# added, raise EMBED_BATCH_MAX_TOKENS to 100_000 and it becomes 1 request.
-# Since 2026-12-06 the account has a payment method (Voyage Usage Tier 1, much
-# higher limits), so the pause between requests is only a small safety gap.
+# capped by token count (measured with Voyage's own tokenizer). On the free
+# tier (10K tokens per minute) the cap was 9_000, so the handbook (~13.6K
+# tokens) went as 2 requests with a 60s pause. Since 2026-12-06 the account is
+# on Voyage Usage Tier 1, so the cap is 100_000 and the whole handbook goes in
+# 1 request; the pause only applies if it ever grows past that.
 EMBED_BATCH_MAX_TEXTS = 1000
-EMBED_BATCH_MAX_TOKENS = 9_000
+EMBED_BATCH_MAX_TOKENS = 100_000
 EMBED_BATCH_PAUSE_SECONDS = 2
 
 # When Voyage rate-limits a request during ingest, wait this long and retry, up to this many

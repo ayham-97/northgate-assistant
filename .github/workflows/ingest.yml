@@ -4,7 +4,7 @@ name: Handbook ingest
 # a file in handbook/ changes on main. Runs the same script as a local ingest
 # (uv run python -m rag.ingest), so it also deletes rules that were removed
 # from the handbook, and uses the same Voyage batching, pauses and retries from
-# rag/config.py (2 requests with a 60s pause on the free-tier rate limit).
+# rag/config.py (1 request since Voyage Usage Tier 1).
 #
 # If the ingest fails, the script exits with an error, the job goes red and
 # GitHub emails the repository owner about the failed run.
