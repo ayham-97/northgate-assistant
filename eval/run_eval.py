@@ -181,9 +181,9 @@ class _TimedRpc:
         try:
             result = self._builder.execute()
         finally:
-            if self._name == "hybrid_search":
+            if self._name.startswith("hybrid_search"):
                 _trace["search_s"] += time.perf_counter() - start
-        if self._name == "hybrid_search":
+        if self._name.startswith("hybrid_search"):
             _trace["retrieved"] = [
                 {"rule_id": r["rule_id"], "similarity": r["similarity"]}
                 for r in (result.data or [])
@@ -599,6 +599,9 @@ def summarise(set_name: str, records: list[dict], started: str, wall_s: float,
             "embedding_model": config.EMBEDDING_MODEL,
             "top_k": config.TOP_K,
             "max_context_rules": config.MAX_CONTEXT_RULES,
+            "search_function": getattr(config, "HYBRID_SEARCH_FUNCTION", "hybrid_search"),
+            "vector_weight": getattr(config, "VECTOR_WEIGHT", 1.0),
+            "keyword_weight": getattr(config, "KEYWORD_WEIGHT", 1.0),
             "rewrite_timeout_s": config.REWRITE_TIMEOUT_SECONDS,
             "force_fallback": _force_fallback,
         },
@@ -766,6 +769,8 @@ def main() -> int:
 
     RESULTS_DIR.mkdir(exist_ok=True)
     stem = f"{now.strftime('%Y-%m-%d_%H%M')}_{args.set_name}"
+    if (RESULTS_DIR / f"{stem}.json").exists():  # two short runs in one minute
+        stem = f"{now.strftime('%Y-%m-%d_%H%M%S')}_{args.set_name}"
     (RESULTS_DIR / f"{stem}.json").write_text(
         json.dumps({"metrics": metrics, "questions": records}, indent=2, ensure_ascii=False),
         encoding="utf-8",

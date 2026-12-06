@@ -209,6 +209,21 @@ ranked above it. In D02, D20 (MR-1.1), D23, D24 and D25 (TE-1.6) the expected ru
 common words ("client", "renew"). D24: RN-1.5 is a candidate (vector 2nd, cosine 0.351)
 but 32nd of 60 keyword matches, so fused 10th, outside the top 5. D12: CO-5.2 isn't a
 candidate (vector 29th); AP-1.4 is fused 28th.
+Ingest sends the whole handbook in 1 Voyage request since 2026-12-06
+(EMBED_BATCH_MAX_TOKENS 100_000; was 9_000 → 2 requests).
+Phase 6 experiment 2 KEPT (branch `exp/weighted-fusion`, merged 2026-12-06) — weighted
+fusion: the app now calls `hybrid_search_v2` (`sql/005_hybrid_search_v2.sql`, run in
+Supabase; the old `hybrid_search` still exists, unused). Fused score =
+VECTOR_WEIGHT/(60+vector rank) + KEYWORD_WEIGHT/(60+keyword rank), 1.0 / 0.25 in config
+(function name in HYBRID_SEARCH_FUNCTION). Reason: Postgres ts_rank has no rare-word
+weighting (unlike BM25), so common words like "client" buried rules vector search ranked
+1st/2nd. A rule named by ID in the question is always returned 1st (named flag ordered
+first; `eval/check_named_rules.py` checks 3 questions × weights 1.0/0.5/0.25, 9/9).
+Dev (2 runs each): 29/30 both settings (D24 still fails: RN-1.5 isn't in the keyword
+top 20, fused 10th), hit 22/24, MRR 0.833 → 0.837 (0.5) / 0.889 (0.25); per category at
+0.25 direct 0.95, connected 0.90, route 0.71; p95 excl. waits 5.87s (baseline 6.14s).
+Follow-up 6/6 ×2 at both weights, MRR 0.80. D06 dropped 1st → 2nd (still passes).
+`run_eval.py` adds seconds to the result file name if the minute's file exists.
 
 ## Next
 

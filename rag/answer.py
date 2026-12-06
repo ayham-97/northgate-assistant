@@ -372,17 +372,19 @@ def answer_question(question: str, history: list[dict] | None = None) -> AnswerR
         clients.with_retries(
             lambda: clients.supabase()
             .rpc(
-                "hybrid_search",
+                config.HYBRID_SEARCH_FUNCTION,
                 {
                     "query_text": question,
                     "query_embedding": query_embedding,
                     "match_count": config.TOP_K,
                     "candidate_count": config.HYBRID_CANDIDATES,
                     "rrf_k": config.RRF_K,
+                    "vector_weight": config.VECTOR_WEIGHT,
+                    "keyword_weight": config.KEYWORD_WEIGHT,
                 },
             )
             .execute(),
-            "hybrid_search",
+            config.HYBRID_SEARCH_FUNCTION,
         ).data
         or []
     )

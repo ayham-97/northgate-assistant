@@ -137,3 +137,83 @@ p50 1.10 s / p95 2.04 s: F01 2.00 s and F06 2.05 s would have fallen back at 2.0
 p50 4.93 s / p95 11.37 s. The p95 is F01 alone (13.2 s: rewrite 2.0 s + search 6.8 s on
 a cold start); the other five took 3.5–6.0 s. Kept: still 6/6, and the extra 0.5 s only
 applies when a rewrite is slow, which is when it used to fall back.
+
+## Experiment 2: weighted fusion — KEPT, keyword weight 0.25 (2026-12-06)
+
+**Branch:** `exp/weighted-fusion` (merged). **Change:** a new Supabase function
+`hybrid_search_v2` (`sql/005_hybrid_search_v2.sql`; the old `hybrid_search` is untouched
+because the live app on main called it until the merge). Same searches as before, but each
+list's RRF term is weighted: fused score = vector_weight / (60 + vector_rank) +
+keyword_weight / (60 + keyword_rank). `rag/answer.py` calls the function named in
+`config.HYBRID_SEARCH_FUNCTION` with `VECTOR_WEIGHT` 1.0 and `KEYWORD_WEIGHT` 0.25.
+
+**Why:** the rank diagnostic (`results/2026-12-06_1219_dev_rank_diagnostic.md`) showed the
+keyword list pushing down rules that vector search ranks 1st or 2nd (D02, D20, D23, D24,
+D25). Postgres `ts_rank_cd` counts how many query words match (and how close together),
+but doesn't weight rare words higher the way BM25 does (no inverse document frequency).
+So common words like "client" or "renew", which appear in many rules, outweigh a rare,
+specific word like "outgoings" that only the right rule contains.
+
+**Named rule IDs:** v2 also carries the keyword search's "named" flag to the result and
+orders by it first, so a rule whose ID is in the question ("Explain RN-1.5") is always
+1st, whatever the weights (in `hybrid_search` it was only 1st in the keyword list). It
+comes from the keyword search, so it is returned even outside the vector top 20.
+Check (`eval/check_named_rules.py`, `results/2026-12-06_1609_named_rule_check.md`):
+"What does BI-3.2 say?", "Explain RN-1.5", "Is MR-1.4 about cancellations?" at keyword
+weight 1.0, 0.5 and 0.25 → named rule 1st in 9/9.
+Equivalence: at weights 1.0 / 1.0, v2's full fused list matched `hybrid_search`'s exactly
+for all 30 dev questions (rule order and scores).
+
+**Dev set** (two runs per setting; no rate-limit waits in any run):
+
+| | Baseline v2 (0129) | Keyword 0.5 (1610, 1613) | Keyword 0.25 (1619, 1621) |
+|---|---|---|---|
+| Pass | 29/30 | 29/30, 29/30 | 29/30, 29/30 |
+| Retrieval hit | 22/24 | 22/24 | 22/24 |
+| MRR | 0.833 | 0.837 | **0.889** |
+| MRR direct / connected / route | 0.900 / 0.850 / 0.625 | 0.900 / 0.850 / 0.646 | 0.950 / 0.900 / 0.708 |
+| Correct refusals / wrong refusals | 6/6 / 0 | 6/6 / 0 | 6/6 / 0 |
+| Total p95 excl. waits | 6.14 s | 4.56, 3.98 → 4.27 s | 5.08, 6.66 → 5.87 s |
+| Total p50 excl. waits | 3.58 s | 2.89, 3.03 s | 3.23, 3.08 s |
+| Pipeline cost / question | $0.00047 | $0.00047 | $0.00047 |
+| Failures | D24 | D24 | D24 |
+
+Rank of the first expected rule in the top 5 (same in both runs of each setting):
+
+| Q | Baseline | 0.5 | 0.25 |
+|---|---|---|---|
+| D02 | 2 | 2 | **1** |
+| D06 | 1 | 2 | 2 |
+| D12 | 4 | 3 | 3 |
+| D20 | 2 | 2 | **1** |
+| D23 | 4 | 4 | **2** |
+| D25 | 2 | **1** | **1** |
+| D24 | not retrieved | not retrieved | not retrieved |
+
+D06 ("washroom tap is broken") is the one that got worse: CO-2.3 is 2nd by vector and 2nd
+by keyword, FA-1.1 1st by vector; with equal weights the tie went to CO-2.3, with less
+keyword weight FA-1.1 leads. Still in the top 5 and still passes. In D09 and D20 a second
+expected rule also moved up (ON-1.6 4 → 3, CO-3.1 4 → 3; diagnostics
+`..._1618_dev_rank_diagnostic_kw0.5.md`, `..._1627_dev_rank_diagnostic_kw0.25.md`).
+
+**D24 still fails.** RN-1.5 is 2nd by vector but not in the keyword top 20 at all, so it
+only scores 1 / 62; the rules above it are in both lists, so even a small keyword weight
+keeps them ahead (fused 10th at all three settings). At 0.25 the model cited RN-1.5 anyway
+(it came in through a "Related" line) but still labelled the answer "route".
+
+**Follow-up set** (two runs per setting):
+
+| | Baseline (1216, timeout 2.5 s) | Keyword 0.5 (1616, 1618) | Keyword 0.25 (1625, 162548) |
+|---|---|---|---|
+| Pass | 6/6 | 6/6, 6/6 | 6/6, 6/6 |
+| Retrieval hit / MRR | 5/5 / 0.800 | 5/5 / 0.800 | 5/5 / 0.800 |
+| Total p95 excl. waits | 11.37 s (F01 cold start) | 5.72, 6.50 s | 6.23, 5.48 s |
+
+The first keyword-0.5 follow-up run (6/6, MRR 0.80) was overwritten by run 2, which
+finished in the same minute; it was rerun as 1618. `run_eval.py` now adds seconds to the
+file name when a file for that minute already exists.
+
+**Keep rule, keyword 0.25:** (a) dev pass rate 29/30 = baseline ✓; (b) MRR 0.833 → 0.889
+✓ (hit unchanged, D24 not fixed); (c) p95 excl. waits 5.87 s vs 6.14 s, no rise ✓;
+follow-up 6/6 both runs ✓ → **kept**. Keyword 0.5 also passes, but only by +0.004 MRR,
+so 0.25 is the setting. Cost unchanged.

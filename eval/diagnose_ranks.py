@@ -7,7 +7,7 @@ For every answerable question in the set where an expected rule is not ranked
 the hybrid search candidates (config.HYBRID_CANDIDATES per search, as live),
 its raw cosine similarity, and the top 5 rules ranked above it. A rule outside
 the candidates is looked up again with every rule as a candidate, to show how
-far off it is. Read-only: calls the same hybrid_search RPC as rag/answer.py,
+far off it is. Read-only: calls the same search RPC (and weights) as rag/answer.py,
 with the question as typed (first question of a chat, no rewrite).
 
 Writes results/<date>_<time>_<set>_rank_diagnostic.md and .json.
@@ -28,13 +28,17 @@ from rag import clients, config  # noqa: E402
 
 SETS = {"dev": ROOT / "eval" / "dev_set.csv"}
 ALL_RULES = 500  # "every rule" for the out-of-candidates lookup
+FUNCTION = getattr(config, "HYBRID_SEARCH_FUNCTION", "hybrid_search")
+WEIGHTS = ({"vector_weight": config.VECTOR_WEIGHT, "keyword_weight": config.KEYWORD_WEIGHT}
+           if FUNCTION != "hybrid_search" else {})
 
 
 def search(question: str, embedding: list[float], candidates: int) -> list[dict]:
     rows = clients.with_retries(
         lambda: clients.supabase().rpc(
-            "hybrid_search",
+            FUNCTION,
             {
+                **WEIGHTS,
                 "query_text": question,
                 "query_embedding": embedding,
                 "match_count": 2 * candidates,  # the whole fused list
@@ -42,7 +46,7 @@ def search(question: str, embedding: list[float], candidates: int) -> list[dict]
                 "rrf_k": config.RRF_K,
             },
         ).execute(),
-        "hybrid_search",
+        FUNCTION,
     ).data or []
     for i, row in enumerate(rows, 1):
         row["fused_rank"] = i
@@ -110,10 +114,14 @@ def main() -> int:
         print(row["id"], [(r["rule_id"], r.get("fused_rank", "out")) for r in rules])
 
     now = dt.datetime.now()
-    stem = f"{now.strftime('%Y-%m-%d_%H%M')}_{set_name}_rank_diagnostic"
+    tag = f"_kw{WEIGHTS['keyword_weight']:g}" if WEIGHTS else ""
+    stem = f"{now.strftime('%Y-%m-%d_%H%M')}_{set_name}_rank_diagnostic{tag}"
     lines = [
         f"# Rank diagnostic: {set_name} set — {now.strftime('%Y-%m-%d %H:%M')}", "",
-        f"Hybrid search as live: {config.HYBRID_CANDIDATES} candidates per search (vector, "
+        f"Hybrid search as live (`{FUNCTION}`"
+        + (f", vector weight {WEIGHTS['vector_weight']}, keyword weight "
+           f"{WEIGHTS['keyword_weight']}" if WEIGHTS else "")
+        + f"): {config.HYBRID_CANDIDATES} candidates per search (vector, "
         f"keyword), merged with RRF (k = {config.RRF_K}); the top {config.TOP_K} fused go to "
         "the answer. Questions searched as typed (first question of a chat). Listed: every "
         "answerable question where an expected rule is not ranked 1st. Ranks are 1-based; "
