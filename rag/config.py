@@ -65,6 +65,15 @@ HYBRID_CANDIDATES = 20
 # drowning out a rule that both searches rank highly.
 RRF_K = 60
 
+# Weighted fusion (Phase 6 experiment 2, sql/005_hybrid_search_v2.sql): each
+# search's 1 / (RRF_K + rank) is multiplied by its weight. Postgres ts_rank
+# counts matching words but doesn't weight rare words higher (unlike BM25), so
+# common words like "client" outweigh rare, specific ones; a lower keyword
+# weight lets the vector ranking lead. Both 1.0 = the original hybrid_search.
+HYBRID_SEARCH_FUNCTION = "hybrid_search_v2"
+VECTOR_WEIGHT = 1.0
+KEYWORD_WEIGHT = 0.5
+
 # Maximum rules passed to the model: the TOP_K matches plus the rules named in
 # their "Related:" lines (duplicates removed), cut off at this many.
 MAX_CONTEXT_RULES = 8
