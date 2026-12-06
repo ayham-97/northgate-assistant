@@ -305,3 +305,69 @@ for now). As with Experiment 2, the frozen test set is the real check.
   against the 8 s budget.
 - **Calculator tool** (let the model call a function for arithmetic): not attempted. All
   four calculation questions (D16, D18, D20, D21) pass; there are no failures for it to fix.
+
+## Experiment 4: route definition — DROPPED (2026-12-06)
+
+**Branch:** `exp/route-definition` (not merged; its results files are on that branch).
+**Change** (system prompt and reply schema in `rag/answer.py`, general wording):
+"answer" = the handbook settles the question, including a definite no; "route" = the
+request needs someone's approval and the outcome is not fixed by the handbook. Replaced
+lines:
+
+- route bullet, before: *"route" when the staff member asks whether THEY can do, allow or
+  agree to something, and that is someone else's decision: the governing rule names an
+  approval role (its Approval: line is not "None"), the request is an exception to what
+  the rules allow, or the handbook says to escalate the situation.*
+  After: *"route" when the request needs someone's approval or decision and the outcome is
+  not fixed by the handbook: the staff member asks whether THEY can do, allow or agree to
+  something, the governing rule names an approval role (its Approval: line is not "None")
+  or the handbook says to escalate, and the rules leave the decision open (the person who
+  decides could say yes or no).*
+- answer bullet, before: *"answer" for facts, prices, hours, and explaining how a process
+  works, including a process that has an approval or sign-off step done by someone else:
+  describe that step as one of the steps. Steps the staff member can carry out themselves
+  are "answer" too.*
+  After: *"answer" when the handbook settles the question: facts, prices, hours, explaining
+  how a process works (…approval step described as one of the steps), steps the staff
+  member can carry out themselves, and a definite no, where a rule says the request is not
+  allowed or doesn't apply, so no one's approval would change the outcome. For a definite
+  no, say no and cite the rule; you may still tell them to let the Centre Manager know.*
+- consistency rule: "…before they can do what they asked, **and that decision is still
+  open**, the behaviour is "route"", plus a new line: *If the handbook settles the
+  question, including with a definite no, the behaviour is "answer", even if the answer
+  also says to tell the Centre Manager.*
+- schema description of `behaviour`: "route" if what was asked needs someone else's
+  approval or decision and the handbook doesn't fix the outcome; "answer" if the handbook
+  settles it, including a definite no.
+
+**Results** vs Experiment 3 (two runs each):
+
+| | Exp 3 (1708, 1711) | Exp 4 (1735, 1738) |
+|---|---|---|
+| Dev pass | 29/30, 29/30 | 28/30, 29/30 |
+| Per category (run 2) | direct 10/10, connected 9/10, route 4/4, not_covered 6/6 | direct 10/10, connected 10/10, route 3/4, not_covered 6/6 |
+| Hit / MRR | 23/24 / 0.938 | 23/24 / 0.938 (retrieval unchanged) |
+| Total p95 excl. waits | 7.37 s | 4.85 s |
+| Follow-up | 6/6, 6/6 | 6/6, 6/6 |
+| Failures | D24 ×2 | D12 ×2, D21 ×1 |
+
+**D24 now passes** in both runs, labelled "answer". Run 1735: *"No, that isn't possible.
+Discounts apply to rent only, never to outgoings or the service package [RN-1.5], so a 10%
+reduction on outgoings cannot be agreed under the handbook. Do not agree or promise
+anything to the client on this. Tell him the request can't be accommodated as asked, and
+let the Centre Manager know about the renewal risk so they can decide how to respond
+[RN-1.4, CO-5.2]. …"*
+
+**Route guard failed:** D11, D23, D27, F03, F06 stayed "route" in both runs, but **D12
+flipped to "answer" in both runs** (and then missed its CO-5.2|AP-1.4 citation). D12
+("24/7 access as a special arrangement") has the same shape as D24: CO-3.3 says "There is
+no 24/7 access for memberships", with Exceptions: None and Approval: None, so under the new
+definition the handbook gives a definite no. The two dev labels (D12 route, D24 answer)
+pull in opposite directions for the same kind of question; a general definition can't
+satisfy both. D21 run 1 failed on arithmetic (AED 4,000 × 12 computed as 480,000, so
+48,000 instead of 4,800); run 2 was right, and this looks like run-to-run variance, not
+the prompt change.
+
+**Decision:** dropped by the route guard (any current route question flipping to answer
+drops the experiment), even though the D24 fix leaves the dev pass rate about level
+(28.5 vs 29 of 30 on average). Also the keep rule (a) fails on average.
