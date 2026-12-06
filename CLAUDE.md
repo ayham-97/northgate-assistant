@@ -42,6 +42,9 @@ coworking/business centre called Northgate Workspace. Portfolio project, public 
   An experiment must also not lower the follow-up pass rate (`followup` set, two runs).
   Every experiment, kept or dropped, gets an entry in `docs/decisions.md` with its numbers.
 - D24 stays labelled "answer" in the dev set; don't change the handbook to make it pass.
+- Every Phase 6 experiment runs on its own branch (e.g. `exp/reranker`), and its evals run
+  on that branch. Merge it to main only if the keep rule says keep; otherwise leave the
+  branch unmerged. Either way, record it in `docs/decisions.md` on main.
 
 ## Status
 
