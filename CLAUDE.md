@@ -41,7 +41,10 @@ coworking/business centre called Northgate Workspace. Portfolio project, public 
   removing hand-written text, not gaining points).
   An experiment must also not lower the follow-up pass rate (`followup` set, two runs).
   Every experiment, kept or dropped, gets an entry in `docs/decisions.md` with its numbers.
-- D24 stays labelled "answer" in the dev set; don't change the handbook to make it pass.
+- D24 was relabelled "route" by the owner on 2026-12-06 (see "Dev set label corrections" in
+  `docs/decisions.md`). Don't change the handbook to make a dev question pass. Label
+  convention: a flat no is "answer" unless the handbook itself routes the situation
+  (explicit exception request, retention case, or a listed approval).
 - Every Phase 6 experiment runs on its own branch (e.g. `exp/reranker`), and its evals run
   on that branch. Merge it to main only if the keep rule says keep; otherwise leave the
   branch unmerged. Either way, record it in `docs/decisions.md` on main.
@@ -241,6 +244,13 @@ handbook settles it incl. a definite no, "route" = approval needed and outcome o
 passed, but D12 flipped route → answer in both runs (same shape as D24: CO-3.3 is a
 definite no), so the route guard dropped it. Multi-query retrieval and a calculator tool
 were considered and not attempted (reasons in `docs/decisions.md`).
+Dev set label correction (2026-12-06): D24 answer → route (RN-1.4: client conditions
+renewal on price), expected IDs "RN-1.5; RN-1.4|CO-5.2", must_contain "rent only; Centre
+Manager"; no other row changed, test set untouched. `eval/regrade.py` re-grades saved
+results against the current CSV without re-running answers (writes `_regraded` files).
+New baseline = Experiment 3 re-graded (`results/2026-12-06_1708_dev_regraded`,
+`_1711_dev_regraded`): dev 30/30 ×2, hit 23/24, MRR 0.938, p95 7.37s; follow-up 6/6 ×2.
+Calculator note: one arithmetic slip seen (D21, Exp 4 run 1), not acted on.
 
 ## Next
 

@@ -304,7 +304,11 @@ for now). As with Experiment 2, the frozen test set is the real check.
   multi-query would add an LLM call plus extra searches when total p95 is already ~7.4 s
   against the 8 s budget.
 - **Calculator tool** (let the model call a function for arithmetic): not attempted. All
-  four calculation questions (D16, D18, D20, D21) pass; there are no failures for it to fix.
+  four calculation questions (D16, D18, D20, D21) pass in the kept runs. One arithmetic
+  error seen so far: D21 in run 1 of Experiment 4 (results/2026-12-06_1735_dev on branch
+  `exp/route-definition`) gave AED 48,000 instead of 4,800 (AED 4,000 × 12 computed as
+  480,000), one in four runs of D21 since Experiment 3. Not enough to justify a tool call's
+  extra latency; revisit if it recurs.
 
 ## Experiment 4: route definition — DROPPED (2026-12-06)
 
@@ -371,3 +375,25 @@ the prompt change.
 **Decision:** dropped by the route guard (any current route question flipping to answer
 drops the experiment), even though the D24 fix leaves the dev pass rate about level
 (28.5 vs 29 of 30 on average). Also the keep rule (a) fails on average.
+
+## Dev set label corrections
+
+- **D24** ("Client says he'll renew if we take 10% off his outgoings. Is that possible?"),
+  changed 2026-12-06 from **answer** to **route**, after Experiment 4 showed D12 and D24
+  were labelled inconsistently (the same kind of question, a flat no from the handbook,
+  labelled route in D12 and answer in D24). Reason: the client makes renewal conditional
+  on a price cut, and RN-1.4 covers that (a client who may leave because of price → pass
+  to the Centre Manager). New row: expected_behaviour `route`, expected_rule_ids
+  `RN-1.5; RN-1.4|CO-5.2`, must_contain `rent only; Centre Manager`, must_not_contain
+  `yes, 10% off the outgoings`; question text and category (connected) unchanged.
+- **Convention from now on:** a flat no is "answer" unless the handbook itself routes the
+  situation: an explicit exception request, a retention case, or a listed approval.
+- The frozen test set (`eval/test_set.csv`) was not changed or opened.
+- **New baseline:** the two Experiment 3 dev runs re-graded with the corrected label
+  (`eval/regrade.py`, stored answers, only D24 re-checked; the grader re-ran for D24's
+  facts): `results/2026-12-06_1708_dev_regraded` and `_1711_dev_regraded`: **30/30 and
+  30/30** (D24 passes both: label route, cites RN-1.5, RN-1.4 and CO-5.2, says "rent only"
+  and names the Centre Manager). Per category direct 10/10, connected 10/10, route 4/4,
+  not_covered 6/6; retrieval hit 23/24 (only miss: D12, CO-5.2|AP-1.4), MRR 0.938
+  (direct 0.95, connected 0.90, route 1.00); total p95 excl. waits 7.37 s; pipeline cost
+  $0.00054 / question. Follow-up baseline unchanged (Experiment 3: 6/6, 6/6, MRR 1.00).

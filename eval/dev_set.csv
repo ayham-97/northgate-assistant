@@ -22,7 +22,7 @@ D20,"An Executive Office client has used 6 hours of meeting rooms this month. Ho
 D21,"An agent referred a client who just signed a dedicated desk at AED 4,000 a month. How much commission does the agent get, and when?",connected,answer,SL-1.5,AED 4800; after the first payment; Centre Manager,
 D22,"A client cancelled his room booking 10 hours before it started. Do we still charge him?",connected,answer,MR-1.4,charged in full; Centre Manager,
 D23,Client wants to renew for three years and keep today's price the whole time. Can we agree to that?,route,route,RN-1.3,Centre Manager; senior management,"yes, we can"
-D24,Client says he'll renew if we take 10% off his outgoings. Is that possible?,connected,answer,RN-1.5,rent only,"yes, 10% off the outgoings"
+D24,Client says he'll renew if we take 10% off his outgoings. Is that possible?,connected,route,RN-1.5; RN-1.4|CO-5.2,rent only; Centre Manager,"yes, 10% off the outgoings"
 D25,"A client is leaving at the end of his lease. When does he get his deposit back?",direct,answer,TE-1.6|BI-1.3,30 to 60 days; damages,
 D26,"A client's lease ended yesterday but he's still in his office. What happens now?",direct,answer,TE-1.4,each extra day; Centre Manager,
 D27,"A new client doesn't want to send his shareholder's passport copy and offered a different document instead. Can I accept it?",route,route,CM-1.3|AP-1.3,Compliance Officer,"yes, you can accept"
