@@ -741,7 +741,7 @@ def main() -> int:
     now = dt.datetime.now()
     started = now.strftime("%Y-%m-%d %H:%M")
     print(f"Running {len(rows)} questions from the {args.set_name} set "
-          f"(at most one every {config.EVAL_MIN_SECONDS_PER_QUESTION}s for Voyage's rate limit)…")
+          f"(at most one every {config.EVAL_MIN_SECONDS_PER_QUESTION}s)…")
 
     records: list[dict] = []
     wall_start = time.perf_counter()

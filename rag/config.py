@@ -84,9 +84,11 @@ ESCALATION_RULE_IDS = ("CO-5.2", "AP-1.4")
 # tokens per minute: the full handbook (~13.6K tokens) can't go in one request,
 # so it is sent as 2 requests with a pause between them. With a payment method
 # added, raise EMBED_BATCH_MAX_TOKENS to 100_000 and it becomes 1 request.
+# Since 2026-12-06 the account has a payment method (Voyage Usage Tier 1, much
+# higher limits), so the pause between requests is only a small safety gap.
 EMBED_BATCH_MAX_TEXTS = 1000
 EMBED_BATCH_MAX_TOKENS = 9_000
-EMBED_BATCH_PAUSE_SECONDS = 60
+EMBED_BATCH_PAUSE_SECONDS = 2
 
 # When Voyage rate-limits a request during ingest, wait this long and retry, up to this many
 # times, before giving up.
@@ -104,8 +106,9 @@ API_TIMEOUT_SECONDS = 20
 API_RETRIES = 2
 API_RETRY_WAIT_SECONDS = 2
 
-# A question embedding that hits Voyage's rate limit (3 requests per minute on
-# the free tier) waits this long before each retry, so a busy minute can pass.
+# A question embedding that hits Voyage's rate limit waits this long before each
+# retry, so a busy minute can pass. (Set for the free tier's 3 requests per
+# minute; on Usage Tier 1 a rate limit should be rare, and the retries stay.)
 QUERY_RATE_LIMIT_WAIT_SECONDS = 20
 
 # --- Public demo limits ----------------------------------------------------
@@ -188,16 +191,16 @@ PRICES_PER_MTOK = {
     "voyage-4-lite": {"input": 0.02, "output": 0.0},
 }
 
-# The Voyage account allows 3 requests per minute without a payment method.
-# Each eval question makes one embedding request, so questions are spaced at
-# least this many seconds apart (start to start). clients.embed still waits
-# and retries if a rate limit is hit anyway.
-EVAL_MIN_SECONDS_PER_QUESTION = 21
+# Each eval question makes one embedding request. On the free tier (3 requests
+# per minute) questions were spaced 21s apart; on Voyage Usage Tier 1 (since
+# 2026-12-06) this is just a small safety gap (start to start). clients.embed
+# still waits and retries if a rate limit is hit anyway.
+EVAL_MIN_SECONDS_PER_QUESTION = 1
 
-# A rate-limited request seems to count against the limit too, so a run started
-# right after another one can stay stuck waiting on most questions. Before a run
-# starts, the eval waits until this long has passed since the last saved result.
-EVAL_PAUSE_BETWEEN_RUNS_SECONDS = 60
+# Before a run starts, the eval waits until this long has passed since the last
+# saved result (was 60s on the free tier, where a run started straight after
+# another could stay rate-limited throughout).
+EVAL_PAUSE_BETWEEN_RUNS_SECONDS = 5
 
 # If a question fails with an error (e.g. a dropped network connection), the
 # eval waits and runs it again from the start, up to this many extra times.
