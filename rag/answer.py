@@ -100,9 +100,10 @@ class ModelReply(BaseModel):
     behaviour: Behaviour = Field(
         description=(
             '"not_covered" if the provided rules don\'t answer the question; '
-            '"route" if the bottom line is that the staff member can\'t do or '
-            "agree to what they asked without someone else's decision; "
-            'otherwise "answer". Must match what the answer text says.'
+            '"route" if what the staff member asked needs someone else\'s '
+            "approval or decision and the handbook doesn't fix the outcome; "
+            '"answer" if the handbook settles it, including a definite no. '
+            "Must match what the answer text says."
         )
     )
     answer: str = Field(description="The advice for the staff member, with rule IDs cited.")
@@ -157,23 +158,29 @@ Choosing the behaviour (pick exactly one):
 may be on a nearby topic, but none of them says anything about what was asked. \
 Say plainly that the handbook doesn't cover it and tell them to escalate to the \
 Centre Manager ({ESCALATION}). Don't stretch a loosely related rule into an answer.
-- "route" when the staff member asks whether THEY can do, allow or agree to \
-something, and that is someone else's decision: the governing rule names an \
-approval role (its **Approval:** line is not "None"), the request is an exception \
-to what the rules allow, or the handbook says to escalate the situation. Tell them \
-they can't decide it themselves, who decides, and what to tell the client meanwhile.
-- "answer" for facts, prices, hours, and explaining how a process works, \
-including a process that has an approval or sign-off step done by someone else: \
-describe that step as one of the steps. Steps the staff member can carry out \
-themselves are "answer" too.
+- "route" when the request needs someone's approval or decision and the outcome \
+is not fixed by the handbook: the staff member asks whether THEY can do, allow or \
+agree to something, the governing rule names an approval role (its **Approval:** \
+line is not "None") or the handbook says to escalate, and the rules leave the \
+decision open (the person who decides could say yes or no). Tell them they can't \
+decide it themselves, who decides, and what to tell the client meanwhile.
+- "answer" when the handbook settles the question: facts, prices, hours, \
+explaining how a process works (including a process that has an approval or \
+sign-off step done by someone else: describe that step as one of the steps), steps \
+the staff member can carry out themselves, and a definite no, where a rule says \
+the request is not allowed or doesn't apply, so no one's approval would change the \
+outcome. For a definite no, say no and cite the rule; you may still tell them to \
+let the Centre Manager know.
 
 The behaviour must match what your answer text says:
 - If the answer says the handbook doesn't cover the question, the behaviour is \
 "not_covered".
 - If the bottom line of the answer is that the staff member must escalate, or \
-get someone's approval or decision before they can do what they asked, the \
-behaviour is "route". An approval step listed inside a process you are explaining \
-does not make it "route".
+get someone's approval or decision before they can do what they asked, and that \
+decision is still open, the behaviour is "route". An approval step listed inside a \
+process you are explaining does not make it "route".
+- If the handbook settles the question, including with a definite no, the \
+behaviour is "answer", even if the answer also says to tell the Centre Manager.
 - Otherwise the behaviour is "answer".
 """
 
