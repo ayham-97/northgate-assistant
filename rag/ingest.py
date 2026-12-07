@@ -1,14 +1,30 @@
 """Ingest the handbook into Supabase.
 
 Reads every handbook/*.md file, splits it into rules at each "## " heading,
-embeds the rules with Voyage in as few requests as the rate limits allow, and
-upserts them into the `chunks` table (keyed on rule_id, so re-running updates
-rules in place). Rows whose rule_id is no longer in the handbook are deleted,
-so retired rules stop being answered.
+gives each rule a generated retrieval context (rag/contexts.py), embeds
+context + rule text with Voyage in as few requests as the rate limits allow,
+and upserts the rules into config.CHUNKS_TABLE (keyed on rule_id, so re-running
+updates rules in place). Rows whose rule_id is no longer in the handbook are
+deleted, so retired rules stop being answered.
+
+Contexts already stored in the table are reused while a rule's text is
+unchanged; only new or changed rules get a new one (a Claude call), and each
+new or changed context is printed. If generating any context fails, the
+ingest stops with an error before writing anything.
 
 Run with:  uv run python -m rag.ingest
+Options:
+    --regenerate FA-1.1,AP-1.2         write these rules' contexts again
+    --seed-contexts data/contexts_exp.json
+                                       reuse contexts from a file for rules the
+                                       table has no context for (initial fill)
+    --table chunks_v2                  write to another table than config.CHUNKS_TABLE
+
+Any "**Applies when:**" line (the old hand-written retrieval hint, replaced by
+the generated context) is removed while parsing, as a guard.
 """
 
+import argparse
 import glob
 import re
 import time
@@ -16,6 +32,12 @@ import time
 from rag import clients, config
 
 HANDBOOK_GLOB = "handbook/*.md"
+APPLIES_WHEN = re.compile(r"(?m)^\*\*Applies when:\*\*.*\n?")
+
+
+def strip_applies_when(text: str) -> str:
+    """Text with every "**Applies when:**" line removed."""
+    return APPLIES_WHEN.sub("", text)
 
 
 def parse_rules(text: str) -> list[dict]:
@@ -46,11 +68,18 @@ def parse_rules(text: str) -> list[dict]:
 
 
 def load_rules() -> list[dict]:
-    """Read and parse every handbook file, sorted by filename."""
+    """Read and parse every handbook file, sorted by filename.
+
+    Any "Applies when" line is removed first. Each rule also carries its file,
+    for the context step.
+    """
     rules: list[dict] = []
     for path in sorted(glob.glob(HANDBOOK_GLOB)):
         with open(path, encoding="utf-8") as handle:
-            rules.extend(parse_rules(handle.read()))
+            text = strip_applies_when(handle.read())
+        for rule in parse_rules(text):
+            rule["file"] = path
+            rules.append(rule)
     return rules
 
 
@@ -74,6 +103,19 @@ def batch_texts(texts: list[str]) -> list[list[str]]:
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser(description="Ingest the handbook into Supabase.")
+    parser.add_argument("--regenerate", default="",
+                        help="comma-separated rule IDs whose context is written again "
+                             "even if the rule didn't change")
+    parser.add_argument("--seed-contexts", default=None,
+                        help="JSON file of reviewed contexts to reuse for rules the table "
+                             "has no context for")
+    parser.add_argument("--table", default=config.CHUNKS_TABLE,
+                        help=f"table to write to (default {config.CHUNKS_TABLE})")
+    args = parser.parse_args()
+    table = args.table
+    from rag import contexts as ctx
+
     rules = load_rules()
     if not rules:
         # Stop here rather than deleting every row from the table. Exit with an
@@ -84,9 +126,52 @@ def main() -> None:
     duplicates = sorted({i for i in ids if ids.count(i) > 1})
     if duplicates:
         raise SystemExit(f"Duplicate rule IDs in the handbook: {', '.join(duplicates)}")
+    regenerate = {r.strip() for r in args.regenerate.split(",") if r.strip()}
+    unknown = regenerate - set(ids)
+    if unknown:
+        raise SystemExit(f"--regenerate: unknown rule ID(s): {', '.join(sorted(unknown))}")
 
-    # Embed all rule bodies (input_type="document" for stored text).
-    batches = batch_texts([rule["content"] for rule in rules])
+    db = clients.supabase()
+    existing = clients.with_retries(
+        lambda: db.table(table).select(
+            "rule_id, context, context_key, context_model, context_prompt_version"
+        ).execute(),
+        f"read {table}",
+    ).data or []
+    stored = {row["rule_id"]: row for row in existing}
+    if args.seed_contexts:
+        seed = ctx.load_seed(args.seed_contexts)
+        for rule_id, entry in seed.items():
+            if not (stored.get(rule_id) or {}).get("context"):
+                stored[rule_id] = entry
+
+    file_texts = {}
+    for path in sorted({r["file"] for r in rules}):
+        with open(path, encoding="utf-8") as handle:
+            file_texts[path] = strip_applies_when(handle.read())
+    try:
+        contexts, stats = ctx.contexts_for(rules, file_texts, stored, regenerate)
+    except Exception as exc:  # noqa: BLE001 - any failure must stop the ingest
+        raise SystemExit(
+            f"Context generation failed ({type(exc).__name__}: {exc}). Nothing ingested."
+        ) from exc
+    for rule_id, title, before, after in stats["changes"]:
+        print(f"{'Changed' if before else 'New'} context {rule_id} {title}:")
+        if before:
+            print(f"  before: {before}")
+        print(f"  after:  {after}")
+    print(
+        f"Contexts: {stats['generated']} generated, {stats['reused']} reused. Tokens: "
+        f"{stats['input_tokens']} input, {stats['cache_write_tokens']} cache write, "
+        f"{stats['cache_read_tokens']} cache read, {stats['output_tokens']} output. "
+        f"Cost ${stats['cost_usd']:.5f}"
+    )
+
+    def embed_text(rule: dict) -> str:
+        return f"{contexts[rule['rule_id']]['context']}\n\n{rule['content']}"
+
+    # Embed context + rule text (input_type="document" for stored text).
+    batches = batch_texts([embed_text(rule) for rule in rules])
     embeddings: list[list[float]] = []
     for number, batch in enumerate(batches):
         if number:
@@ -108,21 +193,23 @@ def main() -> None:
             "title": rule["title"],
             "content": rule["content"],
             "embedding": embedding,
+            "context": contexts[rule["rule_id"]]["context"],
+            "context_key": contexts[rule["rule_id"]]["context_key"],
+            "context_model": contexts[rule["rule_id"]].get("context_model"),
+            "context_prompt_version": contexts[rule["rule_id"]].get("context_prompt_version"),
         }
         for rule, embedding in zip(rules, embeddings, strict=True)
     ]
 
-    db = clients.supabase()
-    db.table("chunks").upsert(rows, on_conflict="rule_id").execute()
+    db.table(table).upsert(rows, on_conflict="rule_id").execute()
 
     # Remove retired rules: anything in the table that the handbook no longer has.
-    existing = db.table("chunks").select("rule_id").execute().data or []
     stale = sorted({row["rule_id"] for row in existing} - set(ids))
     if stale:
-        db.table("chunks").delete().in_("rule_id", stale).execute()
+        db.table(table).delete().in_("rule_id", stale).execute()
 
     print(
-        f"Ingested {len(rows)} rule(s) in {len(batches)} Voyage request(s). "
+        f"Ingested {len(rows)} rule(s) into {table} in {len(batches)} Voyage request(s). "
         f"Deleted {len(stale)} retired rule(s)"
         + (f": {', '.join(stale)}" if stale else ".")
     )

@@ -24,7 +24,11 @@ coworking/business centre called Northgate Workspace. Portfolio project, public 
   `ANTHROPIC_API_KEY` anywhere.
 - All model names, thresholds and limits live in `rag/config.py`.
 - Handbook rules live in `handbook/*.md`, one rule per `## ID Title` heading; the
-  assistant always cites rule IDs.
+  assistant always cites rule IDs. Each rule has `**Rule:**`, `**Exceptions:**`,
+  `**Approval:**`, `**Related:**` and `**Effective:**` lines. No `**Applies when:**` line
+  (removed 2026-12-07): each rule's retrieval context is generated at ingest
+  (`rag/contexts.py`) and judged by results (evals, Gaps page, thumbs-down), not by
+  hand review.
 - Explain what you built in plain English at the end of each task, so the owner can
   understand it.
 - `eval/test_set.csv` is frozen: never edit it and never run it until the owner says so.
