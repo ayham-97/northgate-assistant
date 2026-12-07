@@ -297,7 +297,16 @@ Phase 8 session 2 done (2026-12-07) — old tables dropped: `sql/008_drop_old_ta
 `chunks_v2` (tested green before the drop); `sql/schema.sql` is marked historical. Verified
 from the app: old objects not found, `chunks_v2` 76 rules, live answers work. **No
 rollback any more**: `chunks_v2` + `hybrid_search_v4` is the only rules table and search.
+Phase 8 session 3 done (2026-12-07) — README and docs, no code changes: `README.md`
+(what it is, Mermaid diagrams of the question path and ingest checked against
+`rag/answer.py`, test results, experiments table, limitations, next steps, production
+features, local setup; live demo link is a placeholder), `docs/production.md` (production
+features in detail), `docs/decisions.md` retitled "Decisions log" with a contents list, a
+"Before Phase 6" section (Phase 5 baseline, labelling and grading fixes), stale
+"not switched / stays labelled answer" lines updated, sections in chronological order.
 
 ## Next
 
-Phase 8 done. Nothing planned; the project is finished unless the owner starts new work.
+Phase 8 done, README and docs included. Only open item: put the live demo URL into
+README.md (placeholder). Nothing else planned; the project is finished unless the owner
+starts new work.

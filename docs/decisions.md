@@ -1,6 +1,48 @@
-# Phase 6 decisions
+# Decisions log
 
-Every Phase 6 experiment gets an entry here, kept or dropped, with its numbers.
+Every tuning decision in this project, kept or dropped, with its numbers and the results
+files they come from. Entries are in the order they happened (2026-12-05 to 2026-12-07).
+The README has the short version.
+
+Contents:
+
+1. Before Phase 6: Phase 5 baseline, labelling fix, grading fix
+2. Phase 6 baseline (30-question dev set) and follow-up baseline
+3. Experiment 1: rewrite timeout and fallback (kept)
+4. Experiment 2: weighted fusion (kept)
+5. Experiment 3: reranker (kept)
+6. Experiment 4: route definition (dropped)
+7. Dev set label corrections
+8. Experiment 5: contextual retrieval (kept, switched live)
+9. Considered, not attempted
+10. Known limitations
+11. Phase 8: final test-set run (25/30)
+12. Old tables dropped
+
+## Before Phase 6 (2026-12-05)
+
+- **Phase 5 baseline** (15-question dev set, cut-off 0.4, nothing tuned):
+  `results/2026-12-05_1758_dev`: dev 11/15 (73%); calibration
+  (`results/2026-12-05_1824_calibration`) 7/8. One question per set hit a network error
+  (D15, C01). Real failures: D10 labelled "route" (expected answer), D12 labelled "answer"
+  though it escalates, D13 (dog) passed the cut-off at 0.449 and the model said "not
+  covered" but labelled it "answer". Best raw similarity: covered questions 0.428–0.620,
+  not-covered ≤ 0.400 except D13 (0.449), so no raw cut-off separates them cleanly.
+  Retrieval hit 11/12.
+- **Labelling fix** (prompt and reply schema in `rag/answer.py`): the model can return
+  "not_covered" when the retrieved rules don't answer the question; the label must match
+  the answer's bottom line (escalate / get approval → "route"); "route" = staff asking
+  whether they can do or agree to something that is someone else's decision, while
+  explaining a process that contains an approval step is "answer". Dev
+  `results/2026-12-05_1859_dev`: **14/15** (was 11/15), correct refusals 3/3, no wrong
+  refusals. Only failure: D12 escalates correctly but doesn't cite AP-1.4.
+- **Grading fix** (owner's decision: escalations are not forced to cite a specific
+  escalation rule): `expected_rule_ids` accepts alternatives "A|B". Only D12 changed, to
+  "CO-3.3; CO-5.2|AP-1.4". Dev `results/2026-12-05_1922_dev`: 15/15 (no assistant
+  change; D12 happened to cite both IDs, so part of the gain is run-to-run variation).
+
+## Phase 6 keep rule
+
 Keep rule (also in CLAUDE.md): kept if, averaged over two dev runs, (a) the 30-question
 dev pass rate doesn't drop, (b) it improves retrieval hit rate or MRR, or fixes D24 — or it
 reduces latency or cost with no quality loss — and (c) total p95 latency excluding
@@ -8,9 +50,10 @@ rate-limit waits rises by at most 1 s (unless quality improves and p95 stays und
 The "Applies when" removal is kept if quality holds steady. An experiment must also not
 lower the follow-up pass rate (`eval/followup_set.csv`, reported separately).
 
-Dev set only (30 questions); the test set is not run until Phase 8.
+Experiments were judged on the dev set (30 questions from 2026-12-06) and the follow-up
+set only. The frozen test set was run once, at the end (see Phase 8).
 
-## Baseline (2026-12-06, no assistant change)
+## Phase 6 baseline (2026-12-06, no assistant change)
 
 Runs: `results/2026-12-06_0030_dev`, `_0040_dev` (before MRR / clean latency existed;
 MRR recomputed from their saved retrievals) and `_0129_dev` ("Phase 6 baseline v2").
@@ -30,8 +73,8 @@ MRR recomputed from their saved retrievals) and `_0129_dev` ("Phase 6 baseline v
   route 3/4, 0.625.
 - Only failure, every run: D24 (outgoings discount). RN-1.5 ("discounts apply to rent
   only") is not retrieved, so the answer escalates to the Centre Manager, is labelled
-  "route", and never says "rent only". D24 stays labelled "answer"; the handbook is not
-  changed to fix it.
+  "route", and never says "rent only". D24 was labelled "answer" at this point (relabelled
+  "route" later, see "Dev set label corrections"); the handbook is not changed to fix it.
 - Retrieval misses: D12 (CO-5.2 / AP-1.4 not retrieved; question still passes) and D24.
   Below rank 1: D02, D20, D25 at rank 2; D12, D23 at rank 4.
 - Reference for comparisons: pass 29/30, hit 22/24, MRR 0.833, total p95 excl. waits
@@ -283,7 +326,8 @@ D24 still fails: the model labels it **"route"**, expected "answer". Run 1708's 
 The facts are now right ("rent only"); what remains is the label: the model reads "a
 client asks for a discount" as a decision for the Centre Manager, while the dev set
 expects "answer" because RN-1.5 itself says no. This is now a labelling question, not a
-retrieval one. D24 stays labelled "answer".
+retrieval one. D24 stayed labelled "answer" here; Experiment 4 tried a prompt fix, and
+D24 was then relabelled (see "Dev set label corrections").
 
 **Follow-up set:** 6/6 both runs (Exp 2: 6/6, 6/6); hit 5/5; MRR 0.800 → **1.000** (F02
 and F03 2 → 1); total p95 excl. waits 6.23, 5.48 → 7.92, 5.75 s (avg 5.85 → 6.84 s).
@@ -295,24 +339,6 @@ improved (hit, MRR) and p95 stays under 8 s (7.37 s average; run 1711 alone was 
 call itself is ~0.5 s p50 / ~1 s p95, the rest of the rise is run-to-run answer-time
 variance. Cost +$0.00008 / question at list price (covered by Voyage's free rerank tokens
 for now). As with Experiment 2, the frozen test set is the real check.
-
-## Considered, not attempted
-
-- **Multi-query retrieval** (several rewrites of the question, each searched, results
-  merged): not attempted. Retrieval hit is 23/24 after the reranker; the one miss (D12,
-  CO-5.2) passes via its alternative (AP-1.4 / the answer's own escalation), and
-  multi-query would add an LLM call plus extra searches when total p95 is already ~7.4 s
-  against the 8 s budget.
-- **Calculator tool** (let the model call a function for arithmetic): not attempted. All
-  four calculation questions (D16, D18, D20, D21) pass in the kept runs. One arithmetic
-  error seen so far: D21 in run 1 of Experiment 4 (results/2026-12-06_1735_dev on branch
-  `exp/route-definition`) gave AED 48,000 instead of 4,800 (AED 4,000 × 12 computed as
-  480,000), one in four runs of D21 since Experiment 3. Not enough to justify a tool call's
-  extra latency; revisit if it recurs.
-  **Recurred 2026-12-07** in run 2 of the post-switch check (results/2026-12-07_1823_dev:
-  "AED 480,000 over the first year"; retrieval identical, SL-1.5 ranked 1st). That makes
-  2 slips in 11 D21 runs since Experiment 3 (≈ 18%). Not acted on yet; a candidate for a
-  later experiment (calculator tool, or asking the model to show the multiplication).
 
 ## Experiment 4: route definition — DROPPED (2026-12-06)
 
@@ -404,7 +430,8 @@ drops the experiment), even though the D24 fix leaves the dev pass rate about le
 
 ## Experiment 5: contextual retrieval (replace "Applies when") — C KEPT, switched live 2026-12-07
 
-**Branch:** `exp/contextual-retrieval` (not merged; the live app is unchanged). Isolation:
+**Branch:** `exp/contextual-retrieval` (merged with the switch on 2026-12-07, below; the
+evaluation here ran before that, with the live app unchanged). Isolation:
 new table `chunks_exp` and function `hybrid_search_v3` (`sql/006_chunks_exp.sql`, identical
 to v2 but reading `chunks_exp`); `chunks`, `hybrid_search`, `hybrid_search_v2` and
 auto-ingest untouched; handbook/*.md not edited. On the branch the assistant reads
@@ -478,8 +505,12 @@ it is one slow rewrite (2.04 s) and run-to-run variation, and dev p95 went down.
   changes at question time, so this is probably not C itself, but it is to be **rechecked
   after the switch** with the follow-up set on main.
 
+  *Resolved 2026-12-07:* after the switch, follow-up p95 pooled over 18 questions was
+  5.65 s (see "Switch done"). The D24 point was not resolved: the same raw-cosine cut-off
+  caused both wrong refusals in the final test run (T04, T19).
+
 **Context review (2026-12-06, on the branch):** before any switch every generated context
-was read against its own rule (`docs/context_review.md` on the branch: all 76 rules with
+was read against its own rule (`docs/context_review.md`: all 76 rules with
 rule text, removed "Applies when" line and context side by side). Criterion: flag any
 context that states where something goes, who handles it, or a condition that isn't
 explicitly in its own rule. **2 flagged:**
@@ -508,9 +539,9 @@ slower than in earlier runs. Contexts don't run at question time, so this looks 
 network/API variation, but follow-ups under C now sit at ~8 s in both checks: recheck
 after the switch.
 
-**Not switched.** The live app still uses `chunks` with the hand-written lines. **Switch
-plan: blue-green** (replaces the earlier options (a) migrate `chunks` / (b) reuse
-`chunks_exp`):
+**Switch plan: blue-green** (written before the switch, while the live app still used
+`chunks` with the hand-written lines; carried out on 2026-12-07, see "Switch done"
+below):
 
 1. **New table and function, live app untouched.** Create `chunks_v2` (same columns as
    `chunks` plus a `context` column; its generated `fts` column includes the context) and a
@@ -613,16 +644,33 @@ earlier follow-up runs (2026-12-06 1916, 1917, 1932) gives p95 8.63 s, with sear
 those runs and these (same search function body, same contexts and rule text), so the
 earlier ~8 s was API/network speed on that evening, not contextual retrieval.
 
-**Rollback — NO LONGER AVAILABLE** (see "Old tables dropped" below; kept for the record). It was, until after Phase 8: in `rag/config.py` set `CHUNKS_TABLE = "chunks"` and
-`HYBRID_SEARCH_FUNCTION = "hybrid_search_v2"`, push (Railway redeploys; config.py is not
-under handbook/**, so no ingest runs). `chunks` still holds the 76 rules with their
-"Applies when" lines as of 2026-12-06. It is no longer updated: if the handbook has
-changed since, restore the "Applies when" lines and run one ingest into `chunks`, which
-needs the pre-switch ingest (e.g. `git show c982986:rag/ingest.py`), because the current
-ingest strips the lines and requires the context columns (for the same reason, after a
-rollback, auto-ingest would fail on the next handbook push until ingest is reverted too). Drop `chunks`, `chunks_exp`,
-`hybrid_search`, `hybrid_search_v2` and `hybrid_search_v3` only after the Phase 8
-test-set run.
+**Rollback (no longer available; see "Old tables dropped" at the end).** Until the old
+tables were dropped after Phase 8, rolling back meant setting `CHUNKS_TABLE = "chunks"` and
+`HYBRID_SEARCH_FUNCTION = "hybrid_search_v2"` in `rag/config.py` and pushing (Railway
+redeploys; config.py is not under handbook/**, so no ingest runs). `chunks` held the 76
+rules with their "Applies when" lines as of 2026-12-06 and was no longer updated, so a
+rollback after a handbook change would also have needed the lines restored and one ingest
+into `chunks` with the pre-switch ingest (`git show c982986:rag/ingest.py`), because the
+current ingest strips the lines and requires the context columns.
+
+## Considered, not attempted
+
+- **Multi-query retrieval** (several rewrites of the question, each searched, results
+  merged): not attempted. Retrieval hit is 23/24 after the reranker; the one miss (D12,
+  CO-5.2) passes via its alternative (AP-1.4 / the answer's own escalation), and
+  multi-query would add an LLM call plus extra searches when total p95 is already ~7.4 s
+  against the 8 s budget.
+- **Calculator tool** (let the model call a function for arithmetic): not attempted. All
+  four calculation questions (D16, D18, D20, D21) pass in the kept runs. One arithmetic
+  error seen so far: D21 in run 1 of Experiment 4 (results/2026-12-06_1735_dev on branch
+  `exp/route-definition`) gave AED 48,000 instead of 4,800 (AED 4,000 × 12 computed as
+  480,000), one in four runs of D21 since Experiment 3. Not enough to justify a tool call's
+  extra latency; revisit if it recurs.
+  **Recurred 2026-12-07** in run 2 of the post-switch check (results/2026-12-07_1823_dev:
+  "AED 480,000 over the first year"; retrieval identical, SL-1.5 ranked 1st). That makes
+  2 slips in 11 D21 runs since Experiment 3 (≈ 18%). Not acted on yet; a candidate for a
+  later experiment (calculator tool, or asking the model to show the multiplication).
+  Recorded as a known limitation when Phase 6 closed (next section).
 
 ## Known limitations (recorded 2026-12-07, Phase 6 closed)
 
@@ -685,18 +733,20 @@ questions routed, no invented rule IDs.
 ## Old tables dropped — rollback no longer available (2026-12-07)
 
 After Phase 8, `sql/008_drop_old_tables.sql` (run by the owner in the Supabase SQL editor,
-2026-12-07) dropped `chunks`, `chunks_exp`,
-`hybrid_search`, `hybrid_search_v2`, `hybrid_search_v3` and the unused original
-`match_chunks` (Day 1 search over `chunks`). Verified the same day: the editor's
-check lists only `chunks_v2` and `question_log` as tables, and `hybrid_search_v4`,
-`reserve_question` and Supabase's `rls_auto_enable` as our functions (the rest are
-pgvector's); from the app, the old tables and functions are not found, `chunks_v2` has
-76 rules, and a live question still answers through `hybrid_search_v4`.
-**From then on there is no rollback to the
-pre-switch setup**: `chunks_v2` + `hybrid_search_v4` is the only rules table and search.
-Undoing Experiment 5 would mean rebuilding: restore the "Applies when" lines, re-create a
-table and search function (sql/002/005 as templates) and re-ingest with the pre-switch
-ingest (`git show c982986:rag/ingest.py`).
+2026-12-07) dropped `chunks`, `chunks_exp`, `hybrid_search`, `hybrid_search_v2`,
+`hybrid_search_v3` and the unused original `match_chunks` (Day 1 search over `chunks`).
+Verified the same day: the editor's check lists only `chunks_v2` and `question_log` as
+tables, and `hybrid_search_v4`, `reserve_question` and Supabase's `rls_auto_enable` as our
+functions (the rest are pgvector's); from the app, the old tables and functions are not
+found, `chunks_v2` has 76 rules, and a live question still answers through
+`hybrid_search_v4`.
+
+**From then on there is no rollback to the pre-switch setup**: `chunks_v2` +
+`hybrid_search_v4` is the only rules table and search. Undoing Experiment 5 would mean
+rebuilding: restore the "Applies when" lines, re-create a table and search function
+(sql/002/005 as templates) and re-ingest with the pre-switch ingest
+(`git show c982986:rag/ingest.py`).
+
 Before writing the SQL, the repo was searched for references: the app, ingest, eval
 scripts and ingest workflow use only `chunks_v2` / `hybrid_search_v4`. The one live
 reference was the daily Supabase keep-alive (`.github/workflows/keepalive.yml`), which
