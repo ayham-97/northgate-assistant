@@ -1,10 +1,16 @@
 name: Handbook ingest
 
-# Re-embeds the handbook and updates the live Supabase `chunks` table whenever
-# a file in handbook/ changes on main. Runs the same script as a local ingest
-# (uv run python -m rag.ingest), so it also deletes rules that were removed
-# from the handbook, and uses the same Voyage batching, pauses and retries from
-# rag/config.py (1 request since Voyage Usage Tier 1).
+# Re-embeds the handbook and updates the live Supabase table (config.CHUNKS_TABLE,
+# chunks_v2 since 2026-12-07) whenever a file in handbook/ changes on main. Runs
+# the same script as a local ingest (uv run python -m rag.ingest), so it also
+# deletes rules that were removed from the handbook, and uses the same Voyage
+# batching, pauses and retries from rag/config.py (1 request since Voyage Usage
+# Tier 1).
+#
+# Each rule gets a generated retrieval context (Claude Haiku). Contexts stored in
+# the table are reused while a rule's text is unchanged; new or changed contexts
+# are printed in this run's log. If generating a context fails, nothing is
+# written and the run fails.
 #
 # If the ingest fails, the script exits with an error, the job goes red and
 # GitHub emails the repository owner about the failed run.
@@ -47,6 +53,7 @@ jobs:
           VOYAGE_API_KEY: ${{ secrets.VOYAGE_API_KEY }}
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
-          # Print output immediately so the "Waiting 60s…" lines show live.
+          NORTHGATE_ANTHROPIC_KEY: ${{ secrets.NORTHGATE_ANTHROPIC_KEY }}
+          # Print output immediately so progress lines show live.
           PYTHONUNBUFFERED: "1"
         run: uv run python -m rag.ingest

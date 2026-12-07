@@ -1,20 +1,21 @@
-"""Generated retrieval context for handbook rules (Phase 6 experiment 5, version C).
+"""Generated retrieval context for handbook rules.
 
 For each rule, Claude Haiku writes 1–2 sentences on which situations and staff
 questions the rule covers, in plain staff language. The context is prepended to
 the text that is embedded and keyword-indexed; the answer step never sees it.
+It replaced the hand-written "Applies when" lines (Phase 6 experiment 5).
 
-Haiku gets the whole handbook file the rule belongs to (with the "Applies when"
-lines removed, like the rules themselves) as a cached system block, then the
-rule. Rules are processed file by file, so every rule after the first in a file
-reads the file from the prompt cache.
+Haiku gets the whole handbook file the rule belongs to as a cached system
+block, then the rule. Rules are processed file by file, so every rule after the
+first in a file reads the file from the prompt cache.
 
-Generated contexts are stored in config.CONTEXTS_FILE, keyed by rule ID with a
-hash of the rule text: a re-ingest reuses a stored context unless that rule
-changed, or its ID is passed in `regenerate`. Each entry records the prompt
-version it was made with, so a prompt change doesn't silently rewrite every
-context; regenerate the ones that need it. The file is meant to be read by a
-person.
+Contexts are stored with the rule in the database (config.CHUNKS_TABLE:
+context, context_key = hash of the rule text, model and prompt version). An
+ingest reuses a rule's stored context while its text is unchanged and
+generates one only for new or changed rules (or IDs passed in `regenerate`).
+A seed (e.g. the reviewed data/contexts_exp.json) can supply contexts for a
+table that is still empty. Any generation failure raises, so the ingest stops
+before writing anything.
 """
 
 from __future__ import annotations
@@ -65,18 +66,14 @@ def _key(rule_content: str) -> str:
     return hashlib.sha256(rule_content.encode("utf-8")).hexdigest()[:16]
 
 
-def _load_store() -> dict:
-    path = Path(config.CONTEXTS_FILE)
-    if path.exists():
-        return json.loads(path.read_text(encoding="utf-8"))
-    return {}
-
-
-def _save_store(store: dict) -> None:
-    path = Path(config.CONTEXTS_FILE)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    ordered = dict(sorted(store.items()))
-    path.write_text(json.dumps(ordered, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+def load_seed(path: str) -> dict[str, dict]:
+    """Contexts from a file shaped like data/contexts_exp.json, as stored entries."""
+    data = json.loads(Path(path).read_text(encoding="utf-8"))
+    return {
+        rule_id: {"context": e["context"], "context_key": e["key"],
+                  "context_model": e.get("model"), "context_prompt_version": e.get("prompt_version")}
+        for rule_id, e in data.items()
+    }
 
 
 def _generate(file_text: str, rule_content: str):
@@ -110,46 +107,40 @@ def _cost(usage) -> float:
             + usage.output_tokens * price["output"]) / 1e6
 
 
-def contexts_for(rules: list[dict], file_texts: dict[str, str],
-                 regenerate: set[str] | None = None) -> tuple[dict[str, str], dict]:
-    """Context per rule ID, generating only missing or changed ones.
+def contexts_for(rules: list[dict], file_texts: dict[str, str], stored: dict[str, dict],
+                 regenerate: set[str] | None = None) -> tuple[dict[str, dict], dict]:
+    """Context entry per rule ID, generating only missing or changed ones.
 
-    rules: dicts with rule_id, title, content (already without "Applies when")
-    and file. regenerate: rule IDs to write again even if unchanged. Returns
-    (contexts, stats) where stats has generated/reused counts, the changes made
-    (rule_id, previous context or None, new context), token totals and the cost.
+    rules: dicts with rule_id, title, content (without "Applies when") and file.
+    stored: rule_id -> entry (context, context_key, context_model,
+    context_prompt_version) from the table, or from a seed. regenerate: rule IDs
+    to write again even if unchanged. Returns (entries, stats); stats has
+    generated/reused counts, the changes made (rule_id, title, previous context
+    or None, new context), token totals and the cost.
     """
     regenerate = regenerate or set()
-    store = _load_store()
     stats = {"generated": 0, "reused": 0, "changes": [], "input_tokens": 0, "cache_write_tokens": 0,
              "cache_read_tokens": 0, "output_tokens": 0, "cost_usd": 0.0}
-    contexts: dict[str, str] = {}
+    entries: dict[str, dict] = {}
     for rule in rules:  # in file order, so each file's cache is reused
         key = _key(rule["content"])
-        entry = store.get(rule["rule_id"])
-        if entry and entry.get("key") == key and rule["rule_id"] not in regenerate:
-            contexts[rule["rule_id"]] = entry["context"]
+        entry = stored.get(rule["rule_id"])
+        if entry and entry.get("context") and entry.get("context_key") == key \
+                and rule["rule_id"] not in regenerate:
+            entries[rule["rule_id"]] = entry
             stats["reused"] += 1
             continue
         text, usage = _generate(file_texts[rule["file"]], rule["content"])
-        contexts[rule["rule_id"]] = text
-        stats["changes"].append((rule["rule_id"], entry["context"] if entry else None, text))
-        store[rule["rule_id"]] = {
-            "key": key, "file": rule["file"], "title": rule["title"],
-            "context": text, "applies_when_removed": rule.get("applies_when"),
-            "model": config.CONTEXT_MODEL, "prompt_version": PROMPT_VERSION,
+        entries[rule["rule_id"]] = {
+            "context": text, "context_key": key,
+            "context_model": config.CONTEXT_MODEL, "context_prompt_version": PROMPT_VERSION,
         }
+        stats["changes"].append((rule["rule_id"], rule["title"],
+                                 entry.get("context") if entry else None, text))
         stats["generated"] += 1
         stats["input_tokens"] += usage.input_tokens
         stats["cache_write_tokens"] += usage.cache_creation_input_tokens or 0
         stats["cache_read_tokens"] += usage.cache_read_input_tokens or 0
         stats["output_tokens"] += usage.output_tokens
         stats["cost_usd"] += _cost(usage)
-        _save_store(store)  # keep what's done if a later call fails
-
-    # Drop contexts of rules that no longer exist.
-    current = {r["rule_id"] for r in rules}
-    for rule_id in [k for k in store if k not in current]:
-        del store[rule_id]
-    _save_store(store)
-    return contexts, stats
+    return entries, stats

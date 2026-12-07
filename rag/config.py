@@ -72,7 +72,9 @@ RRF_K = 60
 # weight lets the vector ranking lead. Both 1.0 = the original hybrid_search
 # order. 0.25 chosen over 0.5 by the keep rule (dev MRR 0.833 -> 0.889,
 # docs/decisions.md, Experiment 2). A rule named by ID is always ranked 1st.
-HYBRID_SEARCH_FUNCTION = "hybrid_search_v3"
+# hybrid_search_v4 (sql/007_chunks_v2.sql) is the same search over chunks_v2.
+# Rollback: "hybrid_search_v2" together with CHUNKS_TABLE = "chunks".
+HYBRID_SEARCH_FUNCTION = "hybrid_search_v4"
 VECTOR_WEIGHT = 1.0
 KEYWORD_WEIGHT = 0.25
 
@@ -85,17 +87,23 @@ KEYWORD_WEIGHT = 0.25
 # its retries, the fused order is used instead.
 RERANK_MODEL = "rerank-3-lite"
 
-# Experiment 5 (contextual retrieval, sql/006_chunks_exp.sql): the table the
-# answer step reads rules from (named and Related rules) and the experiment
-# ingest writes to. The live app on main uses "chunks" and hybrid_search_v2.
-CHUNKS_TABLE = "chunks_exp"
-EXP_CHUNKS_TABLE = "chunks_exp"
+# The table rules are read from (search function above, named and Related
+# rules) and that rag.ingest (and auto-ingest) writes to. chunks_v2 holds each
+# rule without its old "Applies when" line plus a generated retrieval context
+# (Phase 6 experiment 5, blue-green switch 2026-12-07). Rollback: "chunks" with
+# HYBRID_SEARCH_FUNCTION = "hybrid_search_v2" (kept until after Phase 8, but no
+# longer updated by auto-ingest).
+CHUNKS_TABLE = "chunks_v2"
 
-# Version C: generated retrieval context per rule (rag/contexts.py).
+# Generated retrieval context per rule (rag/contexts.py): 1-2 sentences on the
+# situations a rule covers, prepended to the embedded and keyword-indexed text
+# (the answer step never sees it). Made at ingest; reused while a rule's text
+# is unchanged.
 CONTEXT_MODEL = "claude-haiku-5-5"
 CONTEXT_EFFORT = "low"
 CONTEXT_MAX_TOKENS = 1000  # thinking included; contexts are 1-2 sentences
-CONTEXTS_FILE = "data/contexts_exp.json"
+
+# How many fused candidates hybrid search returns for the reranker.
 RERANK_CANDIDATES = 20
 
 # Maximum rules passed to the model: the TOP_K matches plus the rules named in
