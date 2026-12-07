@@ -684,9 +684,15 @@ questions routed, no invented rule IDs.
 
 ## Old tables dropped — rollback no longer available (2026-12-07)
 
-After Phase 8, `sql/008_drop_old_tables.sql` drops `chunks`, `chunks_exp`,
+After Phase 8, `sql/008_drop_old_tables.sql` (run by the owner in the Supabase SQL editor,
+2026-12-07) dropped `chunks`, `chunks_exp`,
 `hybrid_search`, `hybrid_search_v2`, `hybrid_search_v3` and the unused original
-`match_chunks` (Day 1 search over `chunks`). **From then on there is no rollback to the
+`match_chunks` (Day 1 search over `chunks`). Verified the same day: the editor's
+check lists only `chunks_v2` and `question_log` as tables, and `hybrid_search_v4`,
+`reserve_question` and Supabase's `rls_auto_enable` as our functions (the rest are
+pgvector's); from the app, the old tables and functions are not found, `chunks_v2` has
+76 rules, and a live question still answers through `hybrid_search_v4`.
+**From then on there is no rollback to the
 pre-switch setup**: `chunks_v2` + `hybrid_search_v4` is the only rules table and search.
 Undoing Experiment 5 would mean rebuilding: restore the "Applies when" lines, re-create a
 table and search function (sql/002/005 as templates) and re-ingest with the pre-switch

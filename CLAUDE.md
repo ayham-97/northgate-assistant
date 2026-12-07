@@ -276,9 +276,7 @@ contexts; judged by evals, Gaps page and thumbs-down. Switch push's auto-ingest:
 0 generated / 76 reused. Post-switch on main: named check 9/9; dev 30/30 and 29/30 (D21
 arithmetic slip, AED 4,000 × 12 = 480,000; 2nd time in 11 runs, not acted on), hit 23/24,
 MRR 0.958, dev p95 4.50s; follow-up 6/6 ×3, pooled 18 questions p50 4.69s / p90 5.50s /
-p95 5.65s (under 8s). Rollback until after Phase 8: config back to `chunks` +
-`hybrid_search_v2` (`chunks` is frozen at 2026-12-06 and no longer updated; details in
-`docs/decisions.md`). Old tables/functions are dropped only after Phase 8.
+p95 5.65s (under 8s). (Rollback was possible until Phase 8; see below.)
 
 Phase 6 closed 2026-12-07. Known limitation recorded in `docs/decisions.md`: arithmetic
 in answers is unreliable (D21 wrong 2 of 11 runs, both ×10); a calculator tool would fix
@@ -293,8 +291,13 @@ and T14 labelling (correct content, labelled route instead of answer), T18 wordi
 answer, CO-3.2 not cited). No arithmetic failure. Dev was 30/30; the gap is tuning on dev
 plus the known cut-off and answer/route weaknesses (details in `docs/decisions.md`).
 Nothing was changed because of the run. The test set has now been used: never run it again.
+Phase 8 session 2 done (2026-12-07) — old tables dropped: `sql/008_drop_old_tables.sql`
+(run by the owner) removed `chunks`, `chunks_exp`, `hybrid_search`, `hybrid_search_v2`,
+`hybrid_search_v3` and the unused `match_chunks`. The keep-alive workflow now reads
+`chunks_v2` (tested green before the drop); `sql/schema.sql` is marked historical. Verified
+from the app: old objects not found, `chunks_v2` 76 rules, live answers work. **No
+rollback any more**: `chunks_v2` + `hybrid_search_v4` is the only rules table and search.
 
 ## Next
 
-Phase 8 remaining: optionally drop the unused `chunks`, `chunks_exp`, `hybrid_search`,
-`hybrid_search_v2`, `hybrid_search_v3` (only on the owner's go-ahead).
+Phase 8 done. Nothing planned; the project is finished unless the owner starts new work.
