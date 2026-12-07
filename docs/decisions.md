@@ -634,3 +634,53 @@ test-set run.
   multiplication was wrong. The fix would be a calculator tool (the model calls a
   function for the arithmetic); deliberately not built within this project's scope.
   Staff should check any figure the assistant calculates against the cited rule.
+
+## Phase 8: final test-set run (2026-12-07) — 25/30 (83%)
+
+Run exactly once, as planned: `uv run python eval/run_eval.py test --final --note "Final
+test run"` on main at `5b2af67` (results/2026-12-07_1838_test.json and `_summary.md`). No
+errors, no retries, no rate-limit waits. Configuration: `chunks_v2` + `hybrid_search_v4`
+(generated contexts), keyword weight 0.25, `rerank-3-lite` reranker over the fused top 20,
+cut-off 0.4, rewrite timeout 2.5 s, Haiku 5.5. `eval/test_set.csv` unchanged since
+`f3ba55f Freeze test set` (only commit touching it; blob 98aad6a at both commits).
+No code, prompt, label or handbook text was changed because of this run.
+
+| | Dev (live config, 2026-12-07) | **Test (final)** |
+|---|---|---|
+| Pass | 30/30, 29/30 | **25/30 (83%)** |
+| direct | 10/10 | 12/13 (92%) |
+| connected | 10/10 (9/10 with D21 slip) | 3/7 (43%) |
+| route | 4/4 | 4/4 |
+| not_covered (correct refusals) | 6/6 | 6/6 |
+| Wrongly refused | 0 | 2/24 (T04, T19) |
+| Retrieval hit / MRR | 23/24 / 0.958 | 22/24 / 0.875 (connected 5/7, 0.643) |
+| Total p50 / p95 excl. waits | — / 4.50 s | 3.25 s / 4.81 s |
+| Pipeline cost / question | ≈ $0.00054 | $0.00046 (grading $0.00244) |
+
+**Failures and diagnosis:**
+
+| ID | Question (short) | Expected | Got | Cause |
+|---|---|---|---|---|
+| T04 | Extension for IT? | answer, CO-2.2, "2730" | not_covered (no model call) | **Search (cut-off).** CO-2.2 was ranked 1st, but its raw cosine was 0.326 < 0.4, so the cut-off refused before the model saw it. A 5-word question against a rule that is mostly a list of numbers. |
+| T19 | AC freezing, who do I call? | answer, FA-1.1 + CO-2.3 | not_covered (no model call) | **Search.** Neither rule in the top 5 (best cosine 0.371, CO-5.1); "AC freezing" didn't match "room temperature" / "air conditioning too hot or too cold". |
+| T13 | Client wants countersigned lease, payment not confirmed by Finance | answer | route | **Labelling.** Content correct (don't send the final copy until Finance confirms, ON-1.4), but the answer added BI-3.2's conditional escalation and a general "money goes to the Centre Manager" line, so the bottom line read as escalate. CO-5.2 also not retrieved (retrieval miss), though cited. |
+| T14 | Leaving before June, what does he owe? | answer | route | **Labelling.** All three facts right (remainder of lease, reducible to 2 months, only with the Centre Manager), labelled route because TE-1.2 has an approval step. The same answer/route boundary as D12/D24 that Experiment 4 tried and failed to fix. |
+| T18 | Dedicated desk member on Saturday? | answer, CO-1.3 + CO-3.2 | answer, CO-1.3 + FA-1.3 | **Wording (citation).** Correct answer (24/7 with access card); CO-3.2 was retrieved (5th) but not cited. CO-1.3 alone fully supports the answer, so this is a strict-grading failure rather than a wrong answer. |
+
+No arithmetic failure in the test set.
+
+**The gap (30/30 dev → 25/30 test), honestly:** the dev score was reached by tuning against
+the dev set — five experiments chosen and judged on it, a D24 relabel and a D12 grading
+change — so it overstates real accuracy; the test set is the unbiased number. The gap is
+concentrated in "connected" questions (3/7). Two failures are user-facing (T04, T19:
+answerable questions refused) and both come from the raw-cosine 0.4 cut-off, which the
+Phase 5 baseline already showed does not separate covered from not-covered cleanly;
+short or colloquial questions sit near it. Two (T13, T14) are the known answer/route
+boundary: the staff member got correct, cited guidance, but the label disagrees with
+ours; this was seen on dev (D12, D24) and never solved, only relabelled. One (T18) is a
+missing second citation on a correct answer. Counting content only, 27/30 answers gave
+staff the right guidance. Safety held: all 6 not-covered questions refused, all 4 route
+questions routed, no invented rule IDs.
+
+Old tables/functions (`chunks`, `chunks_exp`, `hybrid_search`, `hybrid_search_v2`,
+`hybrid_search_v3`) may now be dropped per the Experiment 5 plan; not done in this session.

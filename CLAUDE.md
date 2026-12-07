@@ -280,6 +280,21 @@ p95 5.65s (under 8s). Rollback until after Phase 8: config back to `chunks` +
 `hybrid_search_v2` (`chunks` is frozen at 2026-12-06 and no longer updated; details in
 `docs/decisions.md`). Old tables/functions are dropped only after Phase 8.
 
+Phase 6 closed 2026-12-07. Known limitation recorded in `docs/decisions.md`: arithmetic
+in answers is unreliable (D21 wrong 2 of 11 runs, both ×10); a calculator tool would fix
+it, deliberately not built.
+Phase 8 session 1 done (2026-12-07) — the single test-set run (`--final`, results
+`results/2026-12-07_1838_test`), on main `5b2af67`, test_set.csv unchanged since
+`f3ba55f`. **25/30 (83%)**: direct 12/13, connected 3/7, route 4/4, not_covered 6/6;
+correct refusals 6/6, wrongly refused 2/24; retrieval hit 22/24, MRR 0.875; total p50
+3.25s / p95 4.81s; pipeline $0.00046/question. Failures: T04 and T19 search (T04's rule
+ranked 1st but cosine 0.326 under the 0.4 cut-off; T19's rules not in the top 5), T13
+and T14 labelling (correct content, labelled route instead of answer), T18 wording (correct
+answer, CO-3.2 not cited). No arithmetic failure. Dev was 30/30; the gap is tuning on dev
+plus the known cut-off and answer/route weaknesses (details in `docs/decisions.md`).
+Nothing was changed because of the run. The test set has now been used: never run it again.
+
 ## Next
 
-Phase 6 experiments (dev and calibration sets only), then Phase 8 (the single test-set run).
+Phase 8 remaining: optionally drop the unused `chunks`, `chunks_exp`, `hybrid_search`,
+`hybrid_search_v2`, `hybrid_search_v3` (only on the owner's go-ahead).
