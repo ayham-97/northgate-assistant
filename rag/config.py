@@ -73,7 +73,7 @@ RRF_K = 60
 # order. 0.25 chosen over 0.5 by the keep rule (dev MRR 0.833 -> 0.889,
 # docs/decisions.md, Experiment 2). A rule named by ID is always ranked 1st.
 # hybrid_search_v4 (sql/007_chunks_v2.sql) is the same search over chunks_v2.
-# Rollback: "hybrid_search_v2" together with CHUNKS_TABLE = "chunks".
+# The older hybrid_search / _v2 / _v3 were dropped after Phase 8 (sql/008).
 HYBRID_SEARCH_FUNCTION = "hybrid_search_v4"
 VECTOR_WEIGHT = 1.0
 KEYWORD_WEIGHT = 0.25
@@ -90,9 +90,8 @@ RERANK_MODEL = "rerank-3-lite"
 # The table rules are read from (search function above, named and Related
 # rules) and that rag.ingest (and auto-ingest) writes to. chunks_v2 holds each
 # rule without its old "Applies when" line plus a generated retrieval context
-# (Phase 6 experiment 5, blue-green switch 2026-12-07). Rollback: "chunks" with
-# HYBRID_SEARCH_FUNCTION = "hybrid_search_v2" (kept until after Phase 8, but no
-# longer updated by auto-ingest).
+# (Phase 6 experiment 5, blue-green switch 2026-12-07). The old `chunks` and
+# `chunks_exp` tables were dropped after Phase 8 (sql/008), so there is no rollback.
 CHUNKS_TABLE = "chunks_v2"
 
 # Generated retrieval context per rule (rag/contexts.py): 1-2 sentences on the

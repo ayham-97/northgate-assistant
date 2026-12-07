@@ -613,7 +613,7 @@ earlier follow-up runs (2026-12-06 1916, 1917, 1932) gives p95 8.63 s, with sear
 those runs and these (same search function body, same contexts and rule text), so the
 earlier ~8 s was API/network speed on that evening, not contextual retrieval.
 
-**Rollback** (until after Phase 8): in `rag/config.py` set `CHUNKS_TABLE = "chunks"` and
+**Rollback — NO LONGER AVAILABLE** (see "Old tables dropped" below; kept for the record). It was, until after Phase 8: in `rag/config.py` set `CHUNKS_TABLE = "chunks"` and
 `HYBRID_SEARCH_FUNCTION = "hybrid_search_v2"`, push (Railway redeploys; config.py is not
 under handbook/**, so no ingest runs). `chunks` still holds the 76 rules with their
 "Applies when" lines as of 2026-12-06. It is no longer updated: if the handbook has
@@ -682,5 +682,17 @@ missing second citation on a correct answer. Counting content only, 27/30 answer
 staff the right guidance. Safety held: all 6 not-covered questions refused, all 4 route
 questions routed, no invented rule IDs.
 
-Old tables/functions (`chunks`, `chunks_exp`, `hybrid_search`, `hybrid_search_v2`,
-`hybrid_search_v3`) may now be dropped per the Experiment 5 plan; not done in this session.
+## Old tables dropped — rollback no longer available (2026-12-07)
+
+After Phase 8, `sql/008_drop_old_tables.sql` drops `chunks`, `chunks_exp`,
+`hybrid_search`, `hybrid_search_v2`, `hybrid_search_v3` and the unused original
+`match_chunks` (Day 1 search over `chunks`). **From then on there is no rollback to the
+pre-switch setup**: `chunks_v2` + `hybrid_search_v4` is the only rules table and search.
+Undoing Experiment 5 would mean rebuilding: restore the "Applies when" lines, re-create a
+table and search function (sql/002/005 as templates) and re-ingest with the pre-switch
+ingest (`git show c982986:rag/ingest.py`).
+Before writing the SQL, the repo was searched for references: the app, ingest, eval
+scripts and ingest workflow use only `chunks_v2` / `hybrid_search_v4`. The one live
+reference was the daily Supabase keep-alive (`.github/workflows/keepalive.yml`), which
+read `chunks`; it now reads `chunks_v2`. Comments in `rag/config.py` / `rag/clients.py`
+updated, `sql/schema.sql` marked historical. The old migration files stay as history.

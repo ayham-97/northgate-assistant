@@ -67,7 +67,7 @@ def with_retries(call: Callable[[], T], what: str) -> T:
     """Run call(), trying again up to API_RETRIES times if it raises.
 
     Used for Supabase queries, e.g.
-        with_retries(lambda: supabase().table("chunks").select(...).execute(), "chunks")
+        with_retries(lambda: supabase().table("chunks_v2").select(...).execute(), "chunks_v2")
     """
     for attempt in range(config.API_RETRIES + 1):
         try:

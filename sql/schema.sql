@@ -1,5 +1,8 @@
 -- Northgate Assistant — database schema
 -- Paste this into the Supabase SQL editor and run it.
+-- HISTORICAL (superseded): the live rules table is chunks_v2 (sql/007_chunks_v2.sql).
+-- `chunks` and `match_chunks` were dropped after Phase 8 (sql/008_drop_old_tables.sql);
+-- do not re-run this file on the live database.
 -- Safe to re-run: every statement uses IF NOT EXISTS / OR REPLACE.
 
 -- 1. Enable pgvector (provides the `vector` type and distance operators).

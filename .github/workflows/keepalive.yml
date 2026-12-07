@@ -19,10 +19,10 @@ jobs:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
         run: |
-          # Fetch a single id from the chunks table. --fail makes the step fail
+          # Fetch a single id from the chunks_v2 table (the live rules table). --fail makes the step fail
           # on any HTTP error; output is discarded so no data is logged.
           curl --silent --show-error --fail \
-            "${SUPABASE_URL}/rest/v1/chunks?select=id&limit=1" \
+            "${SUPABASE_URL}/rest/v1/chunks_v2?select=id&limit=1" \
             -H "apikey: ${SUPABASE_SERVICE_KEY}" \
             -H "Authorization: Bearer ${SUPABASE_SERVICE_KEY}" \
             -o /dev/null
