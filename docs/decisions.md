@@ -623,3 +623,14 @@ ingest strips the lines and requires the context columns (for the same reason, a
 rollback, auto-ingest would fail on the next handbook push until ingest is reverted too). Drop `chunks`, `chunks_exp`,
 `hybrid_search`, `hybrid_search_v2` and `hybrid_search_v3` only after the Phase 8
 test-set run.
+
+## Known limitations (recorded 2026-12-07, Phase 6 closed)
+
+- **Arithmetic in answers is unreliable.** D21 (agent commission: 10% of the first
+  year's rent, AED 4,000/month) was wrong in 2 of 11 runs since Experiment 3
+  (results/2026-12-06_1735_dev on `exp/route-definition`, results/2026-12-07_1823_dev),
+  both times off by a factor of 10 (AED 4,000 × 12 computed as 480,000, giving AED 48,000
+  instead of 4,800). Retrieval and labelling were correct in both; only the
+  multiplication was wrong. The fix would be a calculator tool (the model calls a
+  function for the arithmetic); deliberately not built within this project's scope.
+  Staff should check any figure the assistant calculates against the cited rule.
