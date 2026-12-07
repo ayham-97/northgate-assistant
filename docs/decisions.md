@@ -309,6 +309,10 @@ for now). As with Experiment 2, the frozen test set is the real check.
   `exp/route-definition`) gave AED 48,000 instead of 4,800 (AED 4,000 × 12 computed as
   480,000), one in four runs of D21 since Experiment 3. Not enough to justify a tool call's
   extra latency; revisit if it recurs.
+  **Recurred 2026-12-07** in run 2 of the post-switch check (results/2026-12-07_1823_dev:
+  "AED 480,000 over the first year"; retrieval identical, SL-1.5 ranked 1st). That makes
+  2 slips in 11 D21 runs since Experiment 3 (≈ 18%). Not acted on yet; a candidate for a
+  later experiment (calculator tool, or asking the model to show the multiplication).
 
 ## Experiment 4: route definition — DROPPED (2026-12-06)
 
@@ -398,7 +402,7 @@ drops the experiment), even though the D24 fix leaves the dev pass rate about le
   (direct 0.95, connected 0.90, route 1.00); total p95 excl. waits 7.37 s; pipeline cost
   $0.00054 / question. Follow-up baseline unchanged (Experiment 3: 6/6, 6/6, MRR 1.00).
 
-## Experiment 5: contextual retrieval (replace "Applies when") — C KEPT, not switched (2026-12-06)
+## Experiment 5: contextual retrieval (replace "Applies when") — C KEPT, switched live 2026-12-07
 
 **Branch:** `exp/contextual-retrieval` (not merged; the live app is unchanged). Isolation:
 new table `chunks_exp` and function `hybrid_search_v3` (`sql/006_chunks_exp.sql`, identical
@@ -543,3 +547,79 @@ plan: blue-green** (replaces the earlier options (a) migrate `chunks` / (b) reus
    functions only after the Phase 8 test-set run.
 
 Cost: a full regenerate ≈ $0.01; a changed rule well under $0.001.
+
+### Switch done (2026-12-07, blue-green as planned above)
+
+**Owner's decision: no hand review of contexts going forward.** Contexts are judged by
+results (evals, the Gaps page, thumbs-down feedback), not by reading them. The one-off
+review above (`docs/context_review.md`) stays as a record; `eval/context_review.py` was
+removed. New or changed contexts are still printed in the auto-ingest log, for reference.
+
+What was done, in order:
+
+1. `sql/007_chunks_v2.sql` run in Supabase: `chunks_v2` (rule text without "Applies when",
+   `context` not null, `context_key` = hash of the rule text, `context_model`,
+   `context_prompt_version`; keyword index on title + context + rule text) and
+   `hybrid_search_v4` (identical to v2/v3 apart from the table).
+2. Full ingest into `chunks_v2` while the live app still read `chunks`, seeded from the
+   reviewed `data/contexts_exp.json` (`rag.ingest --seed-contexts …`): 0 generated, 76
+   reused, $0; 1 Voyage request. Checked: 76 rows, all with context; every context and
+   rule text identical to `chunks_exp` (the version C that passed the evals).
+3. One push to main (merge `565e81f`): branch merged; the 76 "Applies when" lines
+   deleted from handbook/*.md (76 deletions, nothing else; the parsed rule text is
+   unchanged, so every context key still matches); CLAUDE.md handbook format rule says
+   there is no "Applies when" line; `CHUNKS_TABLE = "chunks_v2"`,
+   `HYBRID_SEARCH_FUNCTION = "hybrid_search_v4"`. `rag.ingest` now always writes
+   config.CHUNKS_TABLE with contexts: it reads stored contexts from the table and reuses
+   one while `context_key` matches, generates only for new or changed rules (or
+   `--regenerate IDs`), prints each new/changed context with its previous text, and if
+   any generation fails exits non-zero before writing anything (tested with a bad key:
+   "Context generation failed … Nothing ingested.", exit 1, row unchanged). The
+   experiment-only `--experiment B|C` option and the contexts file store are gone; the
+   table is the store. Auto-ingest gets `NORTHGATE_ANTHROPIC_KEY` (GitHub secret, added by
+   the owner).
+4. Auto-ingest run for that push (GitHub Actions run 47840659774): **green**, "Contexts: 0
+   generated, 76 reused … $0.00000", "Ingested 76 rule(s) into chunks_v2 … Deleted 0
+   retired rule(s)". Railway deployed the same commit (success).
+
+**Post-switch check on main** (named-rule check `results/2026-12-07_1821_named_rule_check`;
+dev `2026-12-07_1821`, `_1823`; follow-up `_1826`, `_1827`, `_1828`):
+
+| | C on chunks_exp (2026-12-06) | Live on chunks_v2 |
+|---|---|---|
+| Named-rule check | 9/9 | 9/9 |
+| Dev pass | 30/30, 30/30 | 30/30, 29/30 (D21 arithmetic) |
+| Retrieval hit / MRR | 23/24 / 0.958 | 23/24 / 0.958, no rank changed |
+| D24 best cosine | 0.418 | 0.419 |
+| Dev total p95 excl. waits | 6.84 s | 4.50 s |
+| Follow-up | 6/6 ×2, MRR 1.00 | 6/6 ×3, MRR 1.00 |
+
+D21 run 2 multiplied AED 4,000 × 12 as 480,000 (see the calculator note under
+"Considered, not attempted"); retrieval was identical, so this is not caused by the switch.
+
+**Follow-up latency, pooled over all 18 questions (3 runs), no rate-limit waits:**
+
+| Step | p50 | p90 | p95 | max |
+|---|---|---|---|---|
+| rewrite | 0.92 s | 1.42 s | 1.47 s | 1.53 s |
+| search | 0.92 s | 1.25 s | 1.33 s | 1.47 s |
+| rerank | 0.41 s | 0.41 s | 0.49 s | 0.95 s |
+| answer | 2.04 s | 2.57 s | 2.59 s | 2.59 s |
+| **total** | **4.69 s** | **5.50 s** | **5.65 s** | 5.89 s |
+
+Pooled p95 5.65 s is under the 8 s budget. For comparison, the same pooling over C's three
+earlier follow-up runs (2026-12-06 1916, 1917, 1932) gives p95 8.63 s, with search p50
+1.81 s and rerank p50 0.90 s, twice today's. Nothing at question time differs between
+those runs and these (same search function body, same contexts and rule text), so the
+earlier ~8 s was API/network speed on that evening, not contextual retrieval.
+
+**Rollback** (until after Phase 8): in `rag/config.py` set `CHUNKS_TABLE = "chunks"` and
+`HYBRID_SEARCH_FUNCTION = "hybrid_search_v2"`, push (Railway redeploys; config.py is not
+under handbook/**, so no ingest runs). `chunks` still holds the 76 rules with their
+"Applies when" lines as of 2026-12-06. It is no longer updated: if the handbook has
+changed since, restore the "Applies when" lines and run one ingest into `chunks`, which
+needs the pre-switch ingest (e.g. `git show c982986:rag/ingest.py`), because the current
+ingest strips the lines and requires the context columns (for the same reason, after a
+rollback, auto-ingest would fail on the next handbook push until ingest is reverted too). Drop `chunks`, `chunks_exp`,
+`hybrid_search`, `hybrid_search_v2` and `hybrid_search_v3` only after the Phase 8
+test-set run.
