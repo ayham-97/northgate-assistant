@@ -462,29 +462,84 @@ removing hand-written text): pass 30/30 = A, hit 23/24 = A, MRR 0.958 ≥ 0.938,
 8.79 s) isn't from C: nothing changes at question time (contexts are made at ingest);
 it is one slow rewrite (2.04 s) and run-to-run variation, and dev p95 went down.
 
-**Not switched.** As agreed, the live app still uses `chunks` with the hand-written lines.
-What the switch would require:
+**Open points (2026-12-06):**
 
-1. **Handbook:** delete the 76 "Applies when" lines from handbook/*.md and drop the line
-   from the handbook format rules (CLAUDE.md, any template). The ingest strip step then
-   becomes a no-op and can stay as a guard or go.
-2. **Ingest and auto-ingest:** make context generation part of the normal `rag.ingest`
-   (not just `--experiment C`), so every push to handbook/** regenerates contexts for the
-   changed rules. The GitHub Actions workflow then needs **NORTHGATE_ANTHROPIC_KEY as a
-   GitHub secret** (passed to the ingest step's env). The context cache must survive
-   between Actions runs: either store `context` + its hash key in the table and reuse it
-   from there (simplest; no file to commit), or commit `data/contexts.json` from the
-   workflow. A Haiku failure should fail the run (red, emailed) rather than ingest
-   without context, since B shows that no context is worse than the old lines. Cost per
-   full regenerate ≈ $0.01; per changed rule well under $0.001.
-3. **Database:** either (a) migrate `chunks`: add a `context` column and recreate its
-   generated `fts` column to include it (the table is tiny, so the rebuild is instant),
-   then keep `hybrid_search_v2` as is; or (b) point the app at `chunks_exp` /
-   `hybrid_search_v3` and retire `chunks`. (a) keeps one table and no app change beyond
-   ingest; it must be followed at once by an ingest with contexts, because between the
-   column change and the ingest the live search would run without context (≈ version B).
-4. **Review:** generated contexts replace text a person wrote and reviewed. Decide whether
-   a handbook change should show its new contexts for review (e.g. the workflow prints them
-   in the run log, or a PR includes the contexts file) before they go live.
-5. **Check after switching:** re-run the dev and follow-up sets on main against the
-   migrated table to confirm 30/30 and the same retrieval numbers.
+- **D24 is fragile under the hard cut-off.** Its best raw cosine is 0.421 in A and 0.418 in
+  C, only ~0.02 above the 0.4 cut-off. A small change to the question's wording, the rule
+  text or a context could push it below and turn a correct answer into a wrong refusal
+  (B shows exactly that at 0.373). The hard raw-cosine cut-off is fragile for borderline
+  questions in general, not just under C.
+- **C's follow-up p95 of 8.79 s exceeded the 8 s budget once** (A 6.84 s; it went over
+  again, 8.02 s, in the confirmation run below). Contexts are made at ingest and nothing
+  changes at question time, so this is probably not C itself, but it is to be **rechecked
+  after the switch** with the follow-up set on main.
+
+**Context review (2026-12-06, on the branch):** before any switch every generated context
+was read against its own rule (`docs/context_review.md` on the branch: all 76 rules with
+rule text, removed "Applies when" line and context side by side). Criterion: flag any
+context that states where something goes, who handles it, or a condition that isn't
+explicitly in its own rule. **2 flagged:**
+
+- **FA-1.1:** "IT faults … and washroom problems, which go to building management" — the
+  rule sends IT problems to the IT Officer; only washrooms go to building management.
+- **AP-1.2:** "booking the building on a public holiday" — the rule covers meeting room and
+  event bookings on public holidays, not the building.
+
+1 noted, not flagged (MR-1.4, phrased as a question and as broad as the old line).
+Contexts were not hand-edited: the generation prompt (`rag/contexts.py`) was tightened in
+general terms — only restate routing and conditions that appear in the rule itself, and
+leave routing out when unsure; never combine cases the rule treats differently into one
+clause with a shared destination or condition; keep the rule's own scope. Only the two
+flagged rules were regenerated (`rag.ingest --experiment C --regenerate FA-1.1,AP-1.2`,
+$0.00055); each stored context now records the prompt version that wrote it. New FA-1.1:
+"…Someone asks who deals with an IT fault inside the centre, or what to do about a
+washroom problem." (no destination stated). New AP-1.2: "…public holiday bookings…".
+**Confirmation run after regenerating** (`chunks_exp` re-ingested, one run each, results
+`2026-12-06_1928_dev`, `_1932_followup` on the branch): dev 30/30, hit 23/24, MRR 0.958
+(direct 1.00 / connected 0.90 / route 1.00), no rank changed on any question vs C; D24 best
+cosine 0.419 (unchanged); follow-up 6/6, MRR 1.00. Nothing dropped. Total p95 excl. waits:
+dev 7.93 s (C 6.84 s), follow-up **8.02 s** (C 8.79 s) — over the 8 s budget a second time,
+this time with fast rewrites (p95 1.54 s); retrieval (p95 1.88 s) and rerank (0.98 s) were
+slower than in earlier runs. Contexts don't run at question time, so this looks like
+network/API variation, but follow-ups under C now sit at ~8 s in both checks: recheck
+after the switch.
+
+**Not switched.** The live app still uses `chunks` with the hand-written lines. **Switch
+plan: blue-green** (replaces the earlier options (a) migrate `chunks` / (b) reuse
+`chunks_exp`):
+
+1. **New table and function, live app untouched.** Create `chunks_v2` (same columns as
+   `chunks` plus a `context` column; its generated `fts` column includes the context) and a
+   matching search function `hybrid_search_v4` (same as `hybrid_search_v2`, reading
+   `chunks_v2`). `chunks_exp` / `hybrid_search_v3` stay experiment-only and are not reused.
+2. **Fill it while the app still reads `chunks`.** Make context generation part of normal
+   `rag.ingest` and point ingest at a configurable table (`CHUNKS_TABLE` in config). Run a
+   full ingest with contexts into `chunks_v2`, reusing the reviewed contexts (same rule
+   text → same cache key, so no regeneration). Check `chunks_v2` has 76 rows, each with a
+   context.
+3. **Handbook.** Delete the 76 "Applies when" lines from handbook/*.md and drop the line
+   from the handbook format rules; the ingest strip step stays as a guard. This must land
+   in the same push as the switch (step 4): a handbook push triggers auto-ingest, and
+   before the switch that would rewrite the live `chunks` without the lines (version B).
+4. **Switch with one config change:** `HYBRID_SEARCH_FUNCTION = "hybrid_search_v4"` and
+   `CHUNKS_TABLE = "chunks_v2"` in `rag/config.py` (one commit, one Railway deploy). Then
+   re-run dev and follow-up twice on main to confirm 30/30, hit 23/24, MRR ≈ 0.958, 6/6,
+   and recheck the follow-up p95 against the 8 s budget.
+5. **Auto-ingest after the switch** writes to `chunks_v2` (it follows `CHUNKS_TABLE`) and
+   generates contexts for new or changed rules. It needs **NORTHGATE_ANTHROPIC_KEY as a
+   GitHub Actions secret (the owner adds it)**, passed to the ingest step. The context
+   cache must survive between runs: reuse the `context` stored in `chunks_v2` for a rule
+   whose text hash is unchanged, so no file has to be committed from the workflow. **If
+   context generation fails, the run fails** (non-zero exit, red run, email) and nothing is
+   written — never ingest without context (B shows that is worse than the old lines).
+   **Every new or changed context is printed in the Actions log** (rule ID, rule title,
+   new context, and the previous context if there was one) so the owner can review it;
+   a bad one is fixed by tightening the prompt and regenerating, not by hand-editing.
+6. **Rollback until after Phase 8:** keep `chunks`, `hybrid_search` and `hybrid_search_v2`
+   unchanged. Rolling back is the reverse config change (`hybrid_search_v2` / `chunks`).
+   Note that `chunks` stops receiving handbook updates once auto-ingest moves to
+   `chunks_v2`, so a rollback after a handbook change needs one manual ingest into
+   `chunks` (with the lines restored, or it would be version B). Drop the old table and
+   functions only after the Phase 8 test-set run.
+
+Cost: a full regenerate ≈ $0.01; a changed rule well under $0.001.
