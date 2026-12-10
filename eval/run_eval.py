@@ -3,6 +3,7 @@
 Usage:
     uv run python eval/run_eval.py dev
     uv run python eval/run_eval.py calibration
+    uv run python eval/run_eval.py short            # short, casual staff questions
     uv run python eval/run_eval.py followup         # follow-up questions with history
     uv run python eval/run_eval.py test --final     # frozen test set: owner only
 
@@ -56,6 +57,7 @@ from rag import answer, clients, config  # noqa: E402
 SETS = {
     "dev": ROOT / "eval" / "dev_set.csv",
     "calibration": ROOT / "eval" / "calibration_set.csv",
+    "short": ROOT / "eval" / "short_set.csv",
     "test": ROOT / "eval" / "test_set.csv",
     "followup": ROOT / "eval" / "followup_set.csv",
 }
