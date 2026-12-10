@@ -180,7 +180,7 @@ in [`docs/decisions.md`](docs/decisions.md).
 Summary; details in [`docs/production.md`](docs/production.md).
 
 - **Usage limits**, checked before any model call: 500 characters per question, 20
-  questions per browser session, 30 per hour and 150 per day across all visitors (one
+  questions per browser session, 100 per hour and 500 per day across all visitors (one
   locked Supabase function checks and records). Answers capped at 600 tokens.
 - **Failure handling:** 20 s timeout and 2 retries on every Voyage, Supabase and Claude
   call; reranker failure falls back to fused order; rewrite failure falls back to the

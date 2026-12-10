@@ -109,7 +109,7 @@ The test set is NOT run until Phase 8 (one run, after all changes are finished).
 Phase 7 session 1 done — public-demo protections (all numbers in `rag/config.py`):
 - Limits, checked in `app.py` via `rag/limits.py` BEFORE any model call, in this order:
   question > 500 chars rejected; 20 questions per browser session (a page reload starts a
-  new session); 30/hour and 150/day across all visitors (rolling windows). The shared
+  new session); 100/hour and 500/day across all visitors (rolling windows; raised from 30/150 on 2026-12-10). The shared
   count is the Supabase table `question_log` (`sql/003_usage_limits.sql`, RLS on, no
   policies; the `reserve_question` function checks and records in one locked step and
   says how long to wait). Each row also stores the question, session id and outcome —

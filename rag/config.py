@@ -155,8 +155,8 @@ SESSION_QUESTION_LIMIT = 20
 
 # Questions all visitors together may ask, over a rolling hour and a rolling
 # 24 hours. Counted in the Supabase table question_log (sql/003_usage_limits.sql).
-GLOBAL_HOURLY_LIMIT = 30
-GLOBAL_DAILY_LIMIT = 150
+GLOBAL_HOURLY_LIMIT = 100
+GLOBAL_DAILY_LIMIT = 500
 
 # Longer questions are rejected before anything else runs.
 MAX_QUESTION_CHARS = 500

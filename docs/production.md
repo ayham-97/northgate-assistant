@@ -24,8 +24,8 @@ Checked in [`views/chat.py`](../views/chat.py) via [`rag/limits.py`](../rag/limi
 |---|---|---|
 | Question length | 500 characters | in the app |
 | Per browser session | 20 questions (a page reload starts a new session) | Streamlit session state |
-| All visitors, per hour | 30 questions (rolling window) | Supabase |
-| All visitors, per day | 150 questions (rolling window) | Supabase |
+| All visitors, per hour | 100 questions (rolling window) | Supabase |
+| All visitors, per day | 500 questions (rolling window) | Supabase |
 
 The shared counts use the `question_log` table itself. The Supabase function
 `reserve_question` ([`sql/003_usage_limits.sql`](../sql/003_usage_limits.sql)) takes a
@@ -149,5 +149,5 @@ list prices in `config.PRICES_PER_MTOK`:
 | Stage p50: retrieval / rerank / answer | 0.61 s / 0.36 s / 2.08 s |
 
 A follow-up adds one Haiku rewrite (p50 0.92 s, p95 1.47 s, pooled over 18 follow-up
-questions on 2026-12-07). At the daily limit of 150 questions, the demo costs under
-$0.10 a day.
+questions on 2026-12-07). At the daily limit of 500 questions, the demo costs about
+$0.25 a day.
