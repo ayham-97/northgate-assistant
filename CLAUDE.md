@@ -305,6 +305,14 @@ features in detail), `docs/decisions.md` retitled "Decisions log" with a content
 "Before Phase 6" section (Phase 5 baseline, labelling and grading fixes), stale
 "not switched / stays labelled answer" lines updated, sections in chronological order.
 
+Experiment 6 (2026-12-10, branch `exp/rerank-gate`, not merged, awaiting owner): new
+frozen `eval/short_set.csv` (S01–S15, 10 covered / 5 not; `run_eval.py short`). Baseline
+already 15/15 ×2 (dev 30/30, calibration 8/8). (a) cosine cut-off 0.3
+(`exp/rerank-gate-a`) and (b) rerank all 40 fused candidates + gate 0.5 on top rerank
+score, chosen from dev + calibration only (`exp/rerank-gate-b`, `eval/rerank_scores.py`):
+both 100% everywhere, no retrieval gain, cost and p95 up → both dropped under the keep
+rule. Details in `docs/decisions.md`.
+
 ## Next
 
 Phase 8 done, README and docs included. Only open item: put the live demo URL into
