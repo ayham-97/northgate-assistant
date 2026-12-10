@@ -112,7 +112,7 @@ MAX_CONTEXT_RULES = 8
 # Minimum RAW cosine similarity (not the fused RRF score) of the BEST match for the question to count as
 # covered by the handbook. If even the best match is below this, the assistant
 # says the handbook doesn't cover it instead of calling the model.
-SIMILARITY_THRESHOLD = 0.4
+SIMILARITY_THRESHOLD = 0.3  # exp/rerank-gate option (a): was 0.4
 
 # Rules the assistant points to when the handbook doesn't cover the next step.
 ESCALATION_RULE_IDS = ("CO-5.2", "AP-1.4")
