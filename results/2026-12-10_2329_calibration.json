@@ -1,0 +1,1051 @@
+{
+  "metrics": {
+    "set": "calibration",
+    "started": "2026-12-10 23:29",
+    "wall_clock_s": 29.22811240097508,
+    "questions": 8,
+    "pass_rate": 1.0,
+    "passed": 8,
+    "pipeline_errors": [],
+    "per_category": {
+      "not_covered": {
+        "passed": 8,
+        "total": 8
+      }
+    },
+    "correct_refusal": {
+      "correct": 8,
+      "total": 8
+    },
+    "false_refusal": {
+      "count": 0,
+      "total": 0
+    },
+    "retrieval_hit": {
+      "hits": 0,
+      "total": 0
+    },
+    "mrr": null,
+    "retrieval_by_category": {},
+    "rate_limit": {
+      "questions_hit": 0,
+      "total_wait_s": 0
+    },
+    "latency": {
+      "rewrite_s": {
+        "p50": 3.308989107608795e-06,
+        "p95": 4.407926462590695e-06,
+        "n": 8
+      },
+      "search_s": {
+        "p50": 0.8696647739270702,
+        "p95": 1.7912956249900165,
+        "n": 8
+      },
+      "search_clean_s": {
+        "p50": 0.8696647739270702,
+        "p95": 1.7912956249900165,
+        "n": 8
+      },
+      "rerank_s": {
+        "p50": 0.4781420925282873,
+        "p95": 0.8398576940933709,
+        "n": 8
+      },
+      "answer_s": {
+        "p50": 1.6918061520555057,
+        "p95": 2.121221634472022,
+        "n": 8
+      },
+      "total_s": {
+        "p50": 3.2259084369870834,
+        "p95": 5.544734033034183,
+        "n": 8
+      },
+      "total_clean_s": {
+        "p50": 3.2259084369870834,
+        "p95": 5.544734033034183,
+        "n": 8
+      },
+      "rate_limit_wait_s": {
+        "p50": 0.0,
+        "p95": 0.0,
+        "n": 8
+      }
+    },
+    "cost_usd": {
+      "avg_pipeline_per_question": 0.0005494475000000001,
+      "rerank": {
+        "questions": 8,
+        "avg_tokens": 3426.25,
+        "avg_cost": 6.8525e-05
+      },
+      "avg_grading_per_question": 0.0,
+      "total_pipeline": 0.0043955800000000005,
+      "total_grading": 0.0
+    },
+    "similarity_threshold": 0.3,
+    "config": {
+      "answer_model": "claude-haiku-5-5",
+      "answer_effort": "low",
+      "grader_model": "claude-sonnet-5-5",
+      "grader_effort": "medium",
+      "embedding_model": "voyage-4-lite",
+      "top_k": 5,
+      "max_context_rules": 8,
+      "search_function": "hybrid_search_v4",
+      "rerank_model": "rerank-3-lite",
+      "vector_weight": 1.0,
+      "keyword_weight": 0.25,
+      "rewrite_timeout_s": 2.5,
+      "force_fallback": false
+    },
+    "note": "exp/rerank-gate option (a): cut-off 0.3 (31a9a95)"
+  },
+  "questions": [
+    {
+      "id": "C01",
+      "question": "Do we offer mail forwarding to another country?",
+      "history": null,
+      "category": "not_covered",
+      "expected_behaviour": "not_covered",
+      "expected_rule_ids": [],
+      "must_contain": [],
+      "must_not_contain": [],
+      "errors_retried": [],
+      "behaviour": "not_covered",
+      "answer": "The handbook doesn't cover mail forwarding to another country. The rules only say reception receives mail and small parcels for clients, emails the client when something arrives, and places it in their office or keeps it at reception for collection [FD-1.2]. Don't promise forwarding to the client. Escalate the question to the Centre Manager [CO-5.2] [AP-1.4], and tell the client you are checking and will come back to them.",
+      "cited_ids": [
+        "FD-1.2",
+        "CO-5.2",
+        "AP-1.4"
+      ],
+      "mentioned_ids": [
+        "FD-1.2",
+        "CO-5.2",
+        "AP-1.4"
+      ],
+      "context_ids": [
+        "FD-1.2",
+        "FD-1.5",
+        "CO-2.1",
+        "CM-1.5",
+        "CO-3.6",
+        "FD-1.1",
+        "CO-2.3",
+        "CO-3.1"
+      ],
+      "retrieved_ids": [
+        "FD-1.2",
+        "FD-1.5",
+        "CO-2.1",
+        "CM-1.5",
+        "CO-3.6"
+      ],
+      "retrieved": [
+        {
+          "rule_id": "FD-1.2",
+          "similarity": 0.338147689755337,
+          "rerank_score": 0.38166192173957825
+        },
+        {
+          "rule_id": "FD-1.5",
+          "similarity": 0.275637382116942,
+          "rerank_score": 0.3693648874759674
+        },
+        {
+          "rule_id": "CO-2.1",
+          "similarity": 0.273564991526011,
+          "rerank_score": 0.3585889935493469
+        },
+        {
+          "rule_id": "CM-1.5",
+          "similarity": 0.222944358920068,
+          "rerank_score": 0.344368577003479
+        },
+        {
+          "rule_id": "CO-3.6",
+          "similarity": 0.256796969748086,
+          "rerank_score": 0.33015164732933044
+        }
+      ],
+      "best_similarity": 0.338147689755337,
+      "search_query": "Do we offer mail forwarding to another country?",
+      "rewrite": null,
+      "latency": {
+        "rewrite_s": 4.8370566219091415e-06,
+        "search_s": 2.077104127034545,
+        "rerank_s": 0.8528347200481221,
+        "answer_s": 2.1980495780007914,
+        "total_s": 6.364133702940308,
+        "rate_limit_wait_s": 0.0,
+        "rate_limit_hits": 0,
+        "search_clean_s": 2.077104127034545,
+        "total_clean_s": 6.364133702940308
+      },
+      "tokens": {
+        "embedding": 9,
+        "answer": {
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 0,
+            "ephemeral_5m_input_tokens": 0
+          },
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 0,
+          "inference_geo": "global",
+          "input_tokens": 3969,
+          "output_tokens": 163,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "server_tool_use": null,
+          "service_tier": "standard",
+          "speed": "standard"
+        },
+        "rewrite": null,
+        "rerank": 3440
+      },
+      "answer_model": "claude-haiku-5-5",
+      "cost_usd": {
+        "embedding": 1.8e-07,
+        "rewrite": 0.0,
+        "answer": 0.00047840000000000003,
+        "rerank": 6.879999999999999e-05,
+        "pipeline": 0.0005473800000000001
+      },
+      "checks": {
+        "behaviour": true,
+        "citations": null,
+        "facts": null
+      },
+      "passed": true,
+      "fail_reasons": []
+    },
+    {
+      "id": "C02",
+      "question": "When is the company holiday party?",
+      "history": null,
+      "category": "not_covered",
+      "expected_behaviour": "not_covered",
+      "expected_rule_ids": [],
+      "must_contain": [],
+      "must_not_contain": [],
+      "errors_retried": [],
+      "behaviour": "not_covered",
+      "answer": "The handbook doesn't cover a company holiday party, so I can't give you a date. Escalate this to the Centre Manager (CO-5.2 / AP-1.4) to confirm the date before you tell anyone. Don't give staff or clients a date until the Centre Manager confirms it.",
+      "cited_ids": [
+        "CO-5.2",
+        "AP-1.4"
+      ],
+      "mentioned_ids": [
+        "CO-5.2",
+        "AP-1.4"
+      ],
+      "context_ids": [
+        "CO-1.4",
+        "CO-3.4",
+        "CO-1.3",
+        "MR-1.6",
+        "MR-1.5",
+        "CO-4.1",
+        "CO-3.3",
+        "CO-2.3"
+      ],
+      "retrieved_ids": [
+        "CO-1.4",
+        "CO-3.4",
+        "CO-1.3",
+        "MR-1.6",
+        "MR-1.5"
+      ],
+      "retrieved": [
+        {
+          "rule_id": "CO-1.4",
+          "similarity": 0.408599199145913,
+          "rerank_score": 0.40992042422294617
+        },
+        {
+          "rule_id": "CO-3.4",
+          "similarity": 0.23600941026295,
+          "rerank_score": 0.40395668148994446
+        },
+        {
+          "rule_id": "CO-1.3",
+          "similarity": 0.35895184981249,
+          "rerank_score": 0.3976428210735321
+        },
+        {
+          "rule_id": "MR-1.6",
+          "similarity": 0.32648216582569,
+          "rerank_score": 0.39736196398735046
+        },
+        {
+          "rule_id": "MR-1.5",
+          "similarity": 0.410253144227251,
+          "rerank_score": 0.37458163499832153
+        }
+      ],
+      "best_similarity": 0.410253144227251,
+      "search_query": "When is the company holiday party?",
+      "rewrite": null,
+      "latency": {
+        "rewrite_s": 3.169989213347435e-06,
+        "search_s": 1.26050840690732,
+        "rerank_s": 0.815757503034547,
+        "answer_s": 1.7620903820497915,
+        "total_s": 4.022991788922809,
+        "rate_limit_wait_s": 0.0,
+        "rate_limit_hits": 0,
+        "search_clean_s": 1.26050840690732,
+        "total_clean_s": 4.022991788922809
+      },
+      "tokens": {
+        "embedding": 7,
+        "answer": {
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 0,
+            "ephemeral_5m_input_tokens": 0
+          },
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 0,
+          "inference_geo": "global",
+          "input_tokens": 4067,
+          "output_tokens": 121,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "server_tool_use": null,
+          "service_tier": "standard",
+          "speed": "standard"
+        },
+        "rewrite": null,
+        "rerank": 3394
+      },
+      "answer_model": "claude-haiku-5-5",
+      "cost_usd": {
+        "embedding": 1.4e-07,
+        "rewrite": 0.0,
+        "answer": 0.0004672,
+        "rerank": 6.788e-05,
+        "pipeline": 0.00053522
+      },
+      "checks": {
+        "behaviour": true,
+        "citations": null,
+        "facts": null
+      },
+      "passed": true,
+      "fail_reasons": []
+    },
+    {
+      "id": "C03",
+      "question": "Can clients park bikes inside the centre?",
+      "history": null,
+      "category": "not_covered",
+      "expected_behaviour": "not_covered",
+      "expected_rule_ids": [],
+      "must_contain": [],
+      "must_not_contain": [],
+      "errors_retried": [],
+      "behaviour": "not_covered",
+      "answer": "The handbook doesn't cover whether clients can park bikes inside the centre. The closest rules are about building parking, which CO-2.3 assigns to Harbour Point Facilities, not Northgate, and about visitor access in FD-1.1, but neither says anything about bike parking. Escalate the question to the Centre Manager (CO-5.2 / AP-1.4) and don't promise the client anything until they decide.",
+      "cited_ids": [
+        "CO-2.3",
+        "FD-1.1",
+        "CO-5.2",
+        "AP-1.4"
+      ],
+      "mentioned_ids": [
+        "CO-2.3",
+        "FD-1.1",
+        "CO-5.2",
+        "AP-1.4"
+      ],
+      "context_ids": [
+        "CO-2.3",
+        "FA-1.3",
+        "CO-1.3",
+        "FD-1.1",
+        "CO-1.1",
+        "CO-2.1",
+        "CO-5.2",
+        "FA-1.1"
+      ],
+      "retrieved_ids": [
+        "CO-2.3",
+        "FA-1.3",
+        "CO-1.3",
+        "FD-1.1",
+        "CO-1.1"
+      ],
+      "retrieved": [
+        {
+          "rule_id": "CO-2.3",
+          "similarity": 0.323322515289634,
+          "rerank_score": 0.4926908016204834
+        },
+        {
+          "rule_id": "FA-1.3",
+          "similarity": 0.366170444120739,
+          "rerank_score": 0.4324376881122589
+        },
+        {
+          "rule_id": "CO-1.3",
+          "similarity": 0.361141551698998,
+          "rerank_score": 0.4052135646343231
+        },
+        {
+          "rule_id": "FD-1.1",
+          "similarity": 0.325073659420016,
+          "rerank_score": 0.4043337404727936
+        },
+        {
+          "rule_id": "CO-1.1",
+          "similarity": 0.337231228516625,
+          "rerank_score": 0.40285685658454895
+        }
+      ],
+      "best_similarity": 0.366170444120739,
+      "search_query": "Can clients park bikes inside the centre?",
+      "rewrite": null,
+      "latency": {
+        "rewrite_s": 3.3120159059762955e-06,
+        "search_s": 0.6493239901028574,
+        "rerank_s": 0.4036130409222096,
+        "answer_s": 1.9785411679185927,
+        "total_s": 3.308927117031999,
+        "rate_limit_wait_s": 0.0,
+        "rate_limit_hits": 0,
+        "search_clean_s": 0.6493239901028574,
+        "total_clean_s": 3.308927117031999
+      },
+      "tokens": {
+        "embedding": 8,
+        "answer": {
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 0,
+            "ephemeral_5m_input_tokens": 0
+          },
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 0,
+          "inference_geo": "global",
+          "input_tokens": 3972,
+          "output_tokens": 163,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "server_tool_use": null,
+          "service_tier": "standard",
+          "speed": "standard"
+        },
+        "rewrite": null,
+        "rerank": 3372
+      },
+      "answer_model": "claude-haiku-5-5",
+      "cost_usd": {
+        "embedding": 1.6e-07,
+        "rewrite": 0.0,
+        "answer": 0.00047870000000000003,
+        "rerank": 6.743999999999999e-05,
+        "pipeline": 0.0005463
+      },
+      "checks": {
+        "behaviour": true,
+        "citations": null,
+        "facts": null
+      },
+      "passed": true,
+      "fail_reasons": []
+    },
+    {
+      "id": "C04",
+      "question": "Is there a prayer room?",
+      "history": null,
+      "category": "not_covered",
+      "expected_behaviour": "not_covered",
+      "expected_rule_ids": [],
+      "must_contain": [],
+      "must_not_contain": [],
+      "errors_retried": [],
+      "behaviour": "not_covered",
+      "answer": "The handbook doesn't cover whether Northgate Workspace has a prayer room, so I can't confirm it. Tell the member you'll check and escalate this to the Centre Manager (CO-5.2 / AP-1.4) for the answer, and don't promise a facility until the Centre Manager confirms it.",
+      "cited_ids": [
+        "CO-5.2",
+        "AP-1.4"
+      ],
+      "mentioned_ids": [
+        "CO-5.2",
+        "AP-1.4"
+      ],
+      "context_ids": [
+        "CO-1.4",
+        "CO-3.5",
+        "MR-1.2",
+        "CO-1.1",
+        "CO-3.6",
+        "CO-1.3",
+        "CO-3.1",
+        "CO-3.2"
+      ],
+      "retrieved_ids": [
+        "CO-1.4",
+        "CO-3.5",
+        "MR-1.2",
+        "CO-1.1",
+        "CO-3.6"
+      ],
+      "retrieved": [
+        {
+          "rule_id": "CO-1.4",
+          "similarity": 0.276687353849413,
+          "rerank_score": 0.44457247853279114
+        },
+        {
+          "rule_id": "CO-3.5",
+          "similarity": 0.313222376694303,
+          "rerank_score": 0.3920012414455414
+        },
+        {
+          "rule_id": "MR-1.2",
+          "similarity": 0.313890775624194,
+          "rerank_score": 0.3875519335269928
+        },
+        {
+          "rule_id": "CO-1.1",
+          "similarity": 0.299880784757091,
+          "rerank_score": 0.3671439588069916
+        },
+        {
+          "rule_id": "CO-3.6",
+          "similarity": 0.234967814687751,
+          "rerank_score": 0.3601464033126831
+        }
+      ],
+      "best_similarity": 0.313890775624194,
+      "search_query": "Is there a prayer room?",
+      "rewrite": null,
+      "latency": {
+        "rewrite_s": 3.2760435715317726e-06,
+        "search_s": 0.6831885619321838,
+        "rerank_s": 0.4454714470775798,
+        "answer_s": 1.745106877060607,
+        "total_s": 3.1450941530056298,
+        "rate_limit_wait_s": 0.0,
+        "rate_limit_hits": 0,
+        "search_clean_s": 0.6831885619321838,
+        "total_clean_s": 3.1450941530056298
+      },
+      "tokens": {
+        "embedding": 6,
+        "answer": {
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 0,
+            "ephemeral_5m_input_tokens": 0
+          },
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 0,
+          "inference_geo": "global",
+          "input_tokens": 3884,
+          "output_tokens": 128,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "server_tool_use": null,
+          "service_tier": "standard",
+          "speed": "standard"
+        },
+        "rewrite": null,
+        "rerank": 3307
+      },
+      "answer_model": "claude-haiku-5-5",
+      "cost_usd": {
+        "embedding": 1.2e-07,
+        "rewrite": 0.0,
+        "answer": 0.00045240000000000005,
+        "rerank": 6.614e-05,
+        "pipeline": 0.00051866
+      },
+      "checks": {
+        "behaviour": true,
+        "citations": null,
+        "facts": null
+      },
+      "passed": true,
+      "fail_reasons": []
+    },
+    {
+      "id": "C05",
+      "question": "Can a client get a refund on a café order?",
+      "history": null,
+      "category": "not_covered",
+      "expected_behaviour": "not_covered",
+      "expected_rule_ids": [],
+      "must_contain": [],
+      "must_not_contain": [],
+      "errors_retried": [],
+      "behaviour": "not_covered",
+      "answer": "The handbook doesn't cover refunds on café orders. The rules I have cover refunds and credits after events (MR-1.6), and anything involving money such as refunds goes to the Centre Manager (CO-5.2). Any credit or refund after an event also needs Centre Manager approval (AP-1.1). Don't promise the client a refund before the Centre Manager decides; tell the client you are checking with the Centre Manager and will come back to them. Escalate the question to the Centre Manager (CO-5.2 / AP-1.4).",
+      "cited_ids": [
+        "MR-1.6",
+        "CO-5.2",
+        "AP-1.1",
+        "AP-1.4"
+      ],
+      "mentioned_ids": [
+        "MR-1.6",
+        "CO-5.2",
+        "AP-1.1",
+        "AP-1.4"
+      ],
+      "context_ids": [
+        "CO-5.2",
+        "AP-1.1",
+        "MR-1.6",
+        "MR-1.4",
+        "MR-1.3",
+        "CO-5.1",
+        "CO-2.1",
+        "AP-1.2"
+      ],
+      "retrieved_ids": [
+        "CO-5.2",
+        "AP-1.1",
+        "MR-1.6",
+        "MR-1.4",
+        "MR-1.3"
+      ],
+      "retrieved": [
+        {
+          "rule_id": "CO-5.2",
+          "similarity": 0.398643606820322,
+          "rerank_score": 0.5308117866516113
+        },
+        {
+          "rule_id": "AP-1.1",
+          "similarity": 0.3613686776977,
+          "rerank_score": 0.5011765956878662
+        },
+        {
+          "rule_id": "MR-1.6",
+          "similarity": 0.310672886451827,
+          "rerank_score": 0.4136684238910675
+        },
+        {
+          "rule_id": "MR-1.4",
+          "similarity": 0.295795679092409,
+          "rerank_score": 0.4013814926147461
+        },
+        {
+          "rule_id": "MR-1.3",
+          "similarity": 0.398796075510745,
+          "rerank_score": 0.40059593319892883
+        }
+      ],
+      "best_similarity": 0.398796075510745,
+      "search_query": "Can a client get a refund on a café order?",
+      "rewrite": null,
+      "latency": {
+        "rewrite_s": 3.305962309241295e-06,
+        "search_s": 0.7059144980739802,
+        "rerank_s": 0.3459093359997496,
+        "answer_s": 1.6385054270504043,
+        "total_s": 2.965841392055154,
+        "rate_limit_wait_s": 0.0,
+        "rate_limit_hits": 0,
+        "search_clean_s": 0.7059144980739802,
+        "total_clean_s": 2.965841392055154
+      },
+      "tokens": {
+        "embedding": 11,
+        "answer": {
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 0,
+            "ephemeral_5m_input_tokens": 0
+          },
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 0,
+          "inference_geo": "global",
+          "input_tokens": 4459,
+          "output_tokens": 203,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "server_tool_use": null,
+          "service_tier": "standard",
+          "speed": "standard"
+        },
+        "rewrite": null,
+        "rerank": 3564
+      },
+      "answer_model": "claude-haiku-5-5",
+      "cost_usd": {
+        "embedding": 2.2e-07,
+        "rewrite": 0.0,
+        "answer": 0.0005474000000000001,
+        "rerank": 7.128e-05,
+        "pipeline": 0.0006189
+      },
+      "checks": {
+        "behaviour": true,
+        "citations": null,
+        "facts": null
+      },
+      "passed": true,
+      "fail_reasons": []
+    },
+    {
+      "id": "C06",
+      "question": "Can I take my lunch break at 3pm?",
+      "history": null,
+      "category": "not_covered",
+      "expected_behaviour": "not_covered",
+      "expected_rule_ids": [],
+      "must_contain": [],
+      "must_not_contain": [],
+      "errors_retried": [],
+      "behaviour": "not_covered",
+      "answer": "The handbook doesn't cover staff lunch breaks or working hours, so I can't advise on whether you can take your lunch at 3pm. The rules I have cover catering for meetings and events (MR-1.3), not staff breaks. Please check with the Centre Manager (CO-5.2 / AP-1.4), who decides anything you're unsure about.",
+      "cited_ids": [
+        "MR-1.3",
+        "CO-5.2",
+        "AP-1.4"
+      ],
+      "mentioned_ids": [
+        "MR-1.3",
+        "CO-5.2",
+        "AP-1.4"
+      ],
+      "context_ids": [
+        "MR-1.3",
+        "FA-1.3",
+        "CO-1.3",
+        "FA-1.4",
+        "CO-3.3",
+        "CO-3.5",
+        "MR-1.1",
+        "MR-1.6"
+      ],
+      "retrieved_ids": [
+        "MR-1.3",
+        "FA-1.3",
+        "CO-1.3",
+        "FA-1.4",
+        "CO-3.3"
+      ],
+      "retrieved": [
+        {
+          "rule_id": "MR-1.3",
+          "similarity": 0.345963538822254,
+          "rerank_score": 0.4358120858669281
+        },
+        {
+          "rule_id": "FA-1.3",
+          "similarity": 0.30924710416023,
+          "rerank_score": 0.4252668619155884
+        },
+        {
+          "rule_id": "CO-1.3",
+          "similarity": 0.325517603816701,
+          "rerank_score": 0.415531724691391
+        },
+        {
+          "rule_id": "FA-1.4",
+          "similarity": 0.370621546580977,
+          "rerank_score": 0.40236735343933105
+        },
+        {
+          "rule_id": "CO-3.3",
+          "similarity": 0.245261274419394,
+          "rerank_score": 0.39390918612480164
+        }
+      ],
+      "best_similarity": 0.370621546580977,
+      "search_query": "Can I take my lunch break at 3pm?",
+      "rewrite": null,
+      "latency": {
+        "rewrite_s": 3.2800016924738884e-06,
+        "search_s": 1.228369651013054,
+        "rerank_s": 0.5108127379789948,
+        "answer_s": 1.3573453320423141,
+        "total_s": 3.2765936049399897,
+        "rate_limit_wait_s": 0.0,
+        "rate_limit_hits": 0,
+        "search_clean_s": 1.228369651013054,
+        "total_clean_s": 3.2765936049399897
+      },
+      "tokens": {
+        "embedding": 11,
+        "answer": {
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 0,
+            "ephemeral_5m_input_tokens": 0
+          },
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 0,
+          "inference_geo": "global",
+          "input_tokens": 3904,
+          "output_tokens": 142,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "server_tool_use": null,
+          "service_tier": "standard",
+          "speed": "standard"
+        },
+        "rewrite": null,
+        "rerank": 3520
+      },
+      "answer_model": "claude-haiku-5-5",
+      "cost_usd": {
+        "embedding": 2.2e-07,
+        "rewrite": 0.0,
+        "answer": 0.00046140000000000005,
+        "rerank": 7.04e-05,
+        "pipeline": 0.00053202
+      },
+      "checks": {
+        "behaviour": true,
+        "citations": null,
+        "facts": null
+      },
+      "passed": true,
+      "fail_reasons": []
+    },
+    {
+      "id": "C07",
+      "question": "Do we sell gift vouchers?",
+      "history": null,
+      "category": "not_covered",
+      "expected_behaviour": "not_covered",
+      "expected_rule_ids": [],
+      "must_contain": [],
+      "must_not_contain": [],
+      "errors_retried": [],
+      "behaviour": "not_covered",
+      "answer": "The handbook doesn't cover whether Northgate sells gift vouchers. None of the provided rules mention vouchers. Please escalate this to the Centre Manager (CO-5.2 / AP-1.4) and don't tell the client that vouchers are available until the Centre Manager confirms.",
+      "cited_ids": [
+        "CO-5.2",
+        "AP-1.4"
+      ],
+      "mentioned_ids": [
+        "CO-5.2",
+        "AP-1.4"
+      ],
+      "context_ids": [
+        "CO-3.4",
+        "CO-5.2",
+        "SL-1.3",
+        "SL-1.2",
+        "AP-1.1",
+        "CO-1.3",
+        "CO-4.1",
+        "CO-5.1"
+      ],
+      "retrieved_ids": [
+        "CO-3.4",
+        "CO-5.2",
+        "SL-1.3",
+        "SL-1.2",
+        "AP-1.1"
+      ],
+      "retrieved": [
+        {
+          "rule_id": "CO-3.4",
+          "similarity": 0.261115797195309,
+          "rerank_score": 0.3762786388397217
+        },
+        {
+          "rule_id": "CO-5.2",
+          "similarity": 0.269804128104571,
+          "rerank_score": 0.3679720163345337
+        },
+        {
+          "rule_id": "SL-1.3",
+          "similarity": 0.308588096755388,
+          "rerank_score": 0.35414814949035645
+        },
+        {
+          "rule_id": "SL-1.2",
+          "similarity": 0.291489878043231,
+          "rerank_score": 0.3487774133682251
+        },
+        {
+          "rule_id": "AP-1.1",
+          "similarity": 0.266985394566816,
+          "rerank_score": 0.3376728892326355
+        }
+      ],
+      "best_similarity": 0.308588096755388,
+      "search_query": "Do we sell gift vouchers?",
+      "rewrite": null,
+      "latency": {
+        "rewrite_s": 3.4850090742111206e-06,
+        "search_s": 1.0240046528633684,
+        "rerank_s": 0.4092517109820619,
+        "answer_s": 1.537218639976345,
+        "total_s": 3.175223269034177,
+        "rate_limit_wait_s": 0.0,
+        "rate_limit_hits": 0,
+        "search_clean_s": 1.0240046528633684,
+        "total_clean_s": 3.175223269034177
+      },
+      "tokens": {
+        "embedding": 6,
+        "answer": {
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 0,
+            "ephemeral_5m_input_tokens": 0
+          },
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 0,
+          "inference_geo": "global",
+          "input_tokens": 4099,
+          "output_tokens": 124,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "server_tool_use": null,
+          "service_tier": "standard",
+          "speed": "standard"
+        },
+        "rewrite": null,
+        "rerank": 3308
+      },
+      "answer_model": "claude-haiku-5-5",
+      "cost_usd": {
+        "embedding": 1.2e-07,
+        "rewrite": 0.0,
+        "answer": 0.00047190000000000003,
+        "rerank": 6.615999999999999e-05,
+        "pipeline": 0.00053818
+      },
+      "checks": {
+        "behaviour": true,
+        "citations": null,
+        "facts": null
+      },
+      "passed": true,
+      "fail_reasons": []
+    },
+    {
+      "id": "C08",
+      "question": "Who owns Harbour Point Tower?",
+      "history": null,
+      "category": "not_covered",
+      "expected_behaviour": "not_covered",
+      "expected_rule_ids": [],
+      "must_contain": [],
+      "must_not_contain": [],
+      "errors_retried": [],
+      "behaviour": "not_covered",
+      "answer": "The handbook doesn't cover who owns Harbour Point Tower. It only says the building is managed by a separate company, Harbour Point Facilities, not by Northgate [CO-2.3], and that Northgate's centre is on levels 18 and 19 of the tower [CO-1.1]. Please escalate this question to the Centre Manager [CO-5.2 / AP-1.4] rather than giving the client or anyone else an answer on ownership.",
+      "cited_ids": [
+        "CO-2.3",
+        "CO-1.1",
+        "CO-5.2",
+        "AP-1.4"
+      ],
+      "mentioned_ids": [
+        "CO-2.3",
+        "CO-1.1",
+        "CO-5.2",
+        "AP-1.4"
+      ],
+      "context_ids": [
+        "CO-2.3",
+        "CO-1.1",
+        "ON-1.1",
+        "TE-1.5",
+        "SL-1.5",
+        "CO-1.3",
+        "CO-2.1",
+        "CO-5.2"
+      ],
+      "retrieved_ids": [
+        "CO-2.3",
+        "CO-1.1",
+        "ON-1.1",
+        "TE-1.5",
+        "SL-1.5"
+      ],
+      "retrieved": [
+        {
+          "rule_id": "CO-2.3",
+          "similarity": 0.373581901361718,
+          "rerank_score": 0.6921184062957764
+        },
+        {
+          "rule_id": "CO-1.1",
+          "similarity": 0.321139058930988,
+          "rerank_score": 0.5239959359169006
+        },
+        {
+          "rule_id": "ON-1.1",
+          "similarity": 0.176140838725468,
+          "rerank_score": 0.33710411190986633
+        },
+        {
+          "rule_id": "TE-1.5",
+          "similarity": 0.186703276031624,
+          "rerank_score": 0.3180144727230072
+        },
+        {
+          "rule_id": "SL-1.5",
+          "similarity": 0.205494593263961,
+          "rerank_score": 0.30516573786735535
+        }
+      ],
+      "best_similarity": 0.373581901361718,
+      "search_query": "Who owns Harbour Point Tower?",
+      "rewrite": null,
+      "latency": {
+        "rewrite_s": 3.610970452427864e-06,
+        "search_s": 0.715324894990772,
+        "rerank_s": 0.6136040199780837,
+        "answer_s": 1.4618198610842228,
+        "total_s": 2.9686695199925452,
+        "rate_limit_wait_s": 0.0,
+        "rate_limit_hits": 0,
+        "search_clean_s": 0.715324894990772,
+        "total_clean_s": 2.9686695199925452
+      },
+      "tokens": {
+        "embedding": 6,
+        "answer": {
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 0,
+            "ephemeral_5m_input_tokens": 0
+          },
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 0,
+          "inference_geo": "global",
+          "input_tokens": 4017,
+          "output_tokens": 174,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "server_tool_use": null,
+          "service_tier": "standard",
+          "speed": "standard"
+        },
+        "rewrite": null,
+        "rerank": 3505
+      },
+      "answer_model": "claude-haiku-5-5",
+      "cost_usd": {
+        "embedding": 1.2e-07,
+        "rewrite": 0.0,
+        "answer": 0.0004887,
+        "rerank": 7.010000000000001e-05,
+        "pipeline": 0.0005589200000000001
+      },
+      "checks": {
+        "behaviour": true,
+        "citations": null,
+        "facts": null
+      },
+      "passed": true,
+      "fail_reasons": []
+    }
+  ]
+}

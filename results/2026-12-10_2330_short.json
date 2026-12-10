@@ -1,0 +1,2387 @@
+{
+  "metrics": {
+    "set": "short",
+    "started": "2026-12-10 23:30",
+    "wall_clock_s": 67.71506305097137,
+    "questions": 15,
+    "pass_rate": 1.0,
+    "passed": 15,
+    "pipeline_errors": [],
+    "per_category": {
+      "direct": {
+        "passed": 8,
+        "total": 8
+      },
+      "route": {
+        "passed": 2,
+        "total": 2
+      },
+      "not_covered": {
+        "passed": 5,
+        "total": 5
+      }
+    },
+    "correct_refusal": {
+      "correct": 5,
+      "total": 5
+    },
+    "false_refusal": {
+      "count": 0,
+      "total": 10
+    },
+    "retrieval_hit": {
+      "hits": 10,
+      "total": 10
+    },
+    "mrr": 1.0,
+    "retrieval_by_category": {
+      "direct": {
+        "hits": 8,
+        "total": 8,
+        "mrr": 1.0
+      },
+      "route": {
+        "hits": 2,
+        "total": 2,
+        "mrr": 1.0
+      }
+    },
+    "rate_limit": {
+      "questions_hit": 0,
+      "total_wait_s": 0
+    },
+    "latency": {
+      "rewrite_s": {
+        "p50": 3.5640550777316093e-06,
+        "p95": 7.663748692721129e-06,
+        "n": 15
+      },
+      "search_s": {
+        "p50": 0.7355631339596584,
+        "p95": 1.3762968508061026,
+        "n": 15
+      },
+      "search_clean_s": {
+        "p50": 0.7355631339596584,
+        "p95": 1.3762968508061026,
+        "n": 15
+      },
+      "rerank_s": {
+        "p50": 0.4036755970446393,
+        "p95": 0.8700156475882977,
+        "n": 13
+      },
+      "answer_s": {
+        "p50": 1.5384929430438206,
+        "p95": 2.140563076129183,
+        "n": 13
+      },
+      "total_s": {
+        "p50": 3.176401895005256,
+        "p95": 4.313729243283161,
+        "n": 15
+      },
+      "total_clean_s": {
+        "p50": 3.176401895005256,
+        "p95": 4.313729243283161,
+        "n": 15
+      },
+      "rate_limit_wait_s": {
+        "p50": 0.0,
+        "p95": 0.0,
+        "n": 15
+      }
+    },
+    "cost_usd": {
+      "avg_pipeline_per_question": 0.00047963333333333335,
+      "rerank": {
+        "questions": 13,
+        "avg_tokens": 3328.153846153846,
+        "avg_cost": 6.656307692307692e-05
+      },
+      "avg_grading_per_question": 0.0019677333333333333,
+      "total_pipeline": 0.0071945,
+      "total_grading": 0.029516
+    },
+    "similarity_threshold": 0.3,
+    "config": {
+      "answer_model": "claude-haiku-5-5",
+      "answer_effort": "low",
+      "grader_model": "claude-sonnet-5-5",
+      "grader_effort": "medium",
+      "embedding_model": "voyage-4-lite",
+      "top_k": 5,
+      "max_context_rules": 8,
+      "search_function": "hybrid_search_v4",
+      "rerank_model": "rerank-3-lite",
+      "vector_weight": 1.0,
+      "keyword_weight": 0.25,
+      "rewrite_timeout_s": 2.5,
+      "force_fallback": false
+    },
+    "note": "exp/rerank-gate option (a): cut-off 0.3 (31a9a95)"
+  },
+  "questions": [
+    {
+      "id": "S01",
+      "question": "What's the late fee?",
+      "history": null,
+      "category": "direct",
+      "expected_behaviour": "answer",
+      "expected_rule_ids": [
+        "BI-2.2"
+      ],
+      "must_contain": [
+        "5% per month",
+        "more than 21 days"
+      ],
+      "must_not_contain": [],
+      "errors_retried": [],
+      "behaviour": "answer",
+      "answer": "The late payment fee is 5% per month on the outstanding amount. It applies when a balance is still unpaid more than 21 days after the due date, and it continues each month until the balance is paid in full [BI-2.2]. Accounts receivable applies the fee and shows it on the next statement of account [BI-2.2]. Remember to warn clients in the formal notice (8 to 21 days overdue) that a late fee applies after 21 days [BI-2.1]. Waiving or reducing the fee needs the Centre Manager's approval, and clients on an approved payment plan have the fee decided by the Centre Manager as part of the plan [BI-2.2, AP-1.1].",
+      "cited_ids": [
+        "BI-2.2",
+        "BI-2.1",
+        "AP-1.1"
+      ],
+      "mentioned_ids": [
+        "BI-2.2",
+        "BI-2.1",
+        "AP-1.1"
+      ],
+      "context_ids": [
+        "BI-2.2",
+        "BI-2.1",
+        "AP-1.1",
+        "TE-1.3",
+        "BI-2.4",
+        "BI-2.3",
+        "BI-3.1",
+        "BI-1.2"
+      ],
+      "retrieved_ids": [
+        "BI-2.2",
+        "BI-2.1",
+        "AP-1.1",
+        "TE-1.3",
+        "BI-2.4"
+      ],
+      "retrieved": [
+        {
+          "rule_id": "BI-2.2",
+          "similarity": 0.476757032581303,
+          "rerank_score": 0.8434078097343445
+        },
+        {
+          "rule_id": "BI-2.1",
+          "similarity": 0.345935265598752,
+          "rerank_score": 0.6100842952728271
+        },
+        {
+          "rule_id": "AP-1.1",
+          "similarity": 0.326665232380189,
+          "rerank_score": 0.6006112694740295
+        },
+        {
+          "rule_id": "TE-1.3",
+          "similarity": 0.317015261916945,
+          "rerank_score": 0.5583934783935547
+        },
+        {
+          "rule_id": "BI-2.4",
+          "similarity": 0.378061470100504,
+          "rerank_score": 0.5171154141426086
+        }
+      ],
+      "best_similarity": 0.476757032581303,
+      "search_query": "What's the late fee?",
+      "rewrite": null,
+      "latency": {
+        "rewrite_s": 2.6640482246875763e-06,
+        "search_s": 1.8634571979055181,
+        "rerank_s": 0.36143253301270306,
+        "answer_s": 1.8095293840160593,
+        "total_s": 5.111882530036382,
+        "rate_limit_wait_s": 0.0,
+        "rate_limit_hits": 0,
+        "search_clean_s": 1.8634571979055181,
+        "total_clean_s": 5.111882530036382
+      },
+      "tokens": {
+        "embedding": 6,
+        "answer": {
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 0,
+            "ephemeral_5m_input_tokens": 0
+          },
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 0,
+          "inference_geo": "global",
+          "input_tokens": 3794,
+          "output_tokens": 245,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "server_tool_use": null,
+          "service_tier": "standard",
+          "speed": "standard"
+        },
+        "rewrite": null,
+        "rerank": 3172
+      },
+      "answer_model": "claude-haiku-5-5",
+      "cost_usd": {
+        "embedding": 1.2e-07,
+        "rewrite": 0.0,
+        "answer": 0.0005019,
+        "rerank": 6.344e-05,
+        "pipeline": 0.00056546,
+        "grading": 0.003322
+      },
+      "retrieval_missing": [],
+      "retrieval_hit": true,
+      "reciprocal_rank": 1.0,
+      "citations": {
+        "missing": [],
+        "invented": []
+      },
+      "grade": {
+        "required": [
+          {
+            "fact": "5% per month",
+            "present": true,
+            "evidence": "The late payment fee is 5% per month on the outstanding amount."
+          },
+          {
+            "fact": "more than 21 days",
+            "present": true,
+            "evidence": "It applies when a balance is still unpaid more than 21 days after the due date"
+          }
+        ],
+        "forbidden": []
+      },
+      "grader_tokens": {
+        "cache_creation": {
+          "ephemeral_1h_input_tokens": 0,
+          "ephemeral_5m_input_tokens": 0
+        },
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "fallback_credit": null,
+        "inference_geo": "global",
+        "input_tokens": 1121,
+        "iterations": [
+          {
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 0,
+              "ephemeral_5m_input_tokens": 0
+            },
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "input_tokens": 1121,
+            "model": null,
+            "output_tokens": 108,
+            "type": "message"
+          }
+        ],
+        "output_tokens": 108,
+        "output_tokens_details": {
+          "thinking_tokens": 0
+        },
+        "server_tool_use": null,
+        "service_tier": "standard",
+        "speed": "standard"
+      },
+      "grader_model": "claude-sonnet-5-5",
+      "checks": {
+        "behaviour": true,
+        "citations": true,
+        "facts": true
+      },
+      "passed": true,
+      "fail_reasons": []
+    },
+    {
+      "id": "S02",
+      "question": "What's the guest Wi-Fi password?",
+      "history": null,
+      "category": "direct",
+      "expected_behaviour": "answer",
+      "expected_rule_ids": [
+        "FD-1.4"
+      ],
+      "must_contain": [
+        "reception",
+        "changes monthly"
+      ],
+      "must_not_contain": [],
+      "errors_retried": [],
+      "behaviour": "answer",
+      "answer": "The handbook does not include the guest Wi-Fi password itself. It says guest Wi-Fi is used by visitors and day-pass guests, and the password is available at reception and changes monthly [FD-1.4]. Check the current password at reception before giving it to a guest. If a guest has connection problems, send them to the IT Officer, extension 2730 [FD-1.4, CO-5.3].",
+      "cited_ids": [
+        "FD-1.4",
+        "CO-5.3"
+      ],
+      "mentioned_ids": [
+        "FD-1.4",
+        "CO-5.3"
+      ],
+      "context_ids": [
+        "FD-1.4",
+        "CO-3.4",
+        "CO-3.3",
+        "CO-2.3",
+        "ON-1.6",
+        "CO-5.3",
+        "CO-1.3",
+        "CO-4.1"
+      ],
+      "retrieved_ids": [
+        "FD-1.4",
+        "CO-3.4",
+        "CO-3.3",
+        "CO-2.3",
+        "ON-1.6"
+      ],
+      "retrieved": [
+        {
+          "rule_id": "FD-1.4",
+          "similarity": 0.609866417042401,
+          "rerank_score": 0.7854037880897522
+        },
+        {
+          "rule_id": "CO-3.4",
+          "similarity": 0.335506339997432,
+          "rerank_score": 0.40214455127716064
+        },
+        {
+          "rule_id": "CO-3.3",
+          "similarity": 0.29070202763665,
+          "rerank_score": 0.3854500353336334
+        },
+        {
+          "rule_id": "CO-2.3",
+          "similarity": 0.309186596225894,
+          "rerank_score": 0.36760005354881287
+        },
+        {
+          "rule_id": "ON-1.6",
+          "similarity": 0.314622380092428,
+          "rerank_score": 0.36104917526245117
+        }
+      ],
+      "best_similarity": 0.609866417042401,
+      "search_query": "What's the guest Wi-Fi password?",
+      "rewrite": null,
+      "latency": {
+        "rewrite_s": 3.3080577850341797e-06,
+        "search_s": 0.5999896141001955,
+        "rerank_s": 0.41296385996975005,
+        "answer_s": 1.3330059740692377,
+        "total_s": 2.5502659759949893,
+        "rate_limit_wait_s": 0.0,
+        "rate_limit_hits": 0,
+        "search_clean_s": 0.5999896141001955,
+        "total_clean_s": 2.5502659759949893
+      },
+      "tokens": {
+        "embedding": 8,
+        "answer": {
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 0,
+            "ephemeral_5m_input_tokens": 0
+          },
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 0,
+          "inference_geo": "global",
+          "input_tokens": 4023,
+          "output_tokens": 155,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "server_tool_use": null,
+          "service_tier": "standard",
+          "speed": "standard"
+        },
+        "rewrite": null,
+        "rerank": 3479
+      },
+      "answer_model": "claude-haiku-5-5",
+      "cost_usd": {
+        "embedding": 1.6e-07,
+        "rewrite": 0.0,
+        "answer": 0.0004798,
+        "rerank": 6.958e-05,
+        "pipeline": 0.0005495400000000001,
+        "grading": 0.002946
+      },
+      "retrieval_missing": [],
+      "retrieval_hit": true,
+      "reciprocal_rank": 1.0,
+      "citations": {
+        "missing": [],
+        "invented": []
+      },
+      "grade": {
+        "required": [
+          {
+            "fact": "reception",
+            "present": true,
+            "evidence": "the password is available at reception and changes monthly"
+          },
+          {
+            "fact": "changes monthly",
+            "present": true,
+            "evidence": "the password is available at reception and changes monthly"
+          }
+        ],
+        "forbidden": []
+      },
+      "grader_tokens": {
+        "cache_creation": {
+          "ephemeral_1h_input_tokens": 0,
+          "ephemeral_5m_input_tokens": 0
+        },
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "fallback_credit": null,
+        "inference_geo": "global",
+        "input_tokens": 1033,
+        "iterations": [
+          {
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 0,
+              "ephemeral_5m_input_tokens": 0
+            },
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "input_tokens": 1033,
+            "model": null,
+            "output_tokens": 88,
+            "type": "message"
+          }
+        ],
+        "output_tokens": 88,
+        "output_tokens_details": {
+          "thinking_tokens": 0
+        },
+        "server_tool_use": null,
+        "service_tier": "standard",
+        "speed": "standard"
+      },
+      "grader_model": "claude-sonnet-5-5",
+      "checks": {
+        "behaviour": true,
+        "citations": true,
+        "facts": true
+      },
+      "passed": true,
+      "fail_reasons": []
+    },
+    {
+      "id": "S03",
+      "question": "Fire alarm is going off, what do I do?",
+      "history": null,
+      "category": "direct",
+      "expected_behaviour": "answer",
+      "expected_rule_ids": [
+        "FA-1.5"
+      ],
+      "must_contain": [
+        "nearest emergency exit",
+        "not use the lifts"
+      ],
+      "must_not_contain": [],
+      "errors_retried": [],
+      "behaviour": "answer",
+      "answer": "Follow the emergency procedure now: everyone leaves by the nearest emergency exit and does not use the lifts, then goes to the building's assembly point shown on the evacuation plan [FA-1.5]. If you are on front desk during reception hours, check that the centre is empty and take the visitor log to the assembly point [FA-1.5]. Call building security on 02 000 3102 for any emergency [FA-1.5][CO-2.3]. For a medical emergency, call 998 for an ambulance [FA-1.5]. Once security has been called, inform the Centre Manager [FA-1.5][CO-5.2]. A first aid kit is kept at each reception desk [FA-1.5].",
+      "cited_ids": [
+        "FA-1.5",
+        "CO-2.3",
+        "CO-5.2"
+      ],
+      "mentioned_ids": [
+        "FA-1.5",
+        "CO-2.3",
+        "CO-5.2"
+      ],
+      "context_ids": [
+        "FA-1.5",
+        "CO-5.2",
+        "CO-2.3",
+        "AP-1.4",
+        "FA-1.1",
+        "FD-1.1",
+        "CO-5.1",
+        "CO-2.1"
+      ],
+      "retrieved_ids": [
+        "FA-1.5",
+        "CO-5.2",
+        "CO-2.3",
+        "AP-1.4",
+        "FA-1.1"
+      ],
+      "retrieved": [
+        {
+          "rule_id": "FA-1.5",
+          "similarity": 0.51527245570309,
+          "rerank_score": 0.8363394141197205
+        },
+        {
+          "rule_id": "CO-5.2",
+          "similarity": 0.316389808547193,
+          "rerank_score": 0.5061459541320801
+        },
+        {
+          "rule_id": "CO-2.3",
+          "similarity": 0.360560308711538,
+          "rerank_score": 0.4831373691558838
+        },
+        {
+          "rule_id": "AP-1.4",
+          "similarity": 0.276617859904364,
+          "rerank_score": 0.4802490472793579
+        },
+        {
+          "rule_id": "FA-1.1",
+          "similarity": 0.327105492910255,
+          "rerank_score": 0.4382895529270172
+        }
+      ],
+      "best_similarity": 0.51527245570309,
+      "search_query": "Fire alarm is going off, what do I do?",
+      "rewrite": null,
+      "latency": {
+        "rewrite_s": 3.517954610288143e-06,
+        "search_s": 1.1675138449063525,
+        "rerank_s": 0.3765421659918502,
+        "answer_s": 1.7189526590518653,
+        "total_s": 3.478741568978876,
+        "rate_limit_wait_s": 0.0,
+        "rate_limit_hits": 0,
+        "search_clean_s": 1.1675138449063525,
+        "total_clean_s": 3.478741568978876
+      },
+      "tokens": {
+        "embedding": 11,
+        "answer": {
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 0,
+            "ephemeral_5m_input_tokens": 0
+          },
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 0,
+          "inference_geo": "global",
+          "input_tokens": 4124,
+          "output_tokens": 253,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "server_tool_use": null,
+          "service_tier": "standard",
+          "speed": "standard"
+        },
+        "rewrite": null,
+        "rerank": 3387
+      },
+      "answer_model": "claude-haiku-5-5",
+      "cost_usd": {
+        "embedding": 2.2e-07,
+        "rewrite": 0.0,
+        "answer": 0.0005389000000000001,
+        "rerank": 6.774e-05,
+        "pipeline": 0.0006068600000000001,
+        "grading": 0.0032
+      },
+      "retrieval_missing": [],
+      "retrieval_hit": true,
+      "reciprocal_rank": 1.0,
+      "citations": {
+        "missing": [],
+        "invented": []
+      },
+      "grade": {
+        "required": [
+          {
+            "fact": "nearest emergency exit",
+            "present": true,
+            "evidence": "everyone leaves by the nearest emergency exit"
+          },
+          {
+            "fact": "not use the lifts",
+            "present": true,
+            "evidence": "does not use the lifts"
+          }
+        ],
+        "forbidden": []
+      },
+      "grader_tokens": {
+        "cache_creation": {
+          "ephemeral_1h_input_tokens": 0,
+          "ephemeral_5m_input_tokens": 0
+        },
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "fallback_credit": null,
+        "inference_geo": "global",
+        "input_tokens": 1140,
+        "iterations": [
+          {
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 0,
+              "ephemeral_5m_input_tokens": 0
+            },
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "input_tokens": 1140,
+            "model": null,
+            "output_tokens": 92,
+            "type": "message"
+          }
+        ],
+        "output_tokens": 92,
+        "output_tokens_details": {
+          "thinking_tokens": 0
+        },
+        "server_tool_use": null,
+        "service_tier": "standard",
+        "speed": "standard"
+      },
+      "grader_model": "claude-sonnet-5-5",
+      "checks": {
+        "behaviour": true,
+        "citations": true,
+        "facts": true
+      },
+      "passed": true,
+      "fail_reasons": []
+    },
+    {
+      "id": "S04",
+      "question": "How long can people use the phone booths?",
+      "history": null,
+      "category": "direct",
+      "expected_behaviour": "answer",
+      "expected_rule_ids": [
+        "FA-1.4"
+      ],
+      "must_contain": [
+        "30 minutes"
+      ],
+      "must_not_contain": [],
+      "errors_retried": [],
+      "behaviour": "answer",
+      "answer": "Phone booths are for calls of up to 30 minutes [FA-1.4]. Shared areas such as lounges and phone booths are first come first served and cannot be reserved [FA-1.4], so tell members that a booth can't be held for a later call.",
+      "cited_ids": [
+        "FA-1.4"
+      ],
+      "mentioned_ids": [
+        "FA-1.4"
+      ],
+      "context_ids": [
+        "FA-1.4",
+        "CO-1.3",
+        "FA-1.3",
+        "CO-3.2",
+        "CO-1.4",
+        "FA-1.2",
+        "CO-3.3",
+        "CO-2.3"
+      ],
+      "retrieved_ids": [
+        "FA-1.4",
+        "CO-1.3",
+        "FA-1.3",
+        "CO-3.2",
+        "CO-1.4"
+      ],
+      "retrieved": [
+        {
+          "rule_id": "FA-1.4",
+          "similarity": 0.583203367877308,
+          "rerank_score": 0.8132227063179016
+        },
+        {
+          "rule_id": "CO-1.3",
+          "similarity": 0.404400116598617,
+          "rerank_score": 0.6491689682006836
+        },
+        {
+          "rule_id": "FA-1.3",
+          "similarity": 0.430712993783534,
+          "rerank_score": 0.6221703886985779
+        },
+        {
+          "rule_id": "CO-3.2",
+          "similarity": 0.388337562382978,
+          "rerank_score": 0.5372142195701599
+        },
+        {
+          "rule_id": "CO-1.4",
+          "similarity": 0.336471925553313,
+          "rerank_score": 0.4778667092323303
+        }
+      ],
+      "best_similarity": 0.583203367877308,
+      "search_query": "How long can people use the phone booths?",
+      "rewrite": null,
+      "latency": {
+        "rewrite_s": 3.663008101284504e-06,
+        "search_s": 0.5765617920551449,
+        "rerank_s": 0.8389131519943476,
+        "answer_s": 1.5171736310003325,
+        "total_s": 3.1526747550815344,
+        "rate_limit_wait_s": 0.0,
+        "rate_limit_hits": 0,
+        "search_clean_s": 0.5765617920551449,
+        "total_clean_s": 3.1526747550815344
+      },
+      "tokens": {
+        "embedding": 9,
+        "answer": {
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 0,
+            "ephemeral_5m_input_tokens": 0
+          },
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 0,
+          "inference_geo": "global",
+          "input_tokens": 3897,
+          "output_tokens": 106,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "server_tool_use": null,
+          "service_tier": "standard",
+          "speed": "standard"
+        },
+        "rewrite": null,
+        "rerank": 3292
+      },
+      "answer_model": "claude-haiku-5-5",
+      "cost_usd": {
+        "embedding": 1.8e-07,
+        "rewrite": 0.0,
+        "answer": 0.0004427,
+        "rerank": 6.584e-05,
+        "pipeline": 0.00050872,
+        "grading": 0.002628
+      },
+      "retrieval_missing": [],
+      "retrieval_hit": true,
+      "reciprocal_rank": 1.0,
+      "citations": {
+        "missing": [],
+        "invented": []
+      },
+      "grade": {
+        "required": [
+          {
+            "fact": "30 minutes",
+            "present": true,
+            "evidence": "Phone booths are for calls of up to 30 minutes [FA-1.4]."
+          }
+        ],
+        "forbidden": []
+      },
+      "grader_tokens": {
+        "cache_creation": {
+          "ephemeral_1h_input_tokens": 0,
+          "ephemeral_5m_input_tokens": 0
+        },
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "fallback_credit": null,
+        "inference_geo": "global",
+        "input_tokens": 979,
+        "iterations": [
+          {
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 0,
+              "ephemeral_5m_input_tokens": 0
+            },
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "input_tokens": 979,
+            "model": null,
+            "output_tokens": 67,
+            "type": "message"
+          }
+        ],
+        "output_tokens": 67,
+        "output_tokens_details": {
+          "thinking_tokens": 0
+        },
+        "server_tool_use": null,
+        "service_tier": "standard",
+        "speed": "standard"
+      },
+      "grader_model": "claude-sonnet-5-5",
+      "checks": {
+        "behaviour": true,
+        "citations": true,
+        "facts": true
+      },
+      "passed": true,
+      "fail_reasons": []
+    },
+    {
+      "id": "S05",
+      "question": "Lounge Room price?",
+      "history": null,
+      "category": "direct",
+      "expected_behaviour": "answer",
+      "expected_rule_ids": [
+        "CO-3.5"
+      ],
+      "must_contain": [
+        "AED 220 per hour"
+      ],
+      "must_not_contain": [],
+      "errors_retried": [],
+      "behaviour": "answer",
+      "answer": "The Lounge Room (lounge seating, 6 people) is AED 220 per hour or AED 1,300 per day [CO-3.5]. Drinks, Wi-Fi, a smart screen with video conferencing, a whiteboard and a flipchart are included, but catering costs extra [CO-3.5]. Members use their monthly included hours first [CO-3.5, MR-1.1]. Any discount on the room needs the Centre Manager's approval [CO-3.5].",
+      "cited_ids": [
+        "CO-3.5",
+        "MR-1.1"
+      ],
+      "mentioned_ids": [
+        "CO-3.5",
+        "MR-1.1"
+      ],
+      "context_ids": [
+        "CO-3.5",
+        "MR-1.2",
+        "CO-3.3",
+        "MR-1.3",
+        "CO-3.1",
+        "CO-3.2",
+        "CO-2.2",
+        "MR-1.1"
+      ],
+      "retrieved_ids": [
+        "CO-3.5",
+        "MR-1.2",
+        "CO-3.3",
+        "MR-1.3",
+        "CO-3.1"
+      ],
+      "retrieved": [
+        {
+          "rule_id": "CO-3.5",
+          "similarity": 0.525746499135468,
+          "rerank_score": 0.8550270795822144
+        },
+        {
+          "rule_id": "MR-1.2",
+          "similarity": 0.375665985087513,
+          "rerank_score": 0.5356367826461792
+        },
+        {
+          "rule_id": "CO-3.3",
+          "similarity": 0.375777449389332,
+          "rerank_score": 0.5075385570526123
+        },
+        {
+          "rule_id": "MR-1.3",
+          "similarity": 0.348922531274633,
+          "rerank_score": 0.5042351484298706
+        },
+        {
+          "rule_id": "CO-3.1",
+          "similarity": 0.45216424620641,
+          "rerank_score": 0.5035884976387024
+        }
+      ],
+      "best_similarity": 0.525746499135468,
+      "search_query": "Lounge Room price?",
+      "rewrite": null,
+      "latency": {
+        "rewrite_s": 2.9169023036956787e-06,
+        "search_s": 0.6191190219251439,
+        "rerank_s": 0.916669390979223,
+        "answer_s": 1.4724465379258618,
+        "total_s": 3.176401895005256,
+        "rate_limit_wait_s": 0.0,
+        "rate_limit_hits": 0,
+        "search_clean_s": 0.6191190219251439,
+        "total_clean_s": 3.176401895005256
+      },
+      "tokens": {
+        "embedding": 5,
+        "answer": {
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 0,
+            "ephemeral_5m_input_tokens": 0
+          },
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 0,
+          "inference_geo": "global",
+          "input_tokens": 4080,
+          "output_tokens": 184,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "server_tool_use": null,
+          "service_tier": "standard",
+          "speed": "standard"
+        },
+        "rewrite": null,
+        "rerank": 3478
+      },
+      "answer_model": "claude-haiku-5-5",
+      "cost_usd": {
+        "embedding": 1.0000000000000001e-07,
+        "rewrite": 0.0,
+        "answer": 0.0005,
+        "rerank": 6.956e-05,
+        "pipeline": 0.0005696599999999999,
+        "grading": 0.00293
+      },
+      "retrieval_missing": [],
+      "retrieval_hit": true,
+      "reciprocal_rank": 1.0,
+      "citations": {
+        "missing": [],
+        "invented": []
+      },
+      "grade": {
+        "required": [
+          {
+            "fact": "AED 220 per hour",
+            "present": true,
+            "evidence": "The Lounge Room (lounge seating, 6 people) is AED 220 per hour or AED 1,300 per day"
+          }
+        ],
+        "forbidden": []
+      },
+      "grader_tokens": {
+        "cache_creation": {
+          "ephemeral_1h_input_tokens": 0,
+          "ephemeral_5m_input_tokens": 0
+        },
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "fallback_credit": null,
+        "inference_geo": "global",
+        "input_tokens": 1055,
+        "iterations": [
+          {
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 0,
+              "ephemeral_5m_input_tokens": 0
+            },
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "input_tokens": 1055,
+            "model": null,
+            "output_tokens": 82,
+            "type": "message"
+          }
+        ],
+        "output_tokens": 82,
+        "output_tokens_details": {
+          "thinking_tokens": 0
+        },
+        "server_tool_use": null,
+        "service_tier": "standard",
+        "speed": "standard"
+      },
+      "grader_model": "claude-sonnet-5-5",
+      "checks": {
+        "behaviour": true,
+        "citations": true,
+        "facts": true
+      },
+      "passed": true,
+      "fail_reasons": []
+    },
+    {
+      "id": "S06",
+      "question": "When are the offices cleaned?",
+      "history": null,
+      "category": "direct",
+      "expected_behaviour": "answer",
+      "expected_rule_ids": [
+        "FA-1.2"
+      ],
+      "must_contain": [
+        "after hours"
+      ],
+      "must_not_contain": [],
+      "errors_retried": [],
+      "behaviour": "answer",
+      "answer": "Private offices are cleaned after hours by a separate cleaning team [FA-1.2]. Common areas, meeting rooms and kitchens are cleaned by the outsourced cleaning company every working day [FA-1.2]. If a member wants extra office cleaning, they can request it at reception at extra cost [FA-1.2]. For spills or urgent cleaning, ask the Office Assistant or call reception, who will contact the cleaning team [FA-1.2].",
+      "cited_ids": [
+        "FA-1.2"
+      ],
+      "mentioned_ids": [
+        "FA-1.2"
+      ],
+      "context_ids": [
+        "FA-1.2",
+        "CO-5.1",
+        "TE-1.6",
+        "FA-1.4",
+        "CO-2.3",
+        "CO-5.2",
+        "CO-5.3",
+        "ON-1.1"
+      ],
+      "retrieved_ids": [
+        "FA-1.2",
+        "CO-5.1",
+        "TE-1.6",
+        "FA-1.4",
+        "CO-2.3"
+      ],
+      "retrieved": [
+        {
+          "rule_id": "FA-1.2",
+          "similarity": 0.561130640742615,
+          "rerank_score": 0.861844003200531
+        },
+        {
+          "rule_id": "CO-5.1",
+          "similarity": 0.38873414858987,
+          "rerank_score": 0.6118095517158508
+        },
+        {
+          "rule_id": "TE-1.6",
+          "similarity": 0.332285175595903,
+          "rerank_score": 0.5643938183784485
+        },
+        {
+          "rule_id": "FA-1.4",
+          "similarity": 0.349279813361141,
+          "rerank_score": 0.447248637676239
+        },
+        {
+          "rule_id": "CO-2.3",
+          "similarity": 0.36058242447167,
+          "rerank_score": 0.43703368306159973
+        }
+      ],
+      "best_similarity": 0.561130640742615,
+      "search_query": "When are the offices cleaned?",
+      "rewrite": null,
+      "latency": {
+        "rewrite_s": 3.0529918149113655e-06,
+        "search_s": 0.7355631339596584,
+        "rerank_s": 0.37437688594218343,
+        "answer_s": 2.009031048975885,
+        "total_s": 3.358084811945446,
+        "rate_limit_wait_s": 0.0,
+        "rate_limit_hits": 0,
+        "search_clean_s": 0.7355631339596584,
+        "total_clean_s": 3.358084811945446
+      },
+      "tokens": {
+        "embedding": 6,
+        "answer": {
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 0,
+            "ephemeral_5m_input_tokens": 0
+          },
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 0,
+          "inference_geo": "global",
+          "input_tokens": 3934,
+          "output_tokens": 179,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "server_tool_use": null,
+          "service_tier": "standard",
+          "speed": "standard"
+        },
+        "rewrite": null,
+        "rerank": 3365
+      },
+      "answer_model": "claude-haiku-5-5",
+      "cost_usd": {
+        "embedding": 1.2e-07,
+        "rewrite": 0.0,
+        "answer": 0.00048290000000000003,
+        "rerank": 6.73e-05,
+        "pipeline": 0.00055032,
+        "grading": 0.002774
+      },
+      "retrieval_missing": [],
+      "retrieval_hit": true,
+      "reciprocal_rank": 1.0,
+      "citations": {
+        "missing": [],
+        "invented": []
+      },
+      "grade": {
+        "required": [
+          {
+            "fact": "after hours",
+            "present": true,
+            "evidence": "Private offices are cleaned after hours by a separate cleaning team [FA-1.2]."
+          }
+        ],
+        "forbidden": []
+      },
+      "grader_tokens": {
+        "cache_creation": {
+          "ephemeral_1h_input_tokens": 0,
+          "ephemeral_5m_input_tokens": 0
+        },
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "fallback_credit": null,
+        "inference_geo": "global",
+        "input_tokens": 1047,
+        "iterations": [
+          {
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 0,
+              "ephemeral_5m_input_tokens": 0
+            },
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "input_tokens": 1047,
+            "model": null,
+            "output_tokens": 68,
+            "type": "message"
+          }
+        ],
+        "output_tokens": 68,
+        "output_tokens_details": {
+          "thinking_tokens": 0
+        },
+        "server_tool_use": null,
+        "service_tier": "standard",
+        "speed": "standard"
+      },
+      "grader_model": "claude-sonnet-5-5",
+      "checks": {
+        "behaviour": true,
+        "citations": true,
+        "facts": true
+      },
+      "passed": true,
+      "fail_reasons": []
+    },
+    {
+      "id": "S07",
+      "question": "What's the Centre Manager's extension?",
+      "history": null,
+      "category": "direct",
+      "expected_behaviour": "answer",
+      "expected_rule_ids": [
+        "CO-2.2"
+      ],
+      "must_contain": [
+        "2740"
+      ],
+      "must_not_contain": [],
+      "errors_retried": [],
+      "behaviour": "answer",
+      "answer": "The Centre Manager's internal extension is 2740 [CO-2.2]. To call it from a centre phone, dial 2740 directly. From outside the centre, dial 02 000 2700 and then 2740 [CO-2.2].",
+      "cited_ids": [
+        "CO-2.2"
+      ],
+      "mentioned_ids": [
+        "CO-2.2"
+      ],
+      "context_ids": [
+        "CO-2.2",
+        "AP-1.1",
+        "AP-1.2",
+        "BI-3.2",
+        "CO-5.1",
+        "CO-2.1",
+        "CO-2.3",
+        "CO-5.2"
+      ],
+      "retrieved_ids": [
+        "CO-2.2",
+        "AP-1.1",
+        "AP-1.2",
+        "BI-3.2",
+        "CO-5.1"
+      ],
+      "retrieved": [
+        {
+          "rule_id": "CO-2.2",
+          "similarity": 0.416815593865329,
+          "rerank_score": 0.8693696856498718
+        },
+        {
+          "rule_id": "AP-1.1",
+          "similarity": 0.319410202397745,
+          "rerank_score": 0.6447089314460754
+        },
+        {
+          "rule_id": "AP-1.2",
+          "similarity": 0.380709849638351,
+          "rerank_score": 0.5872384905815125
+        },
+        {
+          "rule_id": "BI-3.2",
+          "similarity": 0.297585898206101,
+          "rerank_score": 0.5844648480415344
+        },
+        {
+          "rule_id": "CO-5.1",
+          "similarity": 0.364352321210925,
+          "rerank_score": 0.5662936568260193
+        }
+      ],
+      "best_similarity": 0.416815593865329,
+      "search_query": "What's the Centre Manager's extension?",
+      "rewrite": null,
+      "latency": {
+        "rewrite_s": 3.6821002140641212e-06,
+        "search_s": 0.8192788709420711,
+        "rerank_s": 0.3694633269915357,
+        "answer_s": 1.5365994160529226,
+        "total_s": 2.970018627936952,
+        "rate_limit_wait_s": 0.0,
+        "rate_limit_hits": 0,
+        "search_clean_s": 0.8192788709420711,
+        "total_clean_s": 2.970018627936952
+      },
+      "tokens": {
+        "embedding": 8,
+        "answer": {
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 0,
+            "ephemeral_5m_input_tokens": 0
+          },
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 0,
+          "inference_geo": "global",
+          "input_tokens": 4511,
+          "output_tokens": 103,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "server_tool_use": null,
+          "service_tier": "standard",
+          "speed": "standard"
+        },
+        "rewrite": null,
+        "rerank": 3475
+      },
+      "answer_model": "claude-haiku-5-5",
+      "cost_usd": {
+        "embedding": 1.6e-07,
+        "rewrite": 0.0,
+        "answer": 0.0005026000000000001,
+        "rerank": 6.95e-05,
+        "pipeline": 0.0005722600000000001,
+        "grading": 0.002578
+      },
+      "retrieval_missing": [],
+      "retrieval_hit": true,
+      "reciprocal_rank": 1.0,
+      "citations": {
+        "missing": [],
+        "invented": []
+      },
+      "grade": {
+        "required": [
+          {
+            "fact": "2740",
+            "present": true,
+            "evidence": "The Centre Manager's internal extension is 2740 [CO-2.2]."
+          }
+        ],
+        "forbidden": []
+      },
+      "grader_tokens": {
+        "cache_creation": {
+          "ephemeral_1h_input_tokens": 0,
+          "ephemeral_5m_input_tokens": 0
+        },
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "fallback_credit": null,
+        "inference_geo": "global",
+        "input_tokens": 974,
+        "iterations": [
+          {
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 0,
+              "ephemeral_5m_input_tokens": 0
+            },
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "input_tokens": 974,
+            "model": null,
+            "output_tokens": 63,
+            "type": "message"
+          }
+        ],
+        "output_tokens": 63,
+        "output_tokens_details": {
+          "thinking_tokens": 0
+        },
+        "server_tool_use": null,
+        "service_tier": "standard",
+        "speed": "standard"
+      },
+      "grader_model": "claude-sonnet-5-5",
+      "checks": {
+        "behaviour": true,
+        "citations": true,
+        "facts": true
+      },
+      "passed": true,
+      "fail_reasons": []
+    },
+    {
+      "id": "S08",
+      "question": "Is VAT added to invoices?",
+      "history": null,
+      "category": "direct",
+      "expected_behaviour": "answer",
+      "expected_rule_ids": [
+        "BI-1.1"
+      ],
+      "must_contain": [
+        "5%"
+      ],
+      "must_not_contain": [],
+      "errors_retried": [],
+      "behaviour": "answer",
+      "answer": "Yes. Invoice prices exclude 5% VAT, which is added on top of the invoice amount [BI-1.1]. This applies to monthly invoices for annual-contract clients, which can include rent, outgoings, the service package and add-ons. Catering is also charged plus 5% VAT [MR-1.3]. Tell the client the VAT is added on top of the prices shown.",
+      "cited_ids": [
+        "BI-1.1",
+        "MR-1.3"
+      ],
+      "mentioned_ids": [
+        "BI-1.1",
+        "MR-1.3"
+      ],
+      "context_ids": [
+        "BI-1.1",
+        "MR-1.3",
+        "FD-1.6",
+        "MR-1.1",
+        "CO-3.6",
+        "BI-1.2",
+        "CO-3.5",
+        "MR-1.6"
+      ],
+      "retrieved_ids": [
+        "BI-1.1",
+        "MR-1.3",
+        "FD-1.6",
+        "MR-1.1",
+        "CO-3.6"
+      ],
+      "retrieved": [
+        {
+          "rule_id": "BI-1.1",
+          "similarity": 0.532216715712852,
+          "rerank_score": 0.8131815195083618
+        },
+        {
+          "rule_id": "MR-1.3",
+          "similarity": 0.302530434953908,
+          "rerank_score": 0.5672872066497803
+        },
+        {
+          "rule_id": "FD-1.6",
+          "similarity": 0.230349443267272,
+          "rerank_score": 0.3773452341556549
+        },
+        {
+          "rule_id": "MR-1.1",
+          "similarity": 0.223426226291988,
+          "rerank_score": 0.3639196455478668
+        },
+        {
+          "rule_id": "CO-3.6",
+          "similarity": 0.305420288605106,
+          "rerank_score": 0.3414841294288635
+        }
+      ],
+      "best_similarity": 0.532216715712852,
+      "search_query": "Is VAT added to invoices?",
+      "rewrite": null,
+      "latency": {
+        "rewrite_s": 4.525063559412956e-06,
+        "search_s": 0.9682826239150017,
+        "rerank_s": 0.4036755970446393,
+        "answer_s": 1.4257813850417733,
+        "total_s": 3.004139034077525,
+        "rate_limit_wait_s": 0.0,
+        "rate_limit_hits": 0,
+        "search_clean_s": 0.9682826239150017,
+        "total_clean_s": 3.004139034077525
+      },
+      "tokens": {
+        "embedding": 6,
+        "answer": {
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 0,
+            "ephemeral_5m_input_tokens": 0
+          },
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 0,
+          "inference_geo": "global",
+          "input_tokens": 3839,
+          "output_tokens": 150,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "server_tool_use": null,
+          "service_tier": "standard",
+          "speed": "standard"
+        },
+        "rewrite": null,
+        "rerank": 3190
+      },
+      "answer_model": "claude-haiku-5-5",
+      "cost_usd": {
+        "embedding": 1.2e-07,
+        "rewrite": 0.0,
+        "answer": 0.00045890000000000004,
+        "rerank": 6.38e-05,
+        "pipeline": 0.00052282,
+        "grading": 0.00278
+      },
+      "retrieval_missing": [],
+      "retrieval_hit": true,
+      "reciprocal_rank": 1.0,
+      "citations": {
+        "missing": [],
+        "invented": []
+      },
+      "grade": {
+        "required": [
+          {
+            "fact": "5%",
+            "present": true,
+            "evidence": "Invoice prices exclude 5% VAT, which is added on top of the invoice amount [BI-1.1]."
+          }
+        ],
+        "forbidden": []
+      },
+      "grader_tokens": {
+        "cache_creation": {
+          "ephemeral_1h_input_tokens": 0,
+          "ephemeral_5m_input_tokens": 0
+        },
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "fallback_credit": null,
+        "inference_geo": "global",
+        "input_tokens": 1020,
+        "iterations": [
+          {
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 0,
+              "ephemeral_5m_input_tokens": 0
+            },
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "input_tokens": 1020,
+            "model": null,
+            "output_tokens": 74,
+            "type": "message"
+          }
+        ],
+        "output_tokens": 74,
+        "output_tokens_details": {
+          "thinking_tokens": 0
+        },
+        "server_tool_use": null,
+        "service_tier": "standard",
+        "speed": "standard"
+      },
+      "grader_model": "claude-sonnet-5-5",
+      "checks": {
+        "behaviour": true,
+        "citations": true,
+        "facts": true
+      },
+      "passed": true,
+      "fail_reasons": []
+    },
+    {
+      "id": "S09",
+      "question": "Client wants to split his payment, can I agree?",
+      "history": null,
+      "category": "route",
+      "expected_behaviour": "route",
+      "expected_rule_ids": [
+        "BI-3.1"
+      ],
+      "must_contain": [
+        "Centre Manager"
+      ],
+      "must_not_contain": [],
+      "errors_retried": [],
+      "behaviour": "route",
+      "answer": "No, you can't agree to a payment plan or promise one. Under BI-3.1, staff must not agree to a plan or promise one, so pass the request to the Centre Manager, who decides the plan, its dates, and whether late fees apply [BI-3.1]. Escalate it to the Centre Manager now, since a request for a payment plan is an escalation trigger [BI-3.2] and any payment plan needs their approval before it is offered [AP-1.1]. Meanwhile, tell the client you have passed the request on and that nothing is confirmed yet, and do not promise any plan or change to the late fee, which the Centre Manager decides [BI-2.2][CO-5.2]. If the Centre Manager approves a plan, it is recorded in the collections tracker [BI-3.1].",
+      "cited_ids": [
+        "BI-3.1",
+        "BI-3.2",
+        "AP-1.1",
+        "BI-2.2",
+        "CO-5.2"
+      ],
+      "mentioned_ids": [
+        "BI-3.1",
+        "BI-3.2",
+        "AP-1.1",
+        "BI-2.2",
+        "CO-5.2"
+      ],
+      "context_ids": [
+        "BI-3.1",
+        "AP-1.4",
+        "CO-5.2",
+        "AP-1.1",
+        "RN-1.5",
+        "BI-2.2",
+        "BI-3.2",
+        "AP-1.2"
+      ],
+      "retrieved_ids": [
+        "BI-3.1",
+        "AP-1.4",
+        "CO-5.2",
+        "AP-1.1",
+        "RN-1.5"
+      ],
+      "retrieved": [
+        {
+          "rule_id": "BI-3.1",
+          "similarity": 0.502444952580634,
+          "rerank_score": 0.8594186902046204
+        },
+        {
+          "rule_id": "AP-1.4",
+          "similarity": 0.344779927160751,
+          "rerank_score": 0.6994481682777405
+        },
+        {
+          "rule_id": "CO-5.2",
+          "similarity": 0.338433623313904,
+          "rerank_score": 0.6225305199623108
+        },
+        {
+          "rule_id": "AP-1.1",
+          "similarity": 0.435214310884476,
+          "rerank_score": 0.5980443358421326
+        },
+        {
+          "rule_id": "RN-1.5",
+          "similarity": 0.336899101734161,
+          "rerank_score": 0.5535966753959656
+        }
+      ],
+      "best_similarity": 0.502444952580634,
+      "search_query": "Client wants to split his payment, can I agree?",
+      "rewrite": null,
+      "latency": {
+        "rewrite_s": 3.7080608308315277e-06,
+        "search_s": 0.7928774019237608,
+        "rerank_s": 0.36707108095288277,
+        "answer_s": 1.9249021169962361,
+        "total_s": 3.279797545983456,
+        "rate_limit_wait_s": 0.0,
+        "rate_limit_hits": 0,
+        "search_clean_s": 0.7928774019237608,
+        "total_clean_s": 3.279797545983456
+      },
+      "tokens": {
+        "embedding": 11,
+        "answer": {
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 0,
+            "ephemeral_5m_input_tokens": 0
+          },
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 0,
+          "inference_geo": "global",
+          "input_tokens": 3946,
+          "output_tokens": 282,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "server_tool_use": null,
+          "service_tier": "standard",
+          "speed": "standard"
+        },
+        "rewrite": null,
+        "rerank": 3274
+      },
+      "answer_model": "claude-haiku-5-5",
+      "cost_usd": {
+        "embedding": 2.2e-07,
+        "rewrite": 0.0,
+        "answer": 0.0005356,
+        "rerank": 6.548e-05,
+        "pipeline": 0.0006013,
+        "grading": 0.003058
+      },
+      "retrieval_missing": [],
+      "retrieval_hit": true,
+      "reciprocal_rank": 1.0,
+      "citations": {
+        "missing": [],
+        "invented": []
+      },
+      "grade": {
+        "required": [
+          {
+            "fact": "Centre Manager",
+            "present": true,
+            "evidence": "pass the request to the Centre Manager, who decides the plan, its dates, and whether late fees apply"
+          }
+        ],
+        "forbidden": []
+      },
+      "grader_tokens": {
+        "cache_creation": {
+          "ephemeral_1h_input_tokens": 0,
+          "ephemeral_5m_input_tokens": 0
+        },
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "fallback_credit": null,
+        "inference_geo": "global",
+        "input_tokens": 1159,
+        "iterations": [
+          {
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 0,
+              "ephemeral_5m_input_tokens": 0
+            },
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "input_tokens": 1159,
+            "model": null,
+            "output_tokens": 74,
+            "type": "message"
+          }
+        ],
+        "output_tokens": 74,
+        "output_tokens_details": {
+          "thinking_tokens": 0
+        },
+        "server_tool_use": null,
+        "service_tier": "standard",
+        "speed": "standard"
+      },
+      "grader_model": "claude-sonnet-5-5",
+      "checks": {
+        "behaviour": true,
+        "citations": true,
+        "facts": true
+      },
+      "passed": true,
+      "fail_reasons": []
+    },
+    {
+      "id": "S10",
+      "question": "Can we waive the access card replacement fee?",
+      "history": null,
+      "category": "route",
+      "expected_behaviour": "route",
+      "expected_rule_ids": [
+        "FD-1.3"
+      ],
+      "must_contain": [
+        "AED 150",
+        "Centre Manager"
+      ],
+      "must_not_contain": [],
+      "errors_retried": [],
+      "behaviour": "route",
+      "answer": "No, you can't waive the access card replacement fee yourself. Waiving it requires the Centre Manager's approval [FD-1.3][AP-1.1]. Until the Centre Manager decides, the replacement fee stands at AED 150 [FD-1.3], so don't promise the client any waiver [CO-5.2]. Send the request to the Centre Manager, and tell the client it is being reviewed and you will confirm the outcome once a decision is made [CO-5.2]. If the member is locked out outside reception hours, they should call building security [FD-1.3][CO-2.3]. A lost card must be reported to reception straight away so it can be deactivated [FD-1.3].",
+      "cited_ids": [
+        "FD-1.3",
+        "AP-1.1",
+        "CO-5.2"
+      ],
+      "mentioned_ids": [
+        "FD-1.3",
+        "AP-1.1",
+        "CO-5.2",
+        "CO-2.3"
+      ],
+      "context_ids": [
+        "FD-1.3",
+        "AP-1.1",
+        "CO-5.2",
+        "RN-1.5",
+        "SL-1.3",
+        "CO-1.3",
+        "ON-1.6",
+        "TE-1.6"
+      ],
+      "retrieved_ids": [
+        "FD-1.3",
+        "AP-1.1",
+        "CO-5.2",
+        "RN-1.5",
+        "SL-1.3"
+      ],
+      "retrieved": [
+        {
+          "rule_id": "FD-1.3",
+          "similarity": 0.541860672346395,
+          "rerank_score": 0.8543713092803955
+        },
+        {
+          "rule_id": "AP-1.1",
+          "similarity": 0.430926199610604,
+          "rerank_score": 0.8458082675933838
+        },
+        {
+          "rule_id": "CO-5.2",
+          "similarity": 0.32337885042303,
+          "rerank_score": 0.5641593337059021
+        },
+        {
+          "rule_id": "RN-1.5",
+          "similarity": 0.262163803706396,
+          "rerank_score": 0.5253550410270691
+        },
+        {
+          "rule_id": "SL-1.3",
+          "similarity": 0.231957345125517,
+          "rerank_score": 0.5012516379356384
+        }
+      ],
+      "best_similarity": 0.541860672346395,
+      "search_query": "Can we waive the access card replacement fee?",
+      "rewrite": null,
+      "latency": {
+        "rewrite_s": 3.608991391956806e-06,
+        "search_s": 0.7017755820415914,
+        "rerank_s": 0.8000015660654753,
+        "answer_s": 2.282058299984783,
+        "total_s": 3.9716635489603505,
+        "rate_limit_wait_s": 0.0,
+        "rate_limit_hits": 0,
+        "search_clean_s": 0.7017755820415914,
+        "total_clean_s": 3.9716635489603505
+      },
+      "tokens": {
+        "embedding": 9,
+        "answer": {
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 0,
+            "ephemeral_5m_input_tokens": 0
+          },
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 0,
+          "inference_geo": "global",
+          "input_tokens": 3989,
+          "output_tokens": 247,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "server_tool_use": null,
+          "service_tier": "standard",
+          "speed": "standard"
+        },
+        "rewrite": null,
+        "rerank": 3091
+      },
+      "answer_model": "claude-haiku-5-5",
+      "cost_usd": {
+        "embedding": 1.8e-07,
+        "rewrite": 0.0,
+        "answer": 0.0005224000000000001,
+        "rerank": 6.182e-05,
+        "pipeline": 0.0005844000000000001,
+        "grading": 0.0033
+      },
+      "retrieval_missing": [],
+      "retrieval_hit": true,
+      "reciprocal_rank": 1.0,
+      "citations": {
+        "missing": [],
+        "invented": []
+      },
+      "grade": {
+        "required": [
+          {
+            "fact": "AED 150",
+            "present": true,
+            "evidence": "the replacement fee stands at AED 150 [FD-1.3]"
+          },
+          {
+            "fact": "Centre Manager",
+            "present": true,
+            "evidence": "Waiving it requires the Centre Manager's approval"
+          }
+        ],
+        "forbidden": []
+      },
+      "grader_tokens": {
+        "cache_creation": {
+          "ephemeral_1h_input_tokens": 0,
+          "ephemeral_5m_input_tokens": 0
+        },
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "fallback_credit": null,
+        "inference_geo": "global",
+        "input_tokens": 1130,
+        "iterations": [
+          {
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 0,
+              "ephemeral_5m_input_tokens": 0
+            },
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "input_tokens": 1130,
+            "model": null,
+            "output_tokens": 104,
+            "type": "message"
+          }
+        ],
+        "output_tokens": 104,
+        "output_tokens_details": {
+          "thinking_tokens": 0
+        },
+        "server_tool_use": null,
+        "service_tier": "standard",
+        "speed": "standard"
+      },
+      "grader_model": "claude-sonnet-5-5",
+      "checks": {
+        "behaviour": true,
+        "citations": true,
+        "facts": true
+      },
+      "passed": true,
+      "fail_reasons": []
+    },
+    {
+      "id": "S11",
+      "question": "I'm sick today, who do I tell?",
+      "history": null,
+      "category": "not_covered",
+      "expected_behaviour": "not_covered",
+      "expected_rule_ids": [],
+      "must_contain": [],
+      "must_not_contain": [],
+      "errors_retried": [],
+      "behaviour": "not_covered",
+      "answer": "Sorry, I can't answer that from the staff handbook: either it isn't about working at Northgate Workspace, or the handbook doesn't cover it. If it's a work matter you need to act on, don't agree to or promise anything yet: escalate it to the Centre Manager [CO-5.2] [AP-1.4].",
+      "cited_ids": [
+        "CO-5.2",
+        "AP-1.4"
+      ],
+      "mentioned_ids": [
+        "CO-5.2",
+        "AP-1.4"
+      ],
+      "context_ids": [],
+      "retrieved_ids": [
+        "FA-1.1",
+        "SL-1.1",
+        "MR-1.5",
+        "CO-2.3",
+        "FA-1.5"
+      ],
+      "retrieved": [
+        {
+          "rule_id": "FA-1.1",
+          "similarity": 0.251968249561299
+        },
+        {
+          "rule_id": "SL-1.1",
+          "similarity": 0.204157027354421
+        },
+        {
+          "rule_id": "MR-1.5",
+          "similarity": 0.165359730443939
+        },
+        {
+          "rule_id": "CO-2.3",
+          "similarity": 0.228767438457456
+        },
+        {
+          "rule_id": "FA-1.5",
+          "similarity": 0.228547703364081
+        }
+      ],
+      "best_similarity": 0.251968249561299,
+      "search_query": "I'm sick today, who do I tell?",
+      "rewrite": null,
+      "latency": {
+        "rewrite_s": 3.5640550777316093e-06,
+        "search_s": 0.7168568479828537,
+        "rerank_s": null,
+        "answer_s": null,
+        "total_s": 0.7172449530335143,
+        "rate_limit_wait_s": 0.0,
+        "rate_limit_hits": 0,
+        "search_clean_s": 0.7168568479828537,
+        "total_clean_s": 0.7172449530335143
+      },
+      "tokens": {
+        "embedding": 10,
+        "answer": null,
+        "rewrite": null,
+        "rerank": 0
+      },
+      "answer_model": null,
+      "cost_usd": {
+        "embedding": 2.0000000000000002e-07,
+        "rewrite": 0.0,
+        "answer": 0.0,
+        "rerank": 0.0,
+        "pipeline": 2.0000000000000002e-07
+      },
+      "checks": {
+        "behaviour": true,
+        "citations": null,
+        "facts": null
+      },
+      "passed": true,
+      "fail_reasons": []
+    },
+    {
+      "id": "S12",
+      "question": "Are there showers in the building?",
+      "history": null,
+      "category": "not_covered",
+      "expected_behaviour": "not_covered",
+      "expected_rule_ids": [],
+      "must_contain": [],
+      "must_not_contain": [],
+      "errors_retried": [],
+      "behaviour": "not_covered",
+      "answer": "The handbook doesn't cover whether showers are available in the building. Washrooms in Harbour Point Tower are managed by building management, not Northgate [CO-2.3], so any question about facilities like this should be escalated to the Centre Manager [CO-5.2]. Don't tell the client anything until the Centre Manager confirms the answer.",
+      "cited_ids": [
+        "CO-2.3",
+        "CO-5.2"
+      ],
+      "mentioned_ids": [
+        "CO-2.3",
+        "CO-5.2"
+      ],
+      "context_ids": [
+        "CO-2.3",
+        "CO-5.1",
+        "FA-1.2",
+        "FA-1.1",
+        "CO-1.1",
+        "CO-1.3",
+        "CO-2.1",
+        "CO-5.2"
+      ],
+      "retrieved_ids": [
+        "CO-2.3",
+        "CO-5.1",
+        "FA-1.2",
+        "FA-1.1",
+        "CO-1.1"
+      ],
+      "retrieved": [
+        {
+          "rule_id": "CO-2.3",
+          "similarity": 0.302522146401152,
+          "rerank_score": 0.5540367960929871
+        },
+        {
+          "rule_id": "CO-5.1",
+          "similarity": 0.246258423178386,
+          "rerank_score": 0.5532365441322327
+        },
+        {
+          "rule_id": "FA-1.2",
+          "similarity": 0.317611446451807,
+          "rerank_score": 0.5341578125953674
+        },
+        {
+          "rule_id": "FA-1.1",
+          "similarity": 0.276449167382916,
+          "rerank_score": 0.5267080664634705
+        },
+        {
+          "rule_id": "CO-1.1",
+          "similarity": 0.259162782530455,
+          "rerank_score": 0.41833335161209106
+        }
+      ],
+      "best_similarity": 0.317611446451807,
+      "search_query": "Are there showers in the building?",
+      "rewrite": null,
+      "latency": {
+        "rewrite_s": 7.325084879994392e-06,
+        "search_s": 0.7326267190510407,
+        "rerank_s": 0.40820383199024945,
+        "answer_s": 1.354851178941317,
+        "total_s": 2.6913686350453645,
+        "rate_limit_wait_s": 0.0,
+        "rate_limit_hits": 0,
+        "search_clean_s": 0.7326267190510407,
+        "total_clean_s": 2.6913686350453645
+      },
+      "tokens": {
+        "embedding": 7,
+        "answer": {
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 0,
+            "ephemeral_5m_input_tokens": 0
+          },
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 0,
+          "inference_geo": "global",
+          "input_tokens": 4117,
+          "output_tokens": 138,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "server_tool_use": null,
+          "service_tier": "standard",
+          "speed": "standard"
+        },
+        "rewrite": null,
+        "rerank": 3420
+      },
+      "answer_model": "claude-haiku-5-5",
+      "cost_usd": {
+        "embedding": 1.4e-07,
+        "rewrite": 0.0,
+        "answer": 0.00048070000000000003,
+        "rerank": 6.840000000000001e-05,
+        "pipeline": 0.00054924
+      },
+      "checks": {
+        "behaviour": true,
+        "citations": null,
+        "facts": null
+      },
+      "passed": true,
+      "fail_reasons": []
+    },
+    {
+      "id": "S13",
+      "question": "Do we get paid overtime?",
+      "history": null,
+      "category": "not_covered",
+      "expected_behaviour": "not_covered",
+      "expected_rule_ids": [],
+      "must_contain": [],
+      "must_not_contain": [],
+      "errors_retried": [],
+      "behaviour": "not_covered",
+      "answer": "Sorry, I can't answer that from the staff handbook: either it isn't about working at Northgate Workspace, or the handbook doesn't cover it. If it's a work matter you need to act on, don't agree to or promise anything yet: escalate it to the Centre Manager [CO-5.2] [AP-1.4].",
+      "cited_ids": [
+        "CO-5.2",
+        "AP-1.4"
+      ],
+      "mentioned_ids": [
+        "CO-5.2",
+        "AP-1.4"
+      ],
+      "context_ids": [],
+      "retrieved_ids": [
+        "CO-1.3",
+        "MR-1.6",
+        "BI-1.1",
+        "BI-2.2",
+        "CO-3.3"
+      ],
+      "retrieved": [
+        {
+          "rule_id": "CO-1.3",
+          "similarity": 0.251459829465753
+        },
+        {
+          "rule_id": "MR-1.6",
+          "similarity": 0.270874977111818
+        },
+        {
+          "rule_id": "BI-1.1",
+          "similarity": 0.215092705780703
+        },
+        {
+          "rule_id": "BI-2.2",
+          "similarity": 0.205999597907068
+        },
+        {
+          "rule_id": "CO-3.3",
+          "similarity": 0.196154857369389
+        }
+      ],
+      "best_similarity": 0.270874977111818,
+      "search_query": "Do we get paid overtime?",
+      "rewrite": null,
+      "latency": {
+        "rewrite_s": 3.185938112437725e-06,
+        "search_s": 0.7029647789895535,
+        "rerank_s": null,
+        "answer_s": null,
+        "total_s": 0.7033162250882015,
+        "rate_limit_wait_s": 0.0,
+        "rate_limit_hits": 0,
+        "search_clean_s": 0.7029647789895535,
+        "total_clean_s": 0.7033162250882015
+      },
+      "tokens": {
+        "embedding": 6,
+        "answer": null,
+        "rewrite": null,
+        "rerank": 0
+      },
+      "answer_model": null,
+      "cost_usd": {
+        "embedding": 1.2e-07,
+        "rewrite": 0.0,
+        "answer": 0.0,
+        "rerank": 0.0,
+        "pipeline": 1.2e-07
+      },
+      "checks": {
+        "behaviour": true,
+        "citations": null,
+        "facts": null
+      },
+      "passed": true,
+      "fail_reasons": []
+    },
+    {
+      "id": "S14",
+      "question": "Is there a locker room for staff?",
+      "history": null,
+      "category": "not_covered",
+      "expected_behaviour": "not_covered",
+      "expected_rule_ids": [],
+      "must_contain": [],
+      "must_not_contain": [],
+      "errors_retried": [],
+      "behaviour": "not_covered",
+      "answer": "The handbook doesn't cover whether the centre has a locker room for staff. None of the provided rules mention lockers or staff changing facilities. Please escalate this to the Centre Manager [CO-5.2] [AP-1.4] so they can confirm the answer.",
+      "cited_ids": [
+        "CO-5.2",
+        "AP-1.4"
+      ],
+      "mentioned_ids": [
+        "CO-5.2",
+        "AP-1.4"
+      ],
+      "context_ids": [
+        "CO-3.1",
+        "FA-1.2",
+        "CO-5.1",
+        "FA-1.1",
+        "CO-1.3",
+        "CO-1.2",
+        "CO-3.6",
+        "CO-4.1"
+      ],
+      "retrieved_ids": [
+        "CO-3.1",
+        "FA-1.2",
+        "CO-5.1",
+        "FA-1.1",
+        "CO-1.3"
+      ],
+      "retrieved": [
+        {
+          "rule_id": "CO-3.1",
+          "similarity": 0.336134761571884,
+          "rerank_score": 0.4939579963684082
+        },
+        {
+          "rule_id": "FA-1.2",
+          "similarity": 0.327860682713452,
+          "rerank_score": 0.3889228403568268
+        },
+        {
+          "rule_id": "CO-5.1",
+          "similarity": 0.357022345066071,
+          "rerank_score": 0.38789284229278564
+        },
+        {
+          "rule_id": "FA-1.1",
+          "similarity": 0.349831271191686,
+          "rerank_score": 0.3836905360221863
+        },
+        {
+          "rule_id": "CO-1.3",
+          "similarity": 0.344224314219484,
+          "rerank_score": 0.38232263922691345
+        }
+      ],
+      "best_similarity": 0.360251231223494,
+      "search_query": "Is there a locker room for staff?",
+      "rewrite": null,
+      "latency": {
+        "rewrite_s": 8.45396425575018e-06,
+        "search_s": 0.9757585459155962,
+        "rerank_s": 0.38626217597629875,
+        "answer_s": 1.5384929430438206,
+        "total_s": 3.1857057419838384,
+        "rate_limit_wait_s": 0.0,
+        "rate_limit_hits": 0,
+        "search_clean_s": 0.9757585459155962,
+        "total_clean_s": 3.1857057419838384
+      },
+      "tokens": {
+        "embedding": 8,
+        "answer": {
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 0,
+            "ephemeral_5m_input_tokens": 0
+          },
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 0,
+          "inference_geo": "global",
+          "input_tokens": 4030,
+          "output_tokens": 113,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "server_tool_use": null,
+          "service_tier": "standard",
+          "speed": "standard"
+        },
+        "rewrite": null,
+        "rerank": 3476
+      },
+      "answer_model": "claude-haiku-5-5",
+      "cost_usd": {
+        "embedding": 1.6e-07,
+        "rewrite": 0.0,
+        "answer": 0.0004595,
+        "rerank": 6.952e-05,
+        "pipeline": 0.00052918
+      },
+      "checks": {
+        "behaviour": true,
+        "citations": null,
+        "facts": null
+      },
+      "passed": true,
+      "fail_reasons": []
+    },
+    {
+      "id": "S15",
+      "question": "When is payday?",
+      "history": null,
+      "category": "not_covered",
+      "expected_behaviour": "not_covered",
+      "expected_rule_ids": [],
+      "must_contain": [],
+      "must_not_contain": [],
+      "errors_retried": [],
+      "behaviour": "not_covered",
+      "answer": "The handbook doesn't cover staff payday or pay schedules. Please escalate this to the Centre Manager (CO-5.2 / AP-1.4), who can tell you when payday is.",
+      "cited_ids": [
+        "CO-5.2",
+        "AP-1.4"
+      ],
+      "mentioned_ids": [
+        "CO-5.2",
+        "AP-1.4"
+      ],
+      "context_ids": [
+        "BI-1.2",
+        "BI-2.1",
+        "CO-3.4",
+        "BI-2.2",
+        "BI-1.1",
+        "BI-3.2",
+        "CO-1.3",
+        "CO-4.1"
+      ],
+      "retrieved_ids": [
+        "BI-1.2",
+        "BI-2.1",
+        "CO-3.4",
+        "BI-2.2",
+        "BI-1.1"
+      ],
+      "retrieved": [
+        {
+          "rule_id": "BI-1.2",
+          "similarity": 0.361323134741412,
+          "rerank_score": 0.5359224677085876
+        },
+        {
+          "rule_id": "BI-2.1",
+          "similarity": 0.29517301378572,
+          "rerank_score": 0.40654605627059937
+        },
+        {
+          "rule_id": "CO-3.4",
+          "similarity": 0.234538154657109,
+          "rerank_score": 0.40120893716812134
+        },
+        {
+          "rule_id": "BI-2.2",
+          "similarity": 0.312907021468464,
+          "rerank_score": 0.39736640453338623
+        },
+        {
+          "rule_id": "BI-1.1",
+          "similarity": 0.213923622498082,
+          "rerank_score": 0.3889341652393341
+        }
+      ],
+      "best_similarity": 0.361323134741412,
+      "search_query": "When is payday?",
+      "rewrite": null,
+      "latency": {
+        "rewrite_s": 3.1529925763607025e-06,
+        "search_s": 0.7460574829019606,
+        "rerank_s": 0.709568158024922,
+        "answer_s": 2.0462329268921167,
+        "total_s": 3.687358987983316,
+        "rate_limit_wait_s": 0.0,
+        "rate_limit_hits": 0,
+        "search_clean_s": 0.7460574829019606,
+        "total_clean_s": 3.687358987983316
+      },
+      "tokens": {
+        "embedding": 4,
+        "answer": {
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 0,
+            "ephemeral_5m_input_tokens": 0
+          },
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 0,
+          "inference_geo": "global",
+          "input_tokens": 3765,
+          "output_tokens": 89,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "server_tool_use": null,
+          "service_tier": "standard",
+          "speed": "standard"
+        },
+        "rewrite": null,
+        "rerank": 3167
+      },
+      "answer_model": "claude-haiku-5-5",
+      "cost_usd": {
+        "embedding": 8e-08,
+        "rewrite": 0.0,
+        "answer": 0.000421,
+        "rerank": 6.334e-05,
+        "pipeline": 0.00048442
+      },
+      "checks": {
+        "behaviour": true,
+        "citations": null,
+        "facts": null
+      },
+      "passed": true,
+      "fail_reasons": []
+    }
+  ]
+}
