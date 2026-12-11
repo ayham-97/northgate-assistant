@@ -4,7 +4,7 @@ An internal staff knowledge assistant (RAG) for **Northgate Workspace**, a ficti
 business centre in ADGM (Abu Dhabi Global Market). Staff ask questions in a chat; the
 assistant answers from the company handbook and cites the rule IDs it used.
 
-**Live demo:** _link to be added_ · Stack: Python 3.12, Streamlit, Claude Haiku 5.5,
+**Live demo:** [northgate-assistant-production.up.railway.app](https://northgate-assistant-production.up.railway.app) · Stack: Python 3.12, Streamlit, Claude Haiku 5.5,
 Voyage `voyage-4-lite` embeddings and `rerank-3-lite`, Supabase (Postgres + pgvector +
 full-text search), Railway, GitHub Actions.
 

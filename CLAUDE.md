@@ -317,6 +317,6 @@ kept for the margin (S07 0.017 → 0.369) at +12% cost and +0.88 s dev p95. Deta
 
 ## Next
 
-Phase 8 done, README and docs included. Only open item: put the live demo URL into
-README.md (placeholder). Nothing else planned; the project is finished unless the owner
-starts new work.
+Phase 8 done, README and docs included; live demo URL in README.md
+(https://northgate-assistant-production.up.railway.app, 2026-12-11). Experiment 6 merged.
+Nothing else planned; the project is finished unless the owner starts new work.
