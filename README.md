@@ -42,10 +42,10 @@ flowchart TD
     R -- yes --> RW["Follow-up rewrite (Haiku)<br/>into a standalone question<br/>timeout 2.5 s; on failure: previous question + this one"]
     RW --> E["Embed question (voyage-4-lite)"]
     E --> H["Hybrid search in Postgres (hybrid_search_v4)<br/>vector top 20 + keyword top 20<br/>weighted RRF: 1.0 / (60 + vector rank) + 0.25 / (60 + keyword rank)<br/>rules named by ID in the question always first"]
-    H --> C{"Rule ID named in the question?<br/>or best raw cosine in fused top 5 ≥ 0.4?"}
+    H --> RR["Rerank all fused candidates (up to 40, rerank-3-lite), keep top 5<br/>named rules stay first, not reranked<br/>on failure: fused order"]
+    RR --> C{"Rule ID named in the question?<br/>or top rerank score ≥ 0.5?<br/>(on rerank failure: best raw cosine in fused top 5 ≥ 0.4)"}
     C -- no --> NC["not_covered<br/>fixed message, no model call"]
-    C -- yes --> RR["Rerank fused top 20 (rerank-3-lite), keep top 5<br/>named rules stay first, not reranked<br/>on failure: fused order"]
-    RR --> REL["Add rules from their 'Related:' lines<br/>max 8 rules in total"]
+    C -- yes --> REL["Add rules from their 'Related:' lines<br/>max 8 rules in total"]
     REL --> A["Answer (Haiku 5.5, structured output)<br/>rules and question in tags, treated as data<br/>reply: off_topic, behaviour, answer text"]
     A --> OUT["AnswerResult: behaviour, answer,<br/>cited rule IDs (only IDs of real rules kept),<br/>retrieved rules, timings, tokens, cost"]
 ```
@@ -57,9 +57,10 @@ Notes on the order:
 - Named rule IDs are handled twice: the SQL function orders a named rule first, and
   `answer_question()` also fetches named rules directly, so a question like "What does
   BI-3.2 say?" is never refused by the cut-off and its rule is never reranked away.
-- The cut-off looks at the highest **raw cosine similarity** among the fused top 5, not
-  at the fused or rerank score, and it runs **before** the reranker, so refused questions
-  cost one embedding and one search and nothing else.
+- The "not covered" gate looks at the **top rerank score** over every fused candidate
+  (Experiment 6), so the reranker runs on every question; refused questions cost one
+  embedding, one search and one rerank call, but no model call. If the rerank call fails,
+  the older gate is used: the highest raw cosine similarity among the fused top 5 ≥ 0.4.
 - After reranking, rules listed in the top rules' `Related:` lines are added (up to 8
   rules in total). This step is how connected questions get the second rule they need.
 - `not_covered` can also come from the model: it may decide the retrieved rules don't
@@ -126,7 +127,8 @@ Details: [`docs/decisions.md` → Phase 8](docs/decisions.md#phase-8-final-test-
 |---|---|---|
 | [`eval/dev_set.csv`](eval/dev_set.csv) | 30 (15 until 2026-12-06) | tuning; every experiment judged on two runs |
 | [`eval/followup_set.csv`](eval/followup_set.csv) | 6 | follow-up questions with one earlier turn; rewrite runs for real |
-| [`eval/calibration_set.csv`](eval/calibration_set.csv) | 8 | not-covered questions for the cut-off |
+| [`eval/calibration_set.csv`](eval/calibration_set.csv) | 8 | not-covered questions for the cut-off / gate |
+| [`eval/short_set.csv`](eval/short_set.csv) | 15 | short staff questions (10 covered, 5 not), added for Experiment 6 |
 | [`eval/test_set.csv`](eval/test_set.csv) | 30 | final check only, run once |
 
 ## 4. How it was improved
@@ -145,6 +147,7 @@ in [`docs/decisions.md`](docs/decisions.md).
 | 3. Reranker (`rerank-3-lite` over fused top 20) | Kept | hit 22 → 23/24, MRR 0.889 → 0.938 (route 0.71 → 1.00), p95 5.87 → 7.37 s, cost $0.00047 → $0.00054 | Better ranking; latency rise allowed by the "quality up, p95 under 8 s" clause. |
 | 4. Stricter answer/route definition (definite no = answer) | Dropped | dev 28/30, 29/30; fixed D24 but flipped D12 route → answer in both runs | Two dev labels pulled opposite ways for the same kind of question. D24 was then relabelled route (logged as a label correction). |
 | 5. Generated retrieval context instead of hand-written "Applies when" lines | Kept, live | stripped only (B): 29/30, D24 wrongly refused; generated (C): 30/30 ×2, MRR 0.938 → 0.958; ingest $0.0095 | Removes 76 hand-written lines with no quality loss. |
+| 6. Gate "not covered" on the top rerank score (0.5) instead of raw cosine (0.4) | Kept as an owner exception | short 15/15, dev 30/30, calibration 8/8 before and after; cost $0.00051 → $0.00057, dev p95 4.41 → 5.29 s | No measured gain (the short set was worded more fully than real messages, so the baseline already passed); kept for the safety margin on short questions (S07: 0.017 above the old cut-off, 0.369 above the new gate). A lower cosine cut-off (0.3) was dropped. |
 | Multi-query retrieval | Not attempted | — | Hit already 23/24; would add a model call when p95 was ~7.4 s against an 8 s budget. |
 | Calculator tool | Not attempted | — | One arithmetic slip at the time; see limitations. |
 
@@ -157,6 +160,9 @@ in [`docs/decisions.md`](docs/decisions.md).
   rule's "air conditioning too hot or too cold". The Phase 5 baseline already showed no
   raw cosine value separates covered from not-covered cleanly (covered 0.428–0.620,
   one not-covered question at 0.449), and short or colloquial questions sit near it.
+  These are test-set results with the old cosine cut-off; since Experiment 6 the gate is
+  the top rerank score, which separates short questions more widely but has not been
+  measured on a held-out set.
 - **Answer vs route labelling.** T13 and T14 gave the right guidance with the right rules
   but were labelled "route" instead of "answer", because the governing rule mentions an
   approval step. Experiment 4 tried to fix this boundary on dev and was dropped.
@@ -166,9 +172,9 @@ in [`docs/decisions.md`](docs/decisions.md).
 
 ## 6. What I'd do next
 
-- **Replace the raw cosine cut-off** with a gate on the reranker score or a model decision
-  over the retrieved rules, measured on a new held-out set (the current test set has been
-  used and can't be reused for this).
+- **Measure the rerank gate on real short messages**: collect abbreviated questions from
+  the Gaps page and thumbs-down rows into a new held-out set (the test set has been used
+  and the short set turned out too fully worded).
 - **A calculator tool** the model calls for arithmetic, so figures like D21's are computed,
   not generated.
 - **Clearer labelling guidance** for the answer/route boundary, with examples of a process

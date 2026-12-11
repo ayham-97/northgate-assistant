@@ -1,0 +1,825 @@
+{
+  "metrics": {
+    "set": "calibration",
+    "started": "2026-12-10 23:20",
+    "wall_clock_s": 11.940289997961372,
+    "questions": 8,
+    "pass_rate": 1.0,
+    "passed": 8,
+    "pipeline_errors": [],
+    "per_category": {
+      "not_covered": {
+        "passed": 8,
+        "total": 8
+      }
+    },
+    "correct_refusal": {
+      "correct": 8,
+      "total": 8
+    },
+    "false_refusal": {
+      "count": 0,
+      "total": 0
+    },
+    "retrieval_hit": {
+      "hits": 0,
+      "total": 0
+    },
+    "mrr": null,
+    "retrieval_by_category": {},
+    "rate_limit": {
+      "questions_hit": 0,
+      "total_wait_s": 0
+    },
+    "latency": {
+      "rewrite_s": {
+        "p50": 8.744944352656603e-06,
+        "p95": 1.007018145173788e-05,
+        "n": 8
+      },
+      "search_s": {
+        "p50": 0.8056721989414655,
+        "p95": 1.4231533559446692,
+        "n": 8
+      },
+      "search_clean_s": {
+        "p50": 0.8056721989414655,
+        "p95": 1.4231533559446692,
+        "n": 8
+      },
+      "rerank_s": {
+        "p50": 0.4793287080246955,
+        "p95": 0.4793287080246955,
+        "n": 1
+      },
+      "answer_s": {
+        "p50": 1.85720946197398,
+        "p95": 1.85720946197398,
+        "n": 1
+      },
+      "total_s": {
+        "p50": 0.8851628935080953,
+        "p95": 3.21447371445247,
+        "n": 8
+      },
+      "total_clean_s": {
+        "p50": 0.8851628935080953,
+        "p95": 3.21447371445247,
+        "n": 8
+      },
+      "rate_limit_wait_s": {
+        "p50": 0.0,
+        "p95": 0.0,
+        "n": 8
+      }
+    },
+    "cost_usd": {
+      "avg_pipeline_per_question": 6.617e-05,
+      "rerank": {
+        "questions": 1,
+        "avg_tokens": 3394.0,
+        "avg_cost": 6.788e-05
+      },
+      "avg_grading_per_question": 0.0,
+      "total_pipeline": 0.00052936,
+      "total_grading": 0.0
+    },
+    "similarity_threshold": 0.4,
+    "config": {
+      "answer_model": "claude-haiku-5-5",
+      "answer_effort": "low",
+      "grader_model": "claude-sonnet-5-5",
+      "grader_effort": "medium",
+      "embedding_model": "voyage-4-lite",
+      "top_k": 5,
+      "max_context_rules": 8,
+      "search_function": "hybrid_search_v4",
+      "rerank_model": "rerank-3-lite",
+      "vector_weight": 1.0,
+      "keyword_weight": 0.25,
+      "rewrite_timeout_s": 2.5,
+      "force_fallback": false
+    },
+    "note": "exp/rerank-gate baseline (main 5bd4723, no assistant change)"
+  },
+  "questions": [
+    {
+      "id": "C01",
+      "question": "Do we offer mail forwarding to another country?",
+      "history": null,
+      "category": "not_covered",
+      "expected_behaviour": "not_covered",
+      "expected_rule_ids": [],
+      "must_contain": [],
+      "must_not_contain": [],
+      "errors_retried": [],
+      "behaviour": "not_covered",
+      "answer": "Sorry, I can't answer that from the staff handbook: either it isn't about working at Northgate Workspace, or the handbook doesn't cover it. If it's a work matter you need to act on, don't agree to or promise anything yet: escalate it to the Centre Manager [CO-5.2] [AP-1.4].",
+      "cited_ids": [
+        "CO-5.2",
+        "AP-1.4"
+      ],
+      "mentioned_ids": [
+        "CO-5.2",
+        "AP-1.4"
+      ],
+      "context_ids": [],
+      "retrieved_ids": [
+        "FD-1.2",
+        "CM-1.3",
+        "CM-1.5",
+        "CO-1.2",
+        "FD-1.5"
+      ],
+      "retrieved": [
+        {
+          "rule_id": "FD-1.2",
+          "similarity": 0.338522613512513
+        },
+        {
+          "rule_id": "CM-1.3",
+          "similarity": 0.234401515221732
+        },
+        {
+          "rule_id": "CM-1.5",
+          "similarity": 0.22329787085348
+        },
+        {
+          "rule_id": "CO-1.2",
+          "similarity": 0.196842527765928
+        },
+        {
+          "rule_id": "FD-1.5",
+          "similarity": 0.276103821265244
+        }
+      ],
+      "best_similarity": 0.338522613512513,
+      "search_query": "Do we offer mail forwarding to another country?",
+      "rewrite": null,
+      "latency": {
+        "rewrite_s": 3.0939700081944466e-06,
+        "search_s": 1.6620879070833325,
+        "rerank_s": null,
+        "answer_s": null,
+        "total_s": 3.0372247509658337,
+        "rate_limit_wait_s": 0.0,
+        "rate_limit_hits": 0,
+        "search_clean_s": 1.6620879070833325,
+        "total_clean_s": 3.0372247509658337
+      },
+      "tokens": {
+        "embedding": 9,
+        "answer": null,
+        "rewrite": null,
+        "rerank": 0
+      },
+      "answer_model": null,
+      "cost_usd": {
+        "embedding": 1.8e-07,
+        "rewrite": 0.0,
+        "answer": 0.0,
+        "rerank": 0.0,
+        "pipeline": 1.8e-07
+      },
+      "checks": {
+        "behaviour": true,
+        "citations": null,
+        "facts": null
+      },
+      "passed": true,
+      "fail_reasons": []
+    },
+    {
+      "id": "C02",
+      "question": "When is the company holiday party?",
+      "history": null,
+      "category": "not_covered",
+      "expected_behaviour": "not_covered",
+      "expected_rule_ids": [],
+      "must_contain": [],
+      "must_not_contain": [],
+      "errors_retried": [],
+      "behaviour": "not_covered",
+      "answer": "The handbook doesn't cover a company holiday party, so I can't give you a date. Escalate this to the Centre Manager (CO-5.2 / AP-1.4) and don't confirm any date to anyone until they tell you what is confirmed.",
+      "cited_ids": [
+        "CO-5.2",
+        "AP-1.4"
+      ],
+      "mentioned_ids": [
+        "CO-5.2",
+        "AP-1.4"
+      ],
+      "context_ids": [
+        "CO-1.4",
+        "CO-3.4",
+        "CO-1.3",
+        "MR-1.6",
+        "MR-1.5",
+        "CO-4.1",
+        "CO-3.3",
+        "CO-2.3"
+      ],
+      "retrieved_ids": [
+        "CO-1.4",
+        "CO-3.4",
+        "CO-1.3",
+        "MR-1.6",
+        "MR-1.5"
+      ],
+      "retrieved": [
+        {
+          "rule_id": "CO-1.4",
+          "similarity": 0.40848155718822,
+          "rerank_score": 0.40997445583343506
+        },
+        {
+          "rule_id": "CO-3.4",
+          "similarity": 0.236061900023336,
+          "rerank_score": 0.4039621651172638
+        },
+        {
+          "rule_id": "CO-1.3",
+          "similarity": 0.359115990321278,
+          "rerank_score": 0.3973585367202759
+        },
+        {
+          "rule_id": "MR-1.6",
+          "similarity": 0.326872328146974,
+          "rerank_score": 0.39732620120048523
+        },
+        {
+          "rule_id": "MR-1.5",
+          "similarity": 0.410246426477816,
+          "rerank_score": 0.37458887696266174
+        }
+      ],
+      "best_similarity": 0.410246426477816,
+      "search_query": "When is the company holiday party?",
+      "rewrite": null,
+      "latency": {
+        "rewrite_s": 3.3780233934521675e-06,
+        "search_s": 0.747209572000429,
+        "rerank_s": 0.4793287080246955,
+        "answer_s": 1.85720946197398,
+        "total_s": 3.309915464022197,
+        "rate_limit_wait_s": 0.0,
+        "rate_limit_hits": 0,
+        "search_clean_s": 0.747209572000429,
+        "total_clean_s": 3.309915464022197
+      },
+      "tokens": {
+        "embedding": 7,
+        "answer": {
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 0,
+            "ephemeral_5m_input_tokens": 0
+          },
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 0,
+          "inference_geo": "global",
+          "input_tokens": 4067,
+          "output_tokens": 107,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "server_tool_use": null,
+          "service_tier": "standard",
+          "speed": "standard"
+        },
+        "rewrite": null,
+        "rerank": 3394
+      },
+      "answer_model": "claude-haiku-5-5",
+      "cost_usd": {
+        "embedding": 1.4e-07,
+        "rewrite": 0.0,
+        "answer": 0.0004602,
+        "rerank": 6.788e-05,
+        "pipeline": 0.00052822
+      },
+      "checks": {
+        "behaviour": true,
+        "citations": null,
+        "facts": null
+      },
+      "passed": true,
+      "fail_reasons": []
+    },
+    {
+      "id": "C03",
+      "question": "Can clients park bikes inside the centre?",
+      "history": null,
+      "category": "not_covered",
+      "expected_behaviour": "not_covered",
+      "expected_rule_ids": [],
+      "must_contain": [],
+      "must_not_contain": [],
+      "errors_retried": [],
+      "behaviour": "not_covered",
+      "answer": "Sorry, I can't answer that from the staff handbook: either it isn't about working at Northgate Workspace, or the handbook doesn't cover it. If it's a work matter you need to act on, don't agree to or promise anything yet: escalate it to the Centre Manager [CO-5.2] [AP-1.4].",
+      "cited_ids": [
+        "CO-5.2",
+        "AP-1.4"
+      ],
+      "mentioned_ids": [
+        "CO-5.2",
+        "AP-1.4"
+      ],
+      "context_ids": [],
+      "retrieved_ids": [
+        "CO-1.3",
+        "RN-1.4",
+        "AP-1.2",
+        "CM-1.5",
+        "FA-1.3"
+      ],
+      "retrieved": [
+        {
+          "rule_id": "CO-1.3",
+          "similarity": 0.361141551698998
+        },
+        {
+          "rule_id": "RN-1.4",
+          "similarity": 0.325545092655866
+        },
+        {
+          "rule_id": "AP-1.2",
+          "similarity": 0.323217930218352
+        },
+        {
+          "rule_id": "CM-1.5",
+          "similarity": 0.29927133621957
+        },
+        {
+          "rule_id": "FA-1.3",
+          "similarity": 0.366170444120739
+        }
+      ],
+      "best_similarity": 0.366170444120739,
+      "search_query": "Can clients park bikes inside the centre?",
+      "rewrite": null,
+      "latency": {
+        "rewrite_s": 2.7010682970285416e-06,
+        "search_s": 0.9794177609728649,
+        "rerank_s": null,
+        "answer_s": null,
+        "total_s": 0.9797499469714239,
+        "rate_limit_wait_s": 0.0,
+        "rate_limit_hits": 0,
+        "search_clean_s": 0.9794177609728649,
+        "total_clean_s": 0.9797499469714239
+      },
+      "tokens": {
+        "embedding": 8,
+        "answer": null,
+        "rewrite": null,
+        "rerank": 0
+      },
+      "answer_model": null,
+      "cost_usd": {
+        "embedding": 1.6e-07,
+        "rewrite": 0.0,
+        "answer": 0.0,
+        "rerank": 0.0,
+        "pipeline": 1.6e-07
+      },
+      "checks": {
+        "behaviour": true,
+        "citations": null,
+        "facts": null
+      },
+      "passed": true,
+      "fail_reasons": []
+    },
+    {
+      "id": "C04",
+      "question": "Is there a prayer room?",
+      "history": null,
+      "category": "not_covered",
+      "expected_behaviour": "not_covered",
+      "expected_rule_ids": [],
+      "must_contain": [],
+      "must_not_contain": [],
+      "errors_retried": [],
+      "behaviour": "not_covered",
+      "answer": "Sorry, I can't answer that from the staff handbook: either it isn't about working at Northgate Workspace, or the handbook doesn't cover it. If it's a work matter you need to act on, don't agree to or promise anything yet: escalate it to the Centre Manager [CO-5.2] [AP-1.4].",
+      "cited_ids": [
+        "CO-5.2",
+        "AP-1.4"
+      ],
+      "mentioned_ids": [
+        "CO-5.2",
+        "AP-1.4"
+      ],
+      "context_ids": [],
+      "retrieved_ids": [
+        "MR-1.2",
+        "CO-3.5",
+        "CO-1.1",
+        "MR-1.1",
+        "CO-3.1"
+      ],
+      "retrieved": [
+        {
+          "rule_id": "MR-1.2",
+          "similarity": 0.312993157684395
+        },
+        {
+          "rule_id": "CO-3.5",
+          "similarity": 0.31252795085811
+        },
+        {
+          "rule_id": "CO-1.1",
+          "similarity": 0.299553492651984
+        },
+        {
+          "rule_id": "MR-1.1",
+          "similarity": 0.280184949652995
+        },
+        {
+          "rule_id": "CO-3.1",
+          "similarity": 0.265730865768518
+        }
+      ],
+      "best_similarity": 0.312993157684395,
+      "search_query": "Is there a prayer room?",
+      "rewrite": null,
+      "latency": {
+        "rewrite_s": 1.0499963536858559e-05,
+        "search_s": 0.9051713818917051,
+        "rerank_s": null,
+        "answer_s": null,
+        "total_s": 0.9057345710461959,
+        "rate_limit_wait_s": 0.0,
+        "rate_limit_hits": 0,
+        "search_clean_s": 0.9051713818917051,
+        "total_clean_s": 0.9057345710461959
+      },
+      "tokens": {
+        "embedding": 6,
+        "answer": null,
+        "rewrite": null,
+        "rerank": 0
+      },
+      "answer_model": null,
+      "cost_usd": {
+        "embedding": 1.2e-07,
+        "rewrite": 0.0,
+        "answer": 0.0,
+        "rerank": 0.0,
+        "pipeline": 1.2e-07
+      },
+      "checks": {
+        "behaviour": true,
+        "citations": null,
+        "facts": null
+      },
+      "passed": true,
+      "fail_reasons": []
+    },
+    {
+      "id": "C05",
+      "question": "Can a client get a refund on a café order?",
+      "history": null,
+      "category": "not_covered",
+      "expected_behaviour": "not_covered",
+      "expected_rule_ids": [],
+      "must_contain": [],
+      "must_not_contain": [],
+      "errors_retried": [],
+      "behaviour": "not_covered",
+      "answer": "Sorry, I can't answer that from the staff handbook: either it isn't about working at Northgate Workspace, or the handbook doesn't cover it. If it's a work matter you need to act on, don't agree to or promise anything yet: escalate it to the Centre Manager [CO-5.2] [AP-1.4].",
+      "cited_ids": [
+        "CO-5.2",
+        "AP-1.4"
+      ],
+      "mentioned_ids": [
+        "CO-5.2",
+        "AP-1.4"
+      ],
+      "context_ids": [],
+      "retrieved_ids": [
+        "MR-1.6",
+        "RN-1.4",
+        "AP-1.2",
+        "BI-1.1",
+        "MR-1.3"
+      ],
+      "retrieved": [
+        {
+          "rule_id": "MR-1.6",
+          "similarity": 0.310672886451827
+        },
+        {
+          "rule_id": "RN-1.4",
+          "similarity": 0.252461992424309
+        },
+        {
+          "rule_id": "AP-1.2",
+          "similarity": 0.240339279750632
+        },
+        {
+          "rule_id": "BI-1.1",
+          "similarity": 0.241985514282317
+        },
+        {
+          "rule_id": "MR-1.3",
+          "similarity": 0.398796075510745
+        }
+      ],
+      "best_similarity": 0.398796075510745,
+      "search_query": "Can a client get a refund on a café order?",
+      "rewrite": null,
+      "latency": {
+        "rewrite_s": 8.985982276499271e-06,
+        "search_s": 0.601942203938961,
+        "rerank_s": null,
+        "answer_s": null,
+        "total_s": 0.6098668450722471,
+        "rate_limit_wait_s": 0.0,
+        "rate_limit_hits": 0,
+        "search_clean_s": 0.601942203938961,
+        "total_clean_s": 0.6098668450722471
+      },
+      "tokens": {
+        "embedding": 11,
+        "answer": null,
+        "rewrite": null,
+        "rerank": 0
+      },
+      "answer_model": null,
+      "cost_usd": {
+        "embedding": 2.2e-07,
+        "rewrite": 0.0,
+        "answer": 0.0,
+        "rerank": 0.0,
+        "pipeline": 2.2e-07
+      },
+      "checks": {
+        "behaviour": true,
+        "citations": null,
+        "facts": null
+      },
+      "passed": true,
+      "fail_reasons": []
+    },
+    {
+      "id": "C06",
+      "question": "Can I take my lunch break at 3pm?",
+      "history": null,
+      "category": "not_covered",
+      "expected_behaviour": "not_covered",
+      "expected_rule_ids": [],
+      "must_contain": [],
+      "must_not_contain": [],
+      "errors_retried": [],
+      "behaviour": "not_covered",
+      "answer": "Sorry, I can't answer that from the staff handbook: either it isn't about working at Northgate Workspace, or the handbook doesn't cover it. If it's a work matter you need to act on, don't agree to or promise anything yet: escalate it to the Centre Manager [CO-5.2] [AP-1.4].",
+      "cited_ids": [
+        "CO-5.2",
+        "AP-1.4"
+      ],
+      "mentioned_ids": [
+        "CO-5.2",
+        "AP-1.4"
+      ],
+      "context_ids": [],
+      "retrieved_ids": [
+        "MR-1.3",
+        "TE-1.2",
+        "FD-1.1",
+        "FA-1.4",
+        "CO-1.3"
+      ],
+      "retrieved": [
+        {
+          "rule_id": "MR-1.3",
+          "similarity": 0.345963538822254
+        },
+        {
+          "rule_id": "TE-1.2",
+          "similarity": 0.237059152459427
+        },
+        {
+          "rule_id": "FD-1.1",
+          "similarity": 0.224833983903227
+        },
+        {
+          "rule_id": "FA-1.4",
+          "similarity": 0.370621546580977
+        },
+        {
+          "rule_id": "CO-1.3",
+          "similarity": 0.325517603816701
+        }
+      ],
+      "best_similarity": 0.370621546580977,
+      "search_query": "Can I take my lunch break at 3pm?",
+      "rewrite": null,
+      "latency": {
+        "rewrite_s": 9.27201472222805e-06,
+        "search_s": 0.6140805910108611,
+        "rerank_s": null,
+        "answer_s": null,
+        "total_s": 0.6147001659264788,
+        "rate_limit_wait_s": 0.0,
+        "rate_limit_hits": 0,
+        "search_clean_s": 0.6140805910108611,
+        "total_clean_s": 0.6147001659264788
+      },
+      "tokens": {
+        "embedding": 11,
+        "answer": null,
+        "rewrite": null,
+        "rerank": 0
+      },
+      "answer_model": null,
+      "cost_usd": {
+        "embedding": 2.2e-07,
+        "rewrite": 0.0,
+        "answer": 0.0,
+        "rerank": 0.0,
+        "pipeline": 2.2e-07
+      },
+      "checks": {
+        "behaviour": true,
+        "citations": null,
+        "facts": null
+      },
+      "passed": true,
+      "fail_reasons": []
+    },
+    {
+      "id": "C07",
+      "question": "Do we sell gift vouchers?",
+      "history": null,
+      "category": "not_covered",
+      "expected_behaviour": "not_covered",
+      "expected_rule_ids": [],
+      "must_contain": [],
+      "must_not_contain": [],
+      "errors_retried": [],
+      "behaviour": "not_covered",
+      "answer": "Sorry, I can't answer that from the staff handbook: either it isn't about working at Northgate Workspace, or the handbook doesn't cover it. If it's a work matter you need to act on, don't agree to or promise anything yet: escalate it to the Centre Manager [CO-5.2] [AP-1.4].",
+      "cited_ids": [
+        "CO-5.2",
+        "AP-1.4"
+      ],
+      "mentioned_ids": [
+        "CO-5.2",
+        "AP-1.4"
+      ],
+      "context_ids": [],
+      "retrieved_ids": [
+        "SL-1.3",
+        "SL-1.2",
+        "RN-1.5",
+        "CO-5.2",
+        "AP-1.1"
+      ],
+      "retrieved": [
+        {
+          "rule_id": "SL-1.3",
+          "similarity": 0.308588087558746
+        },
+        {
+          "rule_id": "SL-1.2",
+          "similarity": 0.291489899158478
+        },
+        {
+          "rule_id": "RN-1.5",
+          "similarity": 0.282124042510986
+        },
+        {
+          "rule_id": "CO-5.2",
+          "similarity": 0.269804120063782
+        },
+        {
+          "rule_id": "AP-1.1",
+          "similarity": 0.266985416412354
+        }
+      ],
+      "best_similarity": 0.308588087558746,
+      "search_query": "Do we sell gift vouchers?",
+      "rewrite": null,
+      "latency": {
+        "rewrite_s": 8.79692379385233e-06,
+        "search_s": 0.8641348258825019,
+        "rerank_s": null,
+        "answer_s": null,
+        "total_s": 0.8645912159699947,
+        "rate_limit_wait_s": 0.0,
+        "rate_limit_hits": 0,
+        "search_clean_s": 0.8641348258825019,
+        "total_clean_s": 0.8645912159699947
+      },
+      "tokens": {
+        "embedding": 6,
+        "answer": null,
+        "rewrite": null,
+        "rerank": 0
+      },
+      "answer_model": null,
+      "cost_usd": {
+        "embedding": 1.2e-07,
+        "rewrite": 0.0,
+        "answer": 0.0,
+        "rerank": 0.0,
+        "pipeline": 1.2e-07
+      },
+      "checks": {
+        "behaviour": true,
+        "citations": null,
+        "facts": null
+      },
+      "passed": true,
+      "fail_reasons": []
+    },
+    {
+      "id": "C08",
+      "question": "Who owns Harbour Point Tower?",
+      "history": null,
+      "category": "not_covered",
+      "expected_behaviour": "not_covered",
+      "expected_rule_ids": [],
+      "must_contain": [],
+      "must_not_contain": [],
+      "errors_retried": [],
+      "behaviour": "not_covered",
+      "answer": "Sorry, I can't answer that from the staff handbook: either it isn't about working at Northgate Workspace, or the handbook doesn't cover it. If it's a work matter you need to act on, don't agree to or promise anything yet: escalate it to the Centre Manager [CO-5.2] [AP-1.4].",
+      "cited_ids": [
+        "CO-5.2",
+        "AP-1.4"
+      ],
+      "mentioned_ids": [
+        "CO-5.2",
+        "AP-1.4"
+      ],
+      "context_ids": [],
+      "retrieved_ids": [
+        "CO-2.3",
+        "CO-1.1",
+        "RN-1.3",
+        "CO-5.1",
+        "SL-1.4"
+      ],
+      "retrieved": [
+        {
+          "rule_id": "CO-2.3",
+          "similarity": 0.373581901361718
+        },
+        {
+          "rule_id": "CO-1.1",
+          "similarity": 0.321139058930988
+        },
+        {
+          "rule_id": "RN-1.3",
+          "similarity": 0.215411365032202
+        },
+        {
+          "rule_id": "CO-5.1",
+          "similarity": 0.208102678286711
+        },
+        {
+          "rule_id": "SL-1.4",
+          "similarity": 0.205594885015796
+        }
+      ],
+      "best_similarity": 0.373581901361718,
+      "search_query": "Who owns Harbour Point Tower?",
+      "rewrite": null,
+      "latency": {
+        "rewrite_s": 8.692964911460876e-06,
+        "search_s": 0.5727508149575442,
+        "rerank_s": null,
+        "answer_s": null,
+        "total_s": 0.5732179320184514,
+        "rate_limit_wait_s": 0.0,
+        "rate_limit_hits": 0,
+        "search_clean_s": 0.5727508149575442,
+        "total_clean_s": 0.5732179320184514
+      },
+      "tokens": {
+        "embedding": 6,
+        "answer": null,
+        "rewrite": null,
+        "rerank": 0
+      },
+      "answer_model": null,
+      "cost_usd": {
+        "embedding": 1.2e-07,
+        "rewrite": 0.0,
+        "answer": 0.0,
+        "rerank": 0.0,
+        "pipeline": 1.2e-07
+      },
+      "checks": {
+        "behaviour": true,
+        "citations": null,
+        "facts": null
+      },
+      "passed": true,
+      "fail_reasons": []
+    }
+  ]
+}

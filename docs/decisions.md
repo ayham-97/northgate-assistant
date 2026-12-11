@@ -1,7 +1,7 @@
 # Decisions log
 
 Every tuning decision in this project, kept or dropped, with its numbers and the results
-files they come from. Entries are in the order they happened (2026-12-05 to 2026-12-07).
+files they come from. Entries are in the order they happened (2026-12-05 to 2026-12-10).
 The README has the short version.
 
 Contents:
@@ -18,6 +18,7 @@ Contents:
 10. Known limitations
 11. Phase 8: final test-set run (25/30)
 12. Old tables dropped
+13. Experiment 6: rerank gate for short questions ((b) kept as an exception, (a) dropped)
 
 ## Before Phase 6 (2026-12-05)
 
@@ -752,3 +753,102 @@ scripts and ingest workflow use only `chunks_v2` / `hybrid_search_v4`. The one l
 reference was the daily Supabase keep-alive (`.github/workflows/keepalive.yml`), which
 read `chunks`; it now reads `chunks_v2`. Comments in `rag/config.py` / `rag/clients.py`
 updated, `sql/schema.sql` marked historical. The old migration files stay as history.
+
+## Experiment 6: rerank gate for short questions — (b) KEPT as an owner exception to the keep rule, (a) DROPPED (2026-12-10/11)
+
+**Problem.** Short, casual questions can be wrongly refused by the raw-cosine cut-off
+(0.4): test question T04 "What's the extension for IT?" scored 0.326 with the right rule
+(CO-2.2) ranked 1st. The test set is used up, so a new set was written to measure this.
+
+**New set `eval/short_set.csv`** (frozen 2026-12-10, owner-approved, commit `5df36ae`): 15
+short questions in normal staff wording, 10 covered (8 direct, 2 route) and 5 not covered.
+Not-covered topics (sick day, showers, overtime, staff locker room, payday) were checked
+against the handbook (no matching text). Questions overlapping the dev, calibration, test
+or follow-up sets were left out (an abbreviated first draft and two replacement S14s were
+rejected: the smoking one was close to T27, the prayer room one was calibration C04
+word for word). `run_eval.py short` runs it.
+
+**Branches.** `exp/rerank-gate` (short set, eval tooling, baseline results, this entry);
+option (a) on `exp/rerank-gate-a` (`31a9a95`), option (b) on `exp/rerank-gate-b`
+(`ea9a972`), each branched from `exp/rerank-gate` and tested on its own. Nothing merged.
+
+**Options.**
+- (a) Raw cut-off 0.4 → 0.3, relying on the model's own `not_covered` label for the rest.
+  One config line.
+- (b) Rerank every fused candidate (`RERANK_CANDIDATES` 20 → 40 = 2 × HYBRID_CANDIDATES;
+  no SQL change, `hybrid_search_v4` returns them all) before the gate, and gate on the top
+  rerank score (`RERANK_GATE`) instead of raw cosine. Named rule IDs skip the gate; if the
+  rerank call fails, the old raw-cosine cut-off is the fallback.
+
+**Choosing the gate for (b), dev + calibration only** (`eval/rerank_scores.py`, which
+refuses any other set; `results/2026-12-10_2340_rerank_scores.md`). Top rerank score over
+all fused candidates: covered dev questions 0.566 (D08) to 0.922, all others ≥ 0.716;
+not-covered 0.376 to 0.692 (C08 "Who owns Harbour Point Tower?", whose building the
+handbook names; then D30 0.588, D28 0.558, C05 0.531). The ranges overlap, as raw cosine
+does (covered min 0.418 D24, not-covered max 0.461 D30), so no gate separates them.
+**Gate 0.50**: 0.066 below the lowest covered question, refuses 9 of the 14 not-covered
+dev + calibration questions without a model call; the model handles the other 5. The
+short set was not looked at until the gate was fixed. Named-rule check after (b): 9/9
+(`results/2026-12-10_2341_named_rule_check`).
+
+**Results** (two runs each; p95 = total excl. rate-limit waits; cost = pipeline per
+question; "gate" = not-covered questions refused before the model call; refused by the
+model otherwise):
+
+| | short pass | dev pass | calib. pass | wrongly refused (covered) | wrongly answered (not covered) | p95 short / dev / calib. | cost short / dev / calib. | gate: short / dev / calib. |
+|---|---|---|---|---|---|---|---|---|
+| Baseline (0.4 cosine) | 15/15, 15/15 | 30/30, 30/30 | 8/8, 8/8 | 0/34 both runs | 0/19 both runs | 4.89 / 4.41 / 3.31 s | $0.00038 / $0.00051 / $0.00007 | 5/5 / 4/6 / 7/8 |
+| (a) cosine 0.3 | 15/15, 15/15 | 30/30, 30/30 | 8/8, 8/8 | 0/34 | 0/19 | 4.75 / 4.88 / 5.14 s | $0.00048 / $0.00058 / $0.00055 | 2/5 / 0/6 / 0/8 |
+| (b) rerank gate 0.5 | 15/15, 15/15 | 30/30 ×3 | 8/8, 8/8 | 0/34 | 0/19 | 4.34 / 5.29* / 3.65 s | $0.00052 / $0.00057 / $0.00022 | 2/5 / 3/6 / 6/8 |
+
+Retrieval is unchanged by both options: dev hit 23/24, MRR 0.958 (only miss D12); short
+10/10, MRR 1.000. Follow-up set: (a) 6/6 ×2, p95 5.35 / 6.62 s; (b) 6/6 ×2, p95 7.25 /
+6.17 s (previous follow-up baseline 6/6 ×3, pooled p95 5.65 s).
+
+\* (b) dev run 2 (`2347`) had p95 21.43 s: network slowness in every stage, not just
+rerank (D17 search 24.6 s, D16 49 s total, D09 answer 8.2 s), the same evening a Voyage
+DNS lookup failed outright. A third dev run (`2353`, 5.48 s) was made; 5.29 s is the
+average of runs 1 and 3. Counting runs 1 and 2 instead gives 13.27 s. All three are kept.
+
+Results files (`results/2026-12-10_<time>_<set>`): baseline short 2316, 2320; dev 2317,
+2322; calibration 2320, 2324 (on `exp/rerank-gate`). (a) short 2325, 2330; dev 2326,
+2331; calibration 2329, 2334; followup 2334, 2335 (on `exp/rerank-gate-a`). (b) short
+2341, 2345; dev 2342, 2347, 2353; calibration 2345, 2351; followup 2351, 2352 (on
+`exp/rerank-gate-b`).
+
+**What the short set showed.** The baseline already passes it 15/15 twice. The set
+ended up worded more fully than real staff messages ("What's the Centre Manager's
+extension?" rather than "IT ext?"): the abbreviated first draft was replaced with
+normally written questions, and fuller wording scores higher cosine. That is why the
+baseline passed and why the set didn't capture the real failure: T04 ("What's the
+extension for IT?", 0.326) is still refused on the live app. The closest call was S07
+"What's the Centre Manager's extension?" at 0.417, only 0.017 above the cut-off, the same
+rule and shape as T04. Under (b) the short set separates cleanly: covered 0.785–0.870
+(S07 0.869), not covered 0.492–0.554, so S07's margin grows from 0.017 (over the 0.4
+cosine cut-off) to 0.369 (over the 0.5 rerank gate).
+
+**Owner's condition** (not-covered stays fully refused on calibration and short_set):
+met by both (8/8 and 5/5 in every run; under (a) the model refused all 19 not-covered
+questions that now reached it).
+
+**Keep rule.**
+- (a): (a) dev pass rate 30/30 = baseline ✓; (b) no gain in hit rate or MRR, D24 already
+  fixed, and latency and cost rise (dev cost +14%, calibration ×8 because every
+  question now calls Haiku; dev p95 +0.47 s) ✗ → **dropped**, branch `exp/rerank-gate-a`
+  left unmerged. It also moves the refusal of off-topic questions from code to the
+  model, which costs money on a public demo.
+- (b): (a) 30/30 ✓; (b) no gain in hit rate or MRR and no latency or cost reduction ✗;
+  (c) dev p95 +0.88 s on runs 1 and 3 (< 1 s) ✓. By the rule it would be dropped.
+
+**Owner's decision (2026-12-11): (b) KEPT as a deliberate exception to the keep rule.**
+No gain was measured on these sets; it is kept for the safety margin on short questions
+(covered 0.79–0.87 vs not-covered 0.49–0.55 on the short set; S07 margin 0.017 → 0.369),
+because the real failure (T04) is still live. Cost: +12% per dev question ($0.00051 →
+$0.00057; the rerank now runs on every question, over 40 candidates instead of 20) and
++0.88 s dev p95 (4.41 → 5.29 s, runs 1 and 3). All three (b) dev runs stand on record:
+`2342` p95 5.10 s, `2347` p95 21.43 s, `2353` p95 5.48 s; the 21.43 s run is attributed
+to network trouble that evening (slowness in every stage including the Claude call, and
+a failed Voyage DNS lookup the same evening), not to the rerank. `exp/rerank-gate` and
+`exp/rerank-gate-b` merged into main; the live app now gates "not covered" on the top
+rerank score (`RERANK_GATE` 0.5, `RERANK_CANDIDATES` 40), with the 0.4 cosine cut-off
+only as the fallback when reranking fails.
