@@ -852,3 +852,15 @@ a failed Voyage DNS lookup the same evening), not to the rerank. `exp/rerank-gat
 `exp/rerank-gate-b` merged into main; the live app now gates "not covered" on the top
 rerank score (`RERANK_GATE` 0.5, `RERANK_CANDIDATES` 40), with the 0.4 cosine cut-off
 only as the fallback when reranking fails.
+
+**Live spot check (2026-12-11, after deploy `413ba48`/`01dbf7b`; not a test-set rerun, no
+score).** Asked by the owner on the live app; read back from `question_log`:
+
+| row | question | behaviour | cited | top rerank (gate 0.5) | best raw cosine (old cut-off 0.4) |
+|---|---|---|---|---|---|
+| 13 | What's the extension for IT? | answer | CO-2.2, FD-1.4 | 0.804 (CO-2.2), +0.304 | 0.326 — would have been refused |
+| 14 | AC broken, who do I call? | answer | FA-1.1, CO-2.3, FA-1.5 | 0.829 (CO-2.3), +0.329 | 0.454 — would also have passed |
+
+The IT question, refused before the change, is now answered with the right extension
+(2730). The AC question passes either way: worded "AC broken" it scores 0.454 cosine,
+unlike T19's "freezing" (0.371), so it doesn't show the gate's effect.
