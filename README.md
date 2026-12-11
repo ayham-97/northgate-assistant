@@ -89,7 +89,7 @@ flowchart LR
 
 ## 3. Results
 
-### Final test set (run once, after all changes)
+### Final test set (run once, on the version before Experiment 6)
 
 30 held-out questions in [`eval/test_set.csv`](eval/test_set.csv), frozen before any tuning
 and run exactly once on 2026-12-07
@@ -106,6 +106,12 @@ and run exactly once on 2026-12-07
 | Retrieval hit (all expected rules in top 5) / MRR | 22/24 / 0.875 |
 | Total latency p50 / p95 | 3.25 s / 4.81 s |
 | Pipeline cost per question | $0.00046 |
+
+**These are the results of the previous version** (raw-cosine cut-off 0.4, main
+`5b2af67`). Experiment 6 (the rerank gate, below) was added after this final test and has
+**not been re-measured on a held-out set**: the test set is used up, and the 25/30 above
+does not describe the current gate. Since the change it has only been checked on the dev,
+calibration and short sets (all 100%, the same as before it) and by a live spot check.
 
 A question passes only if the behaviour matches, every expected rule ID is cited, no
 cited ID is invented, and the facts it must (and must not) contain are judged correct by
@@ -206,8 +212,14 @@ Summary; details in [`docs/production.md`](docs/production.md).
 - **Keys** only in `.env` (gitignored), Railway Variables and GitHub Actions secrets; the
   Anthropic key is read from `NORTHGATE_ANTHROPIC_KEY`. Tables have row-level security on
   with no policies, so only the server-side service key can read them.
-- **Cost:** $0.00046 per question on the test set (Haiku answer + Voyage embedding and
-  rerank; follow-ups add a rewrite call); a full context regeneration at ingest ≈ $0.01.
+- **Cost:** $0.00046 per question on the test set, before Experiment 6 (Haiku answer +
+  Voyage embedding and rerank; follow-ups add a rewrite call); a full context
+  regeneration at ingest ≈ $0.01. Since Experiment 6 the reranker runs on **every**
+  question, including refused ones, over up to 40 rules instead of 20 (eval runs, list
+  price): a refused question went from ≈ $0 (one embedding) to ≈ $0.00010 (one rerank
+  call); a rerank call from $0.000070 to $0.000099; an answered question from $0.00058 to
+  $0.00061; the dev set average from $0.00051 to $0.00057 (+12%). Voyage's first 200M
+  rerank tokens are free, so the rerank part is not billed yet.
 
 ## 8. Running it locally
 
