@@ -81,10 +81,9 @@ KEYWORD_WEIGHT = 0.25
 # Reranking (Phase 6 experiment 3): hybrid search returns its top
 # RERANK_CANDIDATES fused rules, Voyage's reranker re-orders them against the
 # question, and the top TOP_K of that order are used. A rule named by ID stays
-# 1st and is never reranked. The "not covered" cut-off still uses the raw
-# vector similarity of the fused top TOP_K (as before), not the rerank score,
-# and is checked before the rerank call. If the rerank call still fails after
-# its retries, the fused order is used instead.
+# 1st and is never reranked. Reranking runs before the "not covered" gate,
+# which uses the top rerank score (RERANK_GATE). If the rerank call still fails
+# after its retries, the fused order and the raw cosine cut-off are used.
 RERANK_MODEL = "rerank-3-lite"
 
 # The table rules are read from (search function above, named and Related
@@ -102,8 +101,19 @@ CONTEXT_MODEL = "claude-haiku-5-5"
 CONTEXT_EFFORT = "low"
 CONTEXT_MAX_TOKENS = 1000  # thinking included; contexts are 1-2 sentences
 
-# How many fused candidates hybrid search returns for the reranker.
-RERANK_CANDIDATES = 20
+# How many fused candidates hybrid search returns for the reranker. 40 =
+# 2 x HYBRID_CANDIDATES, i.e. every fused candidate (exp/rerank-gate option b;
+# was 20).
+RERANK_CANDIDATES = 40
+
+# "Not covered" gate on the reranker (exp/rerank-gate option b): if the BEST
+# rerank score among all fused candidates is below this, the assistant says the
+# handbook doesn't cover it, without a model call. Chosen from the dev and
+# calibration sets only (results/2026-12-10_2340_rerank_scores.md): lowest
+# covered question 0.566 (D08), not-covered 0.376-0.692. Questions naming a
+# rule ID skip the gate; if the rerank call fails, the raw cosine cut-off
+# SIMILARITY_THRESHOLD is used instead.
+RERANK_GATE = 0.5
 
 # Maximum rules passed to the model: the TOP_K matches plus the rules named in
 # their "Related:" lines (duplicates removed), cut off at this many.
@@ -111,7 +121,9 @@ MAX_CONTEXT_RULES = 8
 
 # Minimum RAW cosine similarity (not the fused RRF score) of the BEST match for the question to count as
 # covered by the handbook. If even the best match is below this, the assistant
-# says the handbook doesn't cover it instead of calling the model.
+# says the handbook doesn't cover it instead of calling the model. Since
+# exp/rerank-gate option (b) this is only the fallback when reranking fails;
+# RERANK_GATE is the normal gate.
 SIMILARITY_THRESHOLD = 0.4
 
 # Rules the assistant points to when the handbook doesn't cover the next step.

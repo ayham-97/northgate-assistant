@@ -7,20 +7,19 @@
 1. Embed the question and run hybrid search (vector + keyword, merged with
    weighted Reciprocal Rank Fusion) to fetch the RERANK_CANDIDATES best
    handbook rules.
-2. If the question names real rule IDs (e.g. "What does BI-3.2 say?"), put
-   those rules first and treat the question as covered. Otherwise, if even
-   the best RAW vector similarity among the matches is below
-   SIMILARITY_THRESHOLD, return behaviour "not_covered" (no model call).
-   The fused score is only used for ordering, never for this cut-off, which
-   looks at the fused top TOP_K.
-2b. Rerank the candidates with Voyage's reranker and keep the top TOP_K
+2. Rerank the candidates with Voyage's reranker and keep the top TOP_K
    (a rule named by ID stays 1st; if reranking fails, the fused order is kept).
+2b. If the question names real rule IDs (e.g. "What does BI-3.2 say?"), put
+   those rules first and treat the question as covered. Otherwise, if the best
+   rerank score is below RERANK_GATE, return behaviour "not_covered" (no model
+   call). If reranking failed, the old cut-off is used instead: the best RAW
+   vector similarity of the fused top TOP_K below SIMILARITY_THRESHOLD.
 3. Otherwise add the rules named in those rules' "Related:" lines, remove
    duplicates, and keep at most MAX_CONTEXT_RULES.
 4. Ask Claude Haiku to advise the staff member using only those rules, citing
    every rule ID it uses. Its reply is structured: a behaviour ("answer",
    "route" or "not_covered") plus the answer text. So "not_covered" has two
-   sources: the similarity cut-off (no model call) and the model deciding the
+   sources: the rerank gate (no model call) and the model deciding the
    retrieved rules don't actually answer the question.
 
 The result is an AnswerResult with three main fields: behaviour ("answer",
@@ -428,8 +427,8 @@ def answer_question(question: str, history: list[dict] | None = None) -> AnswerR
 
     # A question that names a real rule ID ("What does BI-3.2 say?") is covered
     # by definition, even though a bare ID has almost no meaning for the vector
-    # search to match. Those rules go first; every other question keeps the
-    # raw-similarity cut-off below.
+    # search to match. Those rules go first; every other question goes through
+    # the rerank gate below.
     named = named_rules(question)
     if named:
         named_ids = {rule["rule_id"] for rule in named}
@@ -443,17 +442,8 @@ def answer_question(question: str, history: list[dict] | None = None) -> AnswerR
         rewrite_ms=rewrite_ms,
     )
 
-    # The "not covered" cut-off uses raw vector similarity, not the fused score.
-    if not named and (best is None or best < config.SIMILARITY_THRESHOLD):
-        return AnswerResult(
-            behaviour="not_covered",
-            answer=NOT_COVERED_ANSWER,
-            cited_ids=list(config.ESCALATION_RULE_IDS),
-            search_ms=_ms_since(start),
-            **trace,
-            **usage,
-        )
-
+    # Rerank every fused candidate first: the "not covered" gate uses the top
+    # rerank score (exp/rerank-gate option b).
     rerank_start = time.perf_counter()
     reranked, rerank_tokens = rerank(question, candidates)
     trace["rerank_ms"] = _ms_since(rerank_start)
@@ -466,6 +456,23 @@ def answer_question(question: str, history: list[dict] | None = None) -> AnswerR
          "rerank_score": m.get("rerank_score")}
         for m in reranked
     ]
+
+    # Gate on the best rerank score; if reranking failed (no scores), fall
+    # back to the raw vector similarity cut-off. Named rules skip the gate.
+    scores = [m["rerank_score"] for m in reranked if m.get("rerank_score") is not None]
+    if scores:
+        not_covered = max(scores) < config.RERANK_GATE
+    else:
+        not_covered = best is None or best < config.SIMILARITY_THRESHOLD
+    if not named and not_covered:
+        return AnswerResult(
+            behaviour="not_covered",
+            answer=NOT_COVERED_ANSWER,
+            cited_ids=list(config.ESCALATION_RULE_IDS),
+            search_ms=_ms_since(start),
+            **trace,
+            **usage,
+        )
     matches = reranked
     if named:
         matches = named + [m for m in matches if m["rule_id"] not in named_ids]
