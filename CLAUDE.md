@@ -305,13 +305,15 @@ features in detail), `docs/decisions.md` retitled "Decisions log" with a content
 "Before Phase 6" section (Phase 5 baseline, labelling and grading fixes), stale
 "not switched / stays labelled answer" lines updated, sections in chronological order.
 
-Experiment 6 (2026-12-10, branch `exp/rerank-gate`, not merged, awaiting owner): new
-frozen `eval/short_set.csv` (S01–S15, 10 covered / 5 not; `run_eval.py short`). Baseline
-already 15/15 ×2 (dev 30/30, calibration 8/8). (a) cosine cut-off 0.3
-(`exp/rerank-gate-a`) and (b) rerank all 40 fused candidates + gate 0.5 on top rerank
-score, chosen from dev + calibration only (`exp/rerank-gate-b`, `eval/rerank_scores.py`):
-both 100% everywhere, no retrieval gain, cost and p95 up → both dropped under the keep
-rule. Details in `docs/decisions.md`.
+Experiment 6 (2026-12-10/11): new frozen `eval/short_set.csv` (S01–S15, 10 covered / 5
+not; `run_eval.py short`; worded more fully than real staff messages, so the baseline
+already passed 15/15). (a) cosine cut-off 0.3 DROPPED (`exp/rerank-gate-a`, unmerged).
+(b) KEPT as an owner exception to the keep rule (merged): every fused candidate (40) is
+reranked BEFORE the gate, and "not covered" = top rerank score < RERANK_GATE 0.5 (chosen
+from dev + calibration only, `eval/rerank_scores.py`); the 0.4 raw-cosine cut-off is
+only the fallback when reranking fails; named rule IDs skip the gate. No measured gain;
+kept for the margin (S07 0.017 → 0.369) at +12% cost and +0.88 s dev p95. Details in
+`docs/decisions.md`.
 
 ## Next
 

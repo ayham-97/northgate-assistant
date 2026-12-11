@@ -18,7 +18,7 @@ Contents:
 10. Known limitations
 11. Phase 8: final test-set run (25/30)
 12. Old tables dropped
-13. Experiment 6: rerank gate for short questions (both options dropped, pending owner)
+13. Experiment 6: rerank gate for short questions ((b) kept as an exception, (a) dropped)
 
 ## Before Phase 6 (2026-12-05)
 
@@ -754,7 +754,7 @@ reference was the daily Supabase keep-alive (`.github/workflows/keepalive.yml`),
 read `chunks`; it now reads `chunks_v2`. Comments in `rag/config.py` / `rag/clients.py`
 updated, `sql/schema.sql` marked historical. The old migration files stay as history.
 
-## Experiment 6: rerank gate for short questions — both options DROPPED by the keep rule, pending owner (2026-12-10)
+## Experiment 6: rerank gate for short questions — (b) KEPT as an owner exception to the keep rule, (a) DROPPED (2026-12-10/11)
 
 **Problem.** Short, casual questions can be wrongly refused by the raw-cosine cut-off
 (0.4): test question T04 "What's the extension for IT?" scored 0.326 with the right rule
@@ -816,13 +816,16 @@ Results files (`results/2026-12-10_<time>_<set>`): baseline short 2316, 2320; de
 2341, 2345; dev 2342, 2347, 2353; calibration 2345, 2351; followup 2351, 2352 (on
 `exp/rerank-gate-b`).
 
-**What the short set showed.** The baseline already passes it 15/15 twice: written in
-normal wording (not "IT ext?"), these questions score higher cosine than T04 did. The
-closest call was S07 "What's the Centre Manager's extension?" at 0.417, 0.017 above the
-cut-off, the same rule and shape as T04. Under (b) the short set separates cleanly:
-covered 0.785–0.870 (S07 0.869), not covered 0.492–0.554, so the margin on the covered
-side grows from 0.017 (S07 over the 0.4 cut-off) to 0.369 (over the 0.5 gate). That is the one real argument for (b); no pass-rate
-difference was measured.
+**What the short set showed.** The baseline already passes it 15/15 twice. The set
+ended up worded more fully than real staff messages ("What's the Centre Manager's
+extension?" rather than "IT ext?"): the abbreviated first draft was replaced with
+normally written questions, and fuller wording scores higher cosine. That is why the
+baseline passed and why the set didn't capture the real failure: T04 ("What's the
+extension for IT?", 0.326) is still refused on the live app. The closest call was S07
+"What's the Centre Manager's extension?" at 0.417, only 0.017 above the cut-off, the same
+rule and shape as T04. Under (b) the short set separates cleanly: covered 0.785–0.870
+(S07 0.869), not covered 0.492–0.554, so S07's margin grows from 0.017 (over the 0.4
+cosine cut-off) to 0.369 (over the 0.5 rerank gate).
 
 **Owner's condition** (not-covered stays fully refused on calibration and short_set):
 met by both (8/8 and 5/5 in every run; under (a) the model refused all 19 not-covered
@@ -831,10 +834,21 @@ questions that now reached it).
 **Keep rule.**
 - (a): (a) dev pass rate 30/30 = baseline ✓; (b) no gain in hit rate or MRR, D24 already
   fixed, and latency and cost rise (dev cost +14%, calibration ×8 because every
-  question now calls Haiku; dev p95 +0.47 s) ✗ → **dropped**. It also moves the refusal
-  of off-topic questions from code to the model, which costs money on a public demo.
-- (b): (a) 30/30 ✓; (b) no gain in hit rate or MRR, no latency or cost reduction (dev cost
-  +12%: the rerank now runs on every question, over 40 candidates instead of 20; dev p95
-  +0.88 s on runs 1+3) ✗; (c) p95 rise < 1 s on runs 1+3 ✓, but > 1 s on runs 1+2 →
-  **dropped** under the rule. Not merged. If the Gaps page later shows short questions
-  being wrongly refused, (b) is the option to revisit: it has the wider safety margin.
+  question now calls Haiku; dev p95 +0.47 s) ✗ → **dropped**, branch `exp/rerank-gate-a`
+  left unmerged. It also moves the refusal of off-topic questions from code to the
+  model, which costs money on a public demo.
+- (b): (a) 30/30 ✓; (b) no gain in hit rate or MRR and no latency or cost reduction ✗;
+  (c) dev p95 +0.88 s on runs 1 and 3 (< 1 s) ✓. By the rule it would be dropped.
+
+**Owner's decision (2026-12-11): (b) KEPT as a deliberate exception to the keep rule.**
+No gain was measured on these sets; it is kept for the safety margin on short questions
+(covered 0.79–0.87 vs not-covered 0.49–0.55 on the short set; S07 margin 0.017 → 0.369),
+because the real failure (T04) is still live. Cost: +12% per dev question ($0.00051 →
+$0.00057; the rerank now runs on every question, over 40 candidates instead of 20) and
++0.88 s dev p95 (4.41 → 5.29 s, runs 1 and 3). All three (b) dev runs stand on record:
+`2342` p95 5.10 s, `2347` p95 21.43 s, `2353` p95 5.48 s; the 21.43 s run is attributed
+to network trouble that evening (slowness in every stage including the Claude call, and
+a failed Voyage DNS lookup the same evening), not to the rerank. `exp/rerank-gate` and
+`exp/rerank-gate-b` merged into main; the live app now gates "not covered" on the top
+rerank score (`RERANK_GATE` 0.5, `RERANK_CANDIDATES` 40), with the 0.4 cosine cut-off
+only as the fallback when reranking fails.
